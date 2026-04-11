@@ -1,4 +1,4 @@
-# app.py (top)
+# app.py
 import os
 import io
 import uuid
@@ -2752,7 +2752,7 @@ def emit_admin_alert(event: str, payload: Optional[Dict] = None):
 # ------------------------------------------------------------
 if __name__ == "__main__":
     host_ip = get_local_ip()
-    port = int(os.getenv("PORT", 5001))
+    port = int(os.getenv("PORT", 5002))
 
     print("\n🚀 PersonFinder Server Started")
     print(f"   ENV     : {'PRODUCTION' if IS_PROD else 'DEVELOPMENT'}")
