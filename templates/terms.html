@@ -1,175 +1,106 @@
 {% extends "base.html" %}
-
 {% block title %}Terms of Service - PersonFinder{% endblock %}
 
 {% block content %}
-<div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-page-enter mt-20">
+{# Preserve the existing terms; base.html supplies header clearance. #}
+{% set sections = [
+  ('Acceptance of Terms', 'By accessing and using PersonFinder, you agree to comply with and be bound by these Terms of Service. If you do not agree, please discontinue use.'),
+  ('Use of the Service', 'You agree to use PersonFinder only for lawful purposes and in accordance with applicable laws. Misuse, including fraudulent reports or harassment, is strictly prohibited.'),
+  ('User Accounts', 'You are responsible for maintaining the confidentiality of your account and for all activities under your account.'),
+  ('Intellectual Property', 'All content, trademarks, and data on PersonFinder are the property of their respective owners and are protected by applicable intellectual property laws.'),
+  ('Limitation of Liability', 'PersonFinder is provided "as is" without warranties of any kind. We are not liable for any damages resulting from your use of the service.'),
+  ('Changes to Terms', 'We may update these Terms of Service from time to time to reflect improvements in our platform, legal requirements, or privacy practices. Your continued use of PersonFinder after updates constitutes acceptance of the revised terms. We recommend reviewing the Terms periodically to stay informed.')
+] %}
 
-  <!-- Heading Card -->
-  <header class="w-full flex justify-center">
-    <div
-      class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center"
-      role="banner" aria-label="Terms of Service heading card"
-    >
-      <!-- Decorative dots overlay -->
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-           style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
+<div id="pf-terms" data-terms-version="editorial-v1">
+  <header class="pft-intro" id="terms-top">
+    <div class="pft-intro-copy">
+      <span class="pft-kicker">PERSONFINDER / TERMS</span>
+      <h1>Terms of <span>Service</span></h1>
+      <p>Please read these terms carefully. By using PersonFinder, you agree to these rules and conditions.</p>
+    </div>
+    <svg class="pft-emblem" viewBox="0 0 112 112" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="56" cy="56" r="53" stroke="currentColor" stroke-opacity=".2"/>
+      <circle cx="56" cy="56" r="44" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 6"/>
+      <path d="M35 24h29l15 15v46H35Z" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M64 24v15h15M44 48h25M44 57h25M44 66h12m7 6 5 5 10-11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
 
-      <div class="relative z-10">
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-          Terms of Service
-        </h1>
-        <p class="mx-auto text-[clamp(0.8rem,2.2vw,1rem)] leading-relaxed max-w-2xl mt-3 sm:mt-4 px-2 text-center text-blue-100/90">
-          Please read these terms carefully.
-          <span class="text-green-400 font-semibold">
-            By using
-            <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-              PersonFinder
-            </span>,
-          </span>
-          you agree to these rules and conditions.
-        </p>
+  <div class="pft-layout">
+    <nav class="pft-index" aria-labelledby="terms-index-title">
+      <h2 id="terms-index-title" class="pft-kicker">ON THIS PAGE</h2>
+      <ol>
+        {% for title, paragraph in sections %}
+          <li><a href="#section-{{ loop.index }}"><span class="pft-index-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span><span>{{ title }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    <div class="pft-document">
+      {% for title, paragraph in sections %}
+        <section class="pft-section" id="section-{{ loop.index }}" aria-labelledby="terms-heading-{{ loop.index }}">
+          <div class="pft-section-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</div>
+          <div class="pft-section-body">
+            <h2 id="terms-heading-{{ loop.index }}">{{ title }}</h2>
+            <p>{{ paragraph }}</p>
+          </div>
+        </section>
+      {% endfor %}
+      <div class="pft-end">
+        <a href="{{ url_for('privacy_policy') }}" class="pft-privacy">Privacy Policy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a href="#terms-top" class="pft-top">Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
       </div>
     </div>
-  </header>
-  
-  <!-- Main content wrapper -->
-  <div class="w-full max-w-3xl">
+  </div>
+</div>
 
-    <style>
-    /* Gradient animation utility */
-    .animate-gradient {
-      background-size: 200% 200%;
-      animation: gradientShift 6s ease infinite;
-    }
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* Floating card effect */
-    .card-float {
-      animation: floaty 6.5s ease-in-out infinite;
-    }
-    @keyframes floaty {
-      0% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-      100% { transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .card-float { animation: none !important; }
-    }
-    </style>
-
-    <!-- Divider -->
-    <div class="relative w-full flex justify-center my-12 sm:my-16">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Details
-      </span>
-    </div>
-
-    <!-- Accordion -->
-    <div id="tos-accordion" class="space-y-3">
-
-      {% set sections = [
-        {'title': '1. Acceptance of Terms', 'content': '<p>By accessing and using PersonFinder, you agree to comply with and be bound by these Terms of Service. If you do not agree, please discontinue use.</p>'},
-        {'title': '2. Use of the Service', 'content': '<p>You agree to use PersonFinder only for lawful purposes and in accordance with applicable laws. Misuse, including fraudulent reports or harassment, is strictly prohibited.</p>'},
-        {'title': '3. User Accounts', 'content': '<p>You are responsible for maintaining the confidentiality of your account and for all activities under your account.</p>'},
-        {'title': '4. Intellectual Property', 'content': '<p>All content, trademarks, and data on PersonFinder are the property of their respective owners and are protected by applicable intellectual property laws.</p>'},
-        {'title': '5. Limitation of Liability', 'content': '<p>PersonFinder is provided "as is" without warranties of any kind. We are not liable for any damages resulting from your use of the service.</p>'},
-        {'title': '6. Changes to Terms', 'content': '<p>We may update these Terms of Service from time to time to reflect improvements in our platform, legal requirements, or privacy practices. Your continued use of PersonFinder after updates constitutes acceptance of the revised terms. We recommend reviewing the Terms periodically to stay informed.</p>'}
-      ] %}
-
-      {% for section in sections %}
-      <article class="accordion-item bg-transparent rounded-lg" id="section-{{ loop.index }}">
-        <header class="w-full">
-          <button
-            type="button"
-            id="accordion-header-{{ loop.index }}"
-            class="accordion-header group flex items-start justify-between w-full px-4 py-4 sm:px-5 sm:py-5 text-left rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-            aria-expanded="false"
-            aria-controls="section-content-{{ loop.index }}">
-            <div class="flex-1 pr-4">
-              <h3 class="text-white font-semibold text-base sm:text-lg">{{ section.title|safe }}</h3>
-            </div>
-
-            <svg class="accordion-icon w-5 h-5 text-white/80 transform transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-        </header>
-
-        <div id="section-content-{{ loop.index }}" class="accordion-content max-h-0 overflow-hidden transition-[max-height] duration-300" role="region" aria-labelledby="accordion-header-{{ loop.index }}">
-          <div class="accordion-inner px-4 pb-5 pt-3 sm:px-5 sm:pt-4 text-sm text-gray-400 leading-relaxed">
-            {{ section.content|safe }}
-          </div>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-
-  </div> <!-- end max-w-3xl -->
-</div> <!-- end outer flex container -->
-
-<style>
-  .accordion-header:hover { background-color: rgba(255,255,255,0.02); }
-  .accordion-header:focus { box-shadow: 0 0 0 4px rgba(124,58,237,0.08); outline: none; border-radius: .5rem; }
-  .accordion-content { transition: max-height 340ms ease; }
-  .accordion-icon.rotate-180 { transform: rotate(180deg); }
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  #pf-terms { --pft-cyan:#a9e3ff; --pft-muted:#e0e7ff; --pft-line:rgba(226,237,255,.24); width:100%; max-width:960px; min-width:0; margin:0 auto; padding:0 0 12px; color:#fff; font:16px/1.65 Arial,Helvetica,sans-serif; text-align:left; }
+  #pf-terms *, #pf-terms *::before, #pf-terms *::after { box-sizing:border-box; }
+  #pf-terms :is(h1,h2,p,ol) { margin:0; }
+  #pf-terms :is(p,li,a,h2) { overflow-wrap:anywhere; }
+  #pf-terms a { text-decoration:none; color:inherit; transition:color 160ms ease,background-color 160ms ease; -webkit-tap-highlight-color:transparent; }
+  #pf-terms a:focus-visible { outline:2px solid var(--pft-cyan); outline-offset:3px; border-radius:4px; }
+  #pf-terms :is(.pft-intro,.pft-section) { scroll-margin-top:calc(var(--pf-header-h,86px) + 24px); }
+  #pf-terms .pft-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:8px 0 clamp(22px,4vw,38px); border-bottom:1px solid var(--pft-line); }
+  #pf-terms .pft-intro-copy { min-width:0; max-width:670px; }
+  #pf-terms .pft-kicker { display:block; color:var(--pft-cyan); font-size:11px; font-weight:700; line-height:1.5; letter-spacing:.1em; }
+  #pf-terms h1 { margin:8px 0 12px; font-size:clamp(32px,5vw,48px); font-weight:700; line-height:1.12; letter-spacing:-.025em; }
+  #pf-terms h1 span { color:var(--pft-cyan); }
+  #pf-terms .pft-intro p { color:var(--pft-muted); font-size:clamp(14px,1.8vw,17px); max-width:590px; }
+  #pf-terms .pft-emblem { display:block; width:clamp(80px,12vw,112px); height:auto; flex:none; color:var(--pft-cyan); }
+  #pf-terms .pft-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; padding-top:24px; align-items:start; }
+  #pf-terms .pft-index { min-width:0; padding-bottom:16px; border-bottom:1px solid var(--pft-line); }
+  #pf-terms .pft-index ol { list-style:none; padding:8px 0 0; display:grid; gap:2px; }
+  #pf-terms .pft-index a { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px; border-radius:6px; font-size:13px; line-height:1.45; color:var(--pft-muted); }
+  #pf-terms .pft-index-number { color:var(--pft-cyan); font-size:11px; font-weight:700; flex:none; }
+  #pf-terms .pft-index a:is(:hover,:focus-visible,:active) { background:rgba(169,227,255,.1); color:#fff; }
+  #pf-terms .pft-document { min-width:0; }
+  #pf-terms .pft-section { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; padding:24px 0; border-bottom:1px solid var(--pft-line); }
+  #pf-terms .pft-section:first-child { padding-top:0; }
+  #pf-terms .pft-section-number { color:var(--pft-cyan); font-size:14px; font-weight:700; line-height:1.5; padding-top:4px; }
+  #pf-terms .pft-section-body { min-width:0; }
+  #pf-terms .pft-section h2 { font-size:clamp(18px,2.4vw,23px); font-weight:700; line-height:1.3; letter-spacing:-.012em; margin-bottom:10px; color:#fff; }
+  #pf-terms .pft-section p { color:var(--pft-muted); font-size:15px; line-height:1.75; }
+  #pf-terms .pft-end { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding-top:18px; }
+  #pf-terms .pft-end a { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:var(--pft-cyan); font-size:14px; font-weight:600; }
+  #pf-terms .pft-end a:is(:hover,:active) { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+  #pf-terms .pft-end svg { display:block; width:17px; height:17px; flex:none; }
+  @media (min-width:480px) { #pf-terms .pft-index ol { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (min-width:840px) {
+    #pf-terms .pft-layout { grid-template-columns:minmax(0,218px) minmax(0,1fr); gap:clamp(30px,4vw,48px); padding-top:32px; }
+    #pf-terms .pft-index { position:sticky; top:calc(var(--pf-header-h,86px) + 24px); max-height:calc(100vh - var(--pf-header-h,86px) - 48px); overflow-y:auto; border-bottom:0; border-right:1px solid var(--pft-line); padding:0 14px 8px 0; }
+    #pf-terms .pft-index ol { grid-template-columns:minmax(0,1fr); }
+    #pf-terms .pft-section { padding:26px 0; }
+  }
+  @media (max-width:479px) {
+    #pf-terms .pft-intro { gap:12px; }
+    #pf-terms .pft-emblem { width:60px; }
+    #pf-terms .pft-section { grid-template-columns:24px minmax(0,1fr); gap:8px; padding:20px 0; }
+    #pf-terms .pft-section p { font-size:14px; }
+  }
+  @media (max-width:340px) { #pf-terms .pft-emblem { display:none; } }
+  @media (prefers-reduced-motion:reduce) { #pf-terms a { transition:none; } }
 </style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const headers = document.querySelectorAll('.accordion-header');
-  const contents = document.querySelectorAll('.accordion-content');
-
-  contents.forEach(c => { c.style.maxHeight = '0px'; c.classList.remove('open'); });
-
-  function closePanel(header, content) {
-    content.style.maxHeight = '0px';
-    content.classList.remove('open');
-    header.setAttribute('aria-expanded', 'false');
-    header.querySelector('.accordion-icon')?.classList.remove('rotate-180');
-  }
-  function openPanel(header, content) {
-    const inner = content.querySelector('.accordion-inner') || content;
-    content.style.maxHeight = inner.scrollHeight + 'px';
-    content.classList.add('open');
-    header.setAttribute('aria-expanded', 'true');
-    header.querySelector('.accordion-icon')?.classList.add('rotate-180');
-  }
-  function closeAll() {
-    headers.forEach(h => {
-      const c = h.closest('.accordion-item').querySelector('.accordion-content');
-      closePanel(h, c);
-    });
-  }
-
-  headers.forEach(header => {
-    header.addEventListener('click', function () {
-      const content = header.closest('.accordion-item').querySelector('.accordion-content');
-      if (content.classList.contains('open')) {
-        closePanel(header, content);
-      } else {
-        closeAll();
-        openPanel(header, content);
-        if (window.innerWidth < 640) {
-          setTimeout(() => header.scrollIntoView({ behavior: 'smooth', block: 'start' }), 140);
-        }
-      }
-    });
-  });
-
-  window.addEventListener('resize', () => {
-    contents.forEach(c => {
-      if (c.classList.contains('open')) {
-        const inner = c.querySelector('.accordion-inner') || c;
-        c.style.maxHeight = inner.scrollHeight + 'px';
-      }
-    });
-  });
-});
-</script>
 {% endblock %}

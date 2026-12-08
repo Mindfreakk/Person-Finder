@@ -1,373 +1,349 @@
 {% extends "base.html" %}
-
-{% block title %}Feedback - Admin Panel{% endblock %}
-
+{% block title %}Feedback Management - PersonFinder{% endblock %}
 {% block content %}
-<!-- Spacer / matching dashboard pattern -->
-<header class="bg-transparent relative z-50 p-6 flex justify-between items-center shadow-md"></header>
-
-<!-- Full-bleed blue header (same style as Admin Dashboard) -->
-<div class="w-full bg-blue-900 text-white p-6 shadow-md mt-16 sm:mt-[3cm] fade-in">
-  <div class="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-
-    <!-- Left: Title + subtitle + active filter -->
+{% set selected_rating = rating_filter|default(0, true)|int %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'back' %}<path d="m12 19-7-7 7-7M5 12h14"/>
+  {% elif name == 'download' %}<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+  {% elif name == 'message' %}<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-5a8.5 8.5 0 1 1 15-3.5Z"/><path d="M9 11h7m-7 4h4"/>
+  {% elif name == 'people' %}<circle cx="10" cy="8" r="3"/><path d="M3 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M19 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 2 4v3"/>
+  {% elif name == 'scan' %}<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M9 9h.01M15 9h.01M9 15q3 3 6 0"/>
+  {% elif name == 'filter' %}<path d="M3 4h18l-7 8v6l-4 2v-8Z"/>
+  {% elif name == 'prev' %}<path d="m15 18-6-6 6-6"/>
+  {% elif name == 'next' %}<path d="m9 18 6-6-6-6"/>
+  {% elif name == 'inbox' %}<path d="M4 4h16l2 10v6H2v-6L4 4ZM2 14h6l2 3h4l2-3h6"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+{% macro trash_icon() %}
+<svg class="pff-trash-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                      <path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+                    </svg>
+{% endmacro %}
+{% macro delete_fields() %}
+  <input type="hidden" name="feedback_delete_token" value="{{ feedback_delete_token }}">
+  <input type="hidden" name="confirmation" value="">
+{% endmacro %}
+{% macro pagination_link(direction, enabled, page_number) %}
+  {% if enabled %}<a class="pff-page" href="{{ url_for('admin_feedback', page=page_number, rating=rating_filter) }}">{% else %}<span class="pff-page pff-disabled" aria-disabled="true">{% endif %}
+  {% if direction == 'prev' %}{{ icon('prev') }} Prev{% else %}Next {{ icon('next') }}{% endif %}
+  {% if enabled %}</a>{% else %}</span>{% endif %}
+{% endmacro %}
+<div id="pf-feedback-admin" data-feedback-version="feedback-expand-v5">
+  <header class="pff-heading">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">
-        Feedback Management
-      </h1>
-
-      <p class="mt-1 text-xs sm:text-sm text-blue-100/90 max-w-2xl leading-relaxed">
-        Centralized workspace for reviewing, filtering, and exporting user-submitted feedback.
-        Each record includes a verified email address, rating, detailed comments, and contextual metadata.
-      </p>
-
-      {% if rating_filter %}
-        <p class="mt-2 text-xs text-emerald-100/95 flex items-center gap-1.5">
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/70 text-[0.7rem]">
-            Showing entries rated {{ rating_filter }} ★
-          </span>
-          <a href="{{ url_for('admin_feedback') }}"
-             class="text-sky-100 hover:underline text-[0.7rem]">
-            Clear filter
-          </a>
-        </p>
-      {% endif %}
+      <p class="pff-eyebrow">PERSONFINDER / ADMINISTRATION</p>
+      <h1>Feedback <span>Management</span></h1>
+      <p class="pff-lead">Review user feedback, monitor ratings and export records from one workspace.</p>
     </div>
+    <a class="pff-back" href="{{ url_for('admin_dashboard', page=1) }}">{{ icon('back') }} Back to Admin Dashboard</a>
+  </header>
 
-    <!-- Right: Actions + Rating Filter -->
-    <div class="flex flex-col sm:items-end gap-2 text-xs sm:text-sm">
-
-      <!-- Top-right actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ url_for('admin_dashboard', page=1) }}"
-           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-blue-300/70 text-blue-50 text-xs hover:bg-blue-800/80 transition">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          Back to Admin Dashboard
-        </a>
-
-        <!-- Export button -->
-        <a href="{{ url_for('export_feedback_csv', rating=rating_filter) }}"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-300/70 bg-emerald-500/20 text-xs sm:text-sm text-emerald-50 hover:bg-emerald-400/25 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          Export Feedback CSV
-        </a>
-      </div>
-
-      <!-- Rating filter form -->
-      <form method="get"
-            action="{{ url_for('admin_feedback') }}"
-            class="flex flex-wrap items-center gap-1.5 mt-1">
-        <label for="rating" class="text-[0.7rem] text-blue-100/90">
-          Filter by rating:
-        </label>
-        <select id="rating"
-                name="rating"
-                class="text-[0.7rem] bg-blue-950/70 border border-blue-300/70 rounded-full px-2 py-1 text-blue-50 focus:outline-none focus:ring-1 focus:ring-sky-300/80">
-          <option value="" {% if not rating_filter %}selected{% endif %}>All</option>
-          <option value="5" {% if rating_filter == 5 %}selected{% endif %}>5 ★</option>
-          <option value="4" {% if rating_filter == 4 %}selected{% endif %}>4 ★</option>
-          <option value="3" {% if rating_filter == 3 %}selected{% endif %}>3 ★</option>
-          <option value="2" {% if rating_filter == 2 %}selected{% endif %}>2 ★</option>
-          <option value="1" {% if rating_filter == 1 %}selected{% endif %}>1 ★</option>
-        </select>
-        <button type="submit"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-blue-300/80 bg-blue-800/80 text-[0.7rem] text-blue-50 hover:bg-blue-700/90 transition">
-          Apply
-        </button>
-      </form>
+  <section class="pff-stats" aria-label="Overview statistics">
+    {% set cards = [
+      ('Total Feedback', total_feedback or 0, 'message', 'green'),
+      ('Registrations', stats.registrations if stats and stats.registrations is defined and stats.registrations is not none else 0, 'people', 'blue'),
+      ('Face Searches (Traced)', stats.searches_traced if stats and stats.searches_traced is defined and stats.searches_traced is not none else 0, 'scan', 'violet')
+    ] %}
+    {% for label, value, symbol, color in cards %}
+    <div class="pff-stat pff-{{ color }}">
+      <div class="pff-stat-copy"><p>{{ label }}</p><strong>{{ value }}</strong></div>
+      <span class="pff-stat-icon">{{ icon(symbol) }}</span>
     </div>
-  </div>
-</div>
-
-<!-- Main content wrapper -->
-<div class="w-full mx-auto text-left space-y-6 sm:space-y-8 px-4 sm:px-6 pt-4 sm:pt-6">
-
-  <!-- Summary pills with floating + count-up -->
-  <section class="grid gap-3 sm:grid-cols-3">
-    <!-- Total Feedback -->
-    <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 feedback-float"
-         data-feedback-stat-card>
-      <p class="text-xs text-emerald-100/80">Total Feedback</p>
-      <p class="mt-1 text-xl font-semibold text-emerald-200"
-         data-feedback-stat-value
-         data-target="{{ total_feedback or 0 }}">
-        0
-      </p>
-    </div>
-
-    <!-- Registrations -->
-    <div class="rounded-xl border border-blue-500/30 bg-blue-500/10 px-3.5 py-3 feedback-float feedback-float-delay-1"
-         data-feedback-stat-card>
-      <p class="text-xs text-blue-100/80">Registrations</p>
-      <p class="mt-1 text-xl font-semibold text-blue-200"
-         data-feedback-stat-value
-         data-target="{{ stats.registrations if stats and stats.registrations is not none else 0 }}">
-        0
-      </p>
-    </div>
-
-    <!-- Traced searches -->
-    <div class="rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-3 feedback-float feedback-float-delay-2"
-         data-feedback-stat-card>
-      <p class="text-xs text-violet-100/80">Face Searches (Traced)</p>
-      <p class="mt-1 text-xl font-semibold text-violet-200"
-         data-feedback-stat-value
-         data-target="{{ stats.searches_traced if stats and stats.searches_traced is not none else 0 }}">
-        0
-      </p>
-    </div>
+    {% endfor %}
   </section>
 
-  <!-- Feedback table -->
-  <section class="mt-2">
-    {% if feedback_items %}
-      <div class="overflow-x-auto -mx-2 sm:mx-0">
-        <div class="inline-block min-w-full align-middle px-2 sm:px-0">
-          <div class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/70 shadow-lg shadow-black/40">
-            <table class="min-w-full text-left text-xs sm:text-sm text-slate-100/90">
-              <thead class="bg-slate-900/90 border-b border-slate-700/80">
-                <tr>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90">#</th>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90">User</th>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90">Rating</th>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90">Feedback</th>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90 hidden lg:table-cell">Context</th>
-                  <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90">Date</th>
-                  {% if is_super_admin %}
-                    <th class="px-3 sm:px-4 py-2.5 font-medium text-slate-300/90 text-right">Actions</th>
-                  {% endif %}
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-700/80">
-                {% for fb in feedback_items %}
-                  <tr class="hover:bg-slate-800/70">
-                    <!-- ID -->
-                    <td class="px-3 sm:px-4 py-2 align-top text-[0.7rem] sm:text-xs text-slate-400">
-                      {{ fb.id }}
-                    </td>
-
-                    <!-- User -->
-                    <td class="px-3 sm:px-4 py-2 align-top">
-                      <div class="space-y-0.5">
-                        <p class="text-[0.75rem] sm:text-sm font-medium text-slate-50 flex items-center gap-1">
-                          {% if fb.name %}
-                            {{ fb.name }}
-                          {% else %}
-                            <span class="italic text-slate-300/80">Anonymous</span>
-                          {% endif %}
-                        </p>
-                        <p class="text-[0.7rem] text-slate-300/80 break-all">
-                          {{ fb.email }}
-                        </p>
-                        {% if fb.ip_address %}
-                          <p class="text-[0.65rem] text-slate-400/80 mt-0.5">
-                            IP: {{ fb.ip_address }}
-                          </p>
-                        {% endif %}
-                      </div>
-                    </td>
-
-                    <!-- Rating -->
-                    <td class="px-3 sm:px-4 py-2 align-top">
-                      <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[0.7rem]
-                        {% if fb.rating >= 4 %}
-                          bg-emerald-500/15 border border-emerald-400/40 text-emerald-200
-                        {% elif fb.rating == 3 %}
-                          bg-amber-500/15 border border-amber-400/40 text-amber-200
-                        {% else %}
-                          bg-rose-500/15 border border-rose-400/40 text-rose-200
-                        {% endif %}
-                      ">
-                        <span>{{ fb.rating }}/5</span>
-                        <span class="text-xs">⭐</span>
-                      </div>
-                    </td>
-
-                    <!-- Message -->
-                    <td class="px-3 sm:px-4 py-2 align-top max-w-xs sm:max-w-sm">
-                      <div class="text-[0.7rem] sm:text-xs text-slate-100/90 whitespace-pre-wrap break-words">
-                        {{ fb.message }}
-                      </div>
-                    </td>
-
-                    <!-- Context (page, UA) - large screens only-->
-                    <td class="px-3 sm:px-4 py-2 align-top hidden lg:table-cell max-w-sm">
-                      <div class="space-y-1 text-[0.68rem] text-slate-300/85">
-                        {% if fb.page_url %}
-                          <p>
-                            <span class="font-semibold text-slate-200">Page:</span>
-                            <a href="{{ fb.page_url }}" target="_blank" rel="noopener noreferrer"
-                               class="text-sky-300 hover:underline break-all">
-                              {{ fb.page_url }}
-                            </a>
-                          </p>
-                        {% endif %}
-                        {% if fb.user_agent %}
-                          <p class="text-[0.65rem] text-slate-400/90">
-                            <span class="font-semibold text-slate-300/90">UA:</span>
-                            {{ fb.user_agent }}
-                          </p>
-                        {% endif %}
-                      </div>
-                    </td>
-
-                    <!-- Date -->
-                    <td class="px-3 sm:px-4 py-2 align-top text-[0.7rem] text-slate-300/80 whitespace-nowrap">
-                      {% if fb.created_at %}
-                        {{ fb.created_at.strftime("%Y-%m-%d") }}<br>
-                        <span class="text-[0.65rem] text-slate-400">
-                          {{ fb.created_at.strftime("%H:%M") }}
-                        </span>
-                      {% endif %}
-                    </td>
-
-                    <!-- Actions (super admin only) -->
-                    {% if is_super_admin %}
-                      <td class="px-3 sm:px-4 py-2 align-top text-right">
-                        <form method="post"
-                              action="{{ url_for('admin_delete_feedback', feedback_id=fb.id) }}"
-                              onsubmit="return confirm('Delete this feedback permanently?');"
-                              class="inline-block">
-                          <input type="hidden" name="page" value="{{ current_page }}">
-                          <input type="hidden" name="rating" value="{{ rating_filter or '' }}">
-                          <button type="submit"
-                                  class="inline-flex items-center justify-center w-7 h-7 rounded-full border border-rose-500/60 bg-rose-500/15 text-rose-100 hover:bg-rose-500/30 transition"
-                                  title="Delete feedback">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                          </button>
-                        </form>
-                      </td>
-                    {% endif %}
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination -->
-          {% if total_pages > 1 %}
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-slate-300/90">
-              <div>
-                Page {{ current_page }} of {{ total_pages }}
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                {% if feedback_pagination.has_prev %}
-                  <a href="{{ url_for('admin_feedback', page=feedback_pagination.prev_num, rating=rating_filter) }}"
-                     class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-600/80 text-slate-100 hover:bg-slate-800/70">
-                    <i data-lucide="chevron-left" class="w-3.5 h-3.5 mr-0.5"></i>
-                    Prev
-                  </a>
-                {% else %}
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-700/60 text-slate-500/80 cursor-not-allowed">
-                    <i data-lucide="chevron-left" class="w-3.5 h-3.5 mr-0.5"></i>
-                    Prev
-                  </span>
-                {% endif %}
-
-                {% if feedback_pagination.has_next %}
-                  <a href="{{ url_for('admin_feedback', page=feedback_pagination.next_num, rating=rating_filter) }}"
-                     class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-600/80 text-slate-100 hover:bg-slate-800/70">
-                    Next
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 ml-0.5"></i>
-                  </a>
-                {% else %}
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-700/60 text-slate-500/80 cursor-not-allowed">
-                    Next
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 ml-0.5"></i>
-                  </span>
-                {% endif %}
-              </div>
-            </div>
-          {% endif %}
-        </div>
+  <section class="pff-workspace" aria-labelledby="pff-records-heading">
+    <div class="pff-toolbar">
+      <div class="pff-toolbar-copy">
+        <h2 id="pff-records-heading">Feedback records</h2>
+        <p>{{ feedback_items|length if feedback_items else 0 }} shown on this page{% if selected_rating %} · {{ selected_rating }}-star filter{% endif %}</p>
       </div>
+      <div class="pff-controls">
+        <form method="get" action="{{ url_for('admin_feedback') }}" class="pff-filter">
+          <label for="rating">{{ icon('filter') }} Rating</label>
+          <select id="rating" name="rating">
+            <option value="" {% if not selected_rating %}selected{% endif %}>All ratings</option>
+            {% for stars in range(5, 0, -1) %}
+            <option value="{{ stars }}" {% if selected_rating == stars %}selected{% endif %}>{{ stars }} ★</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="pff-button pff-apply">Apply</button>
+        </form>
+        <a class="pff-button pff-export" href="{{ url_for('export_feedback_csv', rating=rating_filter) }}">{{ icon('download') }} Export Feedback CSV</a>
+        {% if is_super_admin and all_feedback_total > 0 %}
+        <form method="post" action="{{ url_for('admin_delete_all_feedback') }}" data-confirm-feedback-delete="all">
+          {{ delete_fields() }}
+          <button type="submit" class="pff-delete-all" aria-label="Delete all feedback">{{ trash_icon() }} <span>Delete All</span></button>
+        </form>
+        {% endif %}
+      </div>
+      {% if selected_rating %}<div class="pff-filter-state">Showing entries rated {{ selected_rating }} ★ <a href="{{ url_for('admin_feedback') }}">Clear filter</a></div>{% endif %}
+    </div>
+    {% if feedback_items %}
+      <div class="pff-table-scroll" tabindex="0" role="region" aria-label="Feedback records table">
+        <table class="pff-table">
+          <thead><tr>
+            <th scope="col">#</th><th scope="col">User</th><th scope="col">Rating</th><th scope="col">Feedback</th><th scope="col">Date</th>
+            {% if is_super_admin %}<th scope="col">Actions</th>{% endif %}
+          </tr></thead>
+          <tbody>
+            {% for fb in feedback_items %}
+            <tr>
+              <td data-label="ID" class="pff-id">{{ fb.id }}</td>
+              <td data-label="User" class="pff-user"><strong>{{ fb.name or 'Anonymous' }}</strong><span>{{ fb.email }}</span></td>
+              <td data-label="Rating"><span class="pff-rating {% if fb.rating >= 4 %}pff-high{% elif fb.rating == 3 %}pff-mid{% else %}pff-low{% endif %}">{{ fb.rating }}/5 <span aria-hidden="true">★</span></span></td>
+              <td data-label="Feedback" class="pff-message">
+                {% set message = fb.message or '' %}
+                {% set preview = message.splitlines()[:3]|join('\n')|truncate(180, false, '', 0) %}
+                {% if message|trim != preview|trim %}
+                <details class="pff-message-details">
+                  <summary>
+                    <span class="pff-message-text pff-message-preview">{{ preview|trim }}…</span>
+                    <span class="pff-view-more">View more <span aria-hidden="true">▾</span></span>
+                    <span class="pff-view-less">View less <span aria-hidden="true">▴</span></span>
+                  </summary>
+                  <div class="pff-message-text pff-message-full">{{ message }}</div>
+                </details>
+                {% else %}
+                <div class="pff-message-text">{{ message }}</div>
+                {% endif %}
+              </td>
+              <td data-label="Date" class="pff-date">{% if fb.created_at %}{{ fb.created_at.strftime('%Y-%m-%d') }}<small>{{ fb.created_at.strftime('%H:%M') }}</small>{% else %}—{% endif %}</td>
+              {% if is_super_admin %}
+              <td data-label="Actions" class="pff-actions">
+                <form method="post" action="{{ url_for('admin_delete_feedback', feedback_id=fb.id) }}" data-confirm-feedback-delete="single" data-feedback-id="{{ fb.id }}">
+                  {{ delete_fields() }}
+                  <input type="hidden" name="page" value="{{ current_page }}">
+                  <input type="hidden" name="rating" value="{{ rating_filter or '' }}">
+                  <button type="submit" class="pff-delete" title="Delete feedback" aria-label="Delete feedback {{ fb.id }}">
+                    {{ trash_icon() }}
+                    <span class="pff-delete-label">Delete</span>
+                  </button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if total_pages > 1 %}
+      <nav class="pff-pagination" aria-label="Feedback pagination">
+        <span>Page {{ current_page }} of {{ total_pages }}</span>
+        <div>{{ pagination_link('prev', feedback_pagination.has_prev, feedback_pagination.prev_num) }}{{ pagination_link('next', feedback_pagination.has_next, feedback_pagination.next_num) }}</div>
+      </nav>
+      {% endif %}
     {% else %}
-      <div class="mt-4 rounded-2xl border border-slate-700/80 bg-slate-900/70 px-4 py-6 text-center text-sm text-slate-300/90">
-        <p class="flex flex-col items-center gap-2">
-          <i data-lucide="inbox" class="w-6 h-6 text-slate-400"></i>
-          <span>No feedback has been submitted yet.</span>
-        </p>
-        <p class="mt-1 text-xs text-slate-400/90">
-          Once users start submitting feedback through the footer form, it will appear here.
-        </p>
+      <div class="pff-empty">
+        {{ icon('inbox') }}
+        <h3>{% if selected_rating %}No feedback matches this rating.{% else %}No feedback has been submitted yet.{% endif %}</h3>
+        <p>{% if selected_rating %}<a href="{{ url_for('admin_feedback') }}">Clear the rating filter</a> to view all feedback.{% else %}New feedback submitted through the footer form will appear here.{% endif %}</p>
       </div>
     {% endif %}
   </section>
+  {% if is_super_admin %}
+  <dialog id="pff-confirm-dialog" aria-labelledby="pff-confirm-title" aria-describedby="pff-confirm-description">
+    <div class="pff-confirm-content">
+      <div class="pff-confirm-icon">{{ trash_icon() }}</div>
+      <h2 id="pff-confirm-title">Confirm deletion</h2>
+      <p id="pff-confirm-description">This action cannot be undone.</p>
+      <div id="pff-confirm-all-field" hidden>
+        <label for="pff-confirm-all-text">Type <strong>DELETE</strong> to confirm.</label>
+        <input id="pff-confirm-all-text" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6">
+      </div>
+      <div class="pff-confirm-actions">
+        <button type="button" id="pff-confirm-cancel" autofocus>Cancel</button>
+        <button type="button" id="pff-confirm-submit">Delete</button>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
 </div>
+<style{% if csp_nonce is defined %} nonce="{{ csp_nonce() }}"{% endif %}>
+  #pf-feedback-admin { --pff-cyan:#a9e3ff; --pff-ink:#1e293b; --pff-muted:#475569; width:100%;min-width:0; text-align:left; font:400 14px/1.5 Arial,Helvetica,sans-serif; color:#f8fafc; }
+  #pf-feedback-admin * { box-sizing:border-box; }
+  #pf-feedback-admin :is(h1,h2,h3,p) { margin:0; }
+  #pf-feedback-admin svg { width:18px;height:18px;flex:none; }
+  #pf-feedback-admin a { text-decoration:none; }
+  #pf-feedback-admin :is(button,select) { font:inherit;cursor:pointer; }
+  #pf-feedback-admin :is(a,button,select,summary,[tabindex]):focus-visible { outline:3px solid #38bdf8;outline-offset:3px; }
+  #pf-feedback-admin .pff-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 0 22px;border-bottom:1px solid #ffffff30; }
+  #pf-feedback-admin .pff-eyebrow { font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--pff-cyan);margin-bottom:6px; }
+  #pf-feedback-admin h1 { font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-.025em;font-weight:700;color:#fff; }
+  #pf-feedback-admin h1 span { color:var(--pff-cyan); }
+  #pf-feedback-admin .pff-lead { color:#e0e7ff;margin-top:9px;max-width:550px; }
+  #pf-feedback-admin .pff-back { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 14px;border:1px solid #a9e3ff80;border-radius:9px;color:#fff;transition:background .18s; }
+  #pf-feedback-admin .pff-back:hover { background:#ffffff15; }
+  #pf-feedback-admin .pff-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0; }
+  #pf-feedback-admin .pff-stat { min-width:0;background:#fff;color:var(--pff-ink);border-radius:14px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e2e8f0;box-shadow:0 4px 12px #0f172a12; }
+  #pf-feedback-admin .pff-stat-copy { min-width:0;overflow-wrap:anywhere; }
+  #pf-feedback-admin .pff-stat p { color:var(--pff-muted);font-size:13px;font-weight:500; }
+  #pf-feedback-admin .pff-stat strong { display:block;font-size:30px;line-height:1.15;margin-top:5px;font-weight:700;color:#172554; }
+  #pf-feedback-admin .pff-stat-icon { display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:#dbeafe;color:#1d4ed8; }
+  #pf-feedback-admin .pff-stat-icon svg { width:23px;height:23px; }
+  #pf-feedback-admin .pff-green .pff-stat-icon { background:#dcfce7;color:#166534; }
+  #pf-feedback-admin .pff-violet .pff-stat-icon { background:#ede9fe;color:#6d28d9; }
+  #pf-feedback-admin .pff-workspace { min-width:0;background:#fff;color:var(--pff-ink);border:1px solid #e2e8f0;border-radius:15px;box-shadow:0 5px 18px #0f172a18; }
+  #pf-feedback-admin .pff-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px; }
+  #pf-feedback-admin h2 { font-size:18px;font-weight:700;color:#172554; }
+  #pf-feedback-admin .pff-toolbar-copy p { color:var(--pff-muted);font-size:12px;margin-top:3px; }
+  #pf-feedback-admin .pff-controls,#pf-feedback-admin .pff-filter { display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0; }
+  #pf-feedback-admin .pff-filter label { display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--pff-muted);font-weight:600; }
+  #pf-feedback-admin .pff-filter label svg { width:14px;height:14px; }
+  #pf-feedback-admin select { min-height:42px;max-width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;color:#1e293b;background:#f8fafc; }
+  #pf-feedback-admin .pff-button,#pf-feedback-admin .pff-page { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;transition:background .18s,border-color .18s; }
+  #pf-feedback-admin .pff-apply { border:1px solid #cbd5e1;background:#f1f5f9;color:#1e293b; }
+  #pf-feedback-admin .pff-apply:hover { background:#e2e8f0; }
+  #pf-feedback-admin .pff-export { border:1px solid #1d4ed8;background:#1d4ed8;color:#fff; }
+  #pf-feedback-admin .pff-export:hover { background:#1e40af; }
+  #pf-feedback-admin .pff-filter-state { display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 12px;border-radius:8px;font-size:13px; }
+  #pf-feedback-admin .pff-filter-state a { color:#1d4ed8;font-weight:600;text-decoration:underline; }
+  #pf-feedback-admin .pff-table-scroll { max-width:100%;overflow-x:auto;border-top:1px solid #e2e8f0; }
+  #pf-feedback-admin .pff-table { width:100%;border-collapse:collapse;table-layout:auto;color:#1e293b;font-size:13px;text-align:left; }
+  #pf-feedback-admin .pff-table th { padding:12px 10px;color:#fff;background:#1e3a8a;text-align:left;font-size:12px;font-weight:600; }
+  #pf-feedback-admin .pff-table td { padding:15px 10px;vertical-align:top;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere;color:#1e293b; }
+  #pf-feedback-admin .pff-table tbody tr:nth-child(even) { background:#f8fafc; }
+  #pf-feedback-admin .pff-table tbody tr:hover { background:#eff6ff; }
+  #pf-feedback-admin .pff-table tbody tr:last-child td { border-bottom:0; }
+  #pf-feedback-admin .pff-user { min-width:130px;max-width:210px; }
+  #pf-feedback-admin .pff-user strong { display:block;color:#172554;font-size:14px; }
+  #pf-feedback-admin .pff-user span,#pf-feedback-admin small { display:block;color:#475569;font-size:12px;margin-top:3px; }
+  #pf-feedback-admin .pff-message { min-width:150px;width:100%; }
+  #pf-feedback-admin .pff-message-text { display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#1e293b;font-weight:400; }
+  #pf-feedback-admin .pff-message-details > summary { display:block;list-style:none;cursor:pointer; }
+  #pf-feedback-admin .pff-message-details > summary::-webkit-details-marker { display:none; }
+  #pf-feedback-admin .pff-message-details > summary::marker { content:''; }
+  #pf-feedback-admin .pff-view-more,#pf-feedback-admin .pff-view-less { display:inline-flex;align-items:center;gap:5px;min-height:28px;margin-top:4px;color:#1d4ed8;font-size:12px;font-weight:700; }
+  #pf-feedback-admin .pff-message-details > summary:hover :is(.pff-view-more,.pff-view-less) { text-decoration:underline; }
+  #pf-feedback-admin .pff-message-details:not([open]) .pff-view-less,#pf-feedback-admin .pff-message-details[open] :is(.pff-message-preview,.pff-view-more) { display:none; }
+  #pf-feedback-admin .pff-message-full { margin-top:4px; }
+  #pf-feedback-admin .pff-rating { display:inline-flex;gap:4px;align-items:center;padding:4px 8px;border:1px solid #cbd5e1;border-radius:7px;font-weight:700;white-space:nowrap; }
+  #pf-feedback-admin .pff-high { color:#166534;background:#dcfce7;border-color:#bbf7d0; }
+  #pf-feedback-admin .pff-mid { color:#92400e;background:#fef3c7;border-color:#fde68a; }
+  #pf-feedback-admin .pff-low { color:#9f1239;background:#ffe4e6;border-color:#fecdd3; }
+  #pf-feedback-admin .pff-empty a { color:#1d4ed8;text-decoration:underline; }
+  #pf-feedback-admin .pff-id { color:#475569; }
+  #pf-feedback-admin .pff-date { white-space:nowrap; }
+  #pf-feedback-admin .pff-actions { min-width:112px; }
+  #pf-feedback-admin .pff-actions button.pff-delete { display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;min-height:44px;padding:8px 10px;background:#fff1f2;color:#9f1239!important;-webkit-text-fill-color:#9f1239!important;border:1px solid #fecdd3;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap;opacity:1;transition:background .18s; }
+  #pf-feedback-admin button.pff-delete .pff-trash-icon { display:block!important;visibility:visible!important;opacity:1!important;width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;fill:none!important;stroke:#9f1239!important;stroke-width:2!important; }
+  #pf-feedback-admin button.pff-delete .pff-trash-icon path { fill:none!important;stroke:#9f1239!important;stroke-width:2!important; }
+  #pf-feedback-admin button.pff-delete .pff-delete-label { display:inline!important;visibility:visible!important;opacity:1!important;color:#9f1239!important;-webkit-text-fill-color:#9f1239!important; }
+  #pf-feedback-admin .pff-actions button.pff-delete:hover { background:#ffe4e6; }
+  #pf-feedback-admin .pff-pagination { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid #e2e8f0;color:#475569;font-size:13px; }
+  #pf-feedback-admin .pff-pagination > div { display:flex;gap:8px; }
+  #pf-feedback-admin .pff-page { color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe; }
+  #pf-feedback-admin .pff-page:hover { background:#dbeafe; }
+  #pf-feedback-admin .pff-disabled { color:#64748b;background:#f1f5f9;border-color:#e2e8f0; }
+  #pf-feedback-admin .pff-empty { text-align:center;padding:36px 16px;border-top:1px solid #e2e8f0; }
+  #pf-feedback-admin .pff-empty svg { width:32px;height:32px;color:#1d4ed8; }
+  #pf-feedback-admin .pff-empty h3 { font-size:16px;color:#172554;margin-top:10px; }
+  #pf-feedback-admin .pff-empty p { font-size:13px;color:#475569;margin-top:5px; }
+  #pf-feedback-admin button.pff-delete-all { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #fecdd3;border-radius:8px;background:#fff1f2;color:#9f1239!important;-webkit-text-fill-color:#9f1239!important;font-size:13px;font-weight:700;white-space:nowrap; }
+  #pf-feedback-admin button.pff-delete-all:hover { background:#ffe4e6; }
+  #pf-feedback-admin :is(.pff-delete-all,.pff-confirm-icon) .pff-trash-icon { display:block!important;visibility:visible!important;opacity:1!important;fill:none!important;stroke:#9f1239!important;width:18px!important;height:18px!important; }
+  #pf-feedback-admin :is(.pff-delete-all,.pff-confirm-icon) .pff-trash-icon path { fill:none!important;stroke:#9f1239!important; }
+  #pf-feedback-admin #pff-confirm-dialog { position:fixed;inset:0;margin:auto;width:calc(100% - 32px);max-width:440px;max-height:calc(100% - 32px);overflow:auto;padding:0;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 20px 70px #0f172a55; }
+  #pf-feedback-admin #pff-confirm-dialog:not([open]),#pf-feedback-admin #pff-confirm-all-field[hidden] { display:none!important; }
+  #pf-feedback-admin #pff-confirm-dialog::backdrop { background:#0f172acc; }
+  #pf-feedback-admin .pff-confirm-content { padding:24px; }
+  #pf-feedback-admin .pff-confirm-icon { display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff1f2;margin-bottom:14px; }
+  #pf-feedback-admin #pff-confirm-title { font-size:20px;color:#172554;margin-bottom:8px; }
+  #pf-feedback-admin #pff-confirm-description { color:#334155;line-height:1.6; }
+  #pf-feedback-admin #pff-confirm-all-field { margin-top:16px; }
+  #pf-feedback-admin #pff-confirm-all-field label { display:block;font-size:13px;color:#334155;margin-bottom:6px; }
+  #pf-feedback-admin #pff-confirm-all-text { width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;color:#172554;background:#fff;font:inherit; }
+  #pf-feedback-admin .pff-confirm-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px; }
+  #pf-feedback-admin .pff-confirm-actions button { min-height:44px;padding:10px 16px;border-radius:8px;font-weight:700; }
+  #pf-feedback-admin #pff-confirm-cancel { background:#f1f5f9;border:1px solid #cbd5e1;color:#1e293b; }
+  #pf-feedback-admin #pff-confirm-submit { background:#be123c;border:1px solid #be123c;color:#fff!important;-webkit-text-fill-color:#fff!important; }
+  #pf-feedback-admin #pff-confirm-submit:disabled { opacity:.5;cursor:not-allowed; }
+  @media(max-width:767px) {
+    #pf-feedback-admin .pff-stats { grid-template-columns:1fr;gap:8px;margin:16px 0; }
+    #pf-feedback-admin .pff-stat { padding:12px 15px; }
+    #pf-feedback-admin .pff-stat strong { font-size:24px; }
+    #pf-feedback-admin .pff-heading { padding-bottom:16px; }
+    #pf-feedback-admin .pff-toolbar { padding:14px; }
+    #pf-feedback-admin .pff-controls { width:100%; }
+    #pf-feedback-admin .pff-table { min-width:580px; }
+    #pf-feedback-admin .pff-table-scroll { scrollbar-width:auto; }
+    #pf-feedback-admin .pff-table-scroll:before { content:'Swipe horizontally to view all columns';display:block;position:sticky;left:0;padding:8px 12px;color:#475569;background:#f1f5f9;font-size:11px; }
+  }
+  @media(max-width:360px) { #pf-feedback-admin .pff-filter label { width:100%; } #pf-feedback-admin .pff-export { width:100%; } }
+  @media(prefers-reduced-motion:reduce) { #pf-feedback-admin * { transition:none!important; } }
+</style>
 {% endblock %}
-
 {% block scripts %}
-  {{ super() }}
-  <script>
-    if (window.lucide) {
-      window.lucide.createIcons();
+{{ super() }}
+<script{% if csp_nonce is defined %} nonce="{{ csp_nonce() }}"{% endif %}>
+  (() => {
+    const root = document.getElementById('pf-feedback-admin');
+    const dialog = document.getElementById('pff-confirm-dialog');
+    if (!root || !dialog) return;
+    const title = document.getElementById('pff-confirm-title');
+    const description = document.getElementById('pff-confirm-description');
+    const allField = document.getElementById('pff-confirm-all-field');
+    const typed = document.getElementById('pff-confirm-all-text');
+    const cancel = document.getElementById('pff-confirm-cancel');
+    const confirm = document.getElementById('pff-confirm-submit');
+    let pending = null;
+    let submitting = false;
+
+    function send(form, value) {
+      if (submitting) return;
+      submitting = true;
+      form.elements.namedItem('confirmation').value = value;
+      confirm.disabled = true;
+      cancel.disabled = true;
+      HTMLFormElement.prototype.submit.call(form);
     }
 
-    // Floating + Count-up on scroll for feedback stats
-    document.addEventListener('DOMContentLoaded', () => {
-      const statCards = document.querySelectorAll('[data-feedback-stat-card]');
-
-      if (!('IntersectionObserver' in window) || !statCards.length) {
-        // Fallback: just set the numbers immediately
-        document.querySelectorAll('[data-feedback-stat-value]').forEach(el => {
-          const target = parseInt(el.getAttribute('data-target') || '0', 10);
-          el.textContent = target.toLocaleString();
-        });
-        return;
+    root.addEventListener('submit', event => {
+      const form = event.target;
+      if (!form.matches('form[data-confirm-feedback-delete]')) return;
+      event.preventDefault();
+      if (submitting || pending) return;
+      const all = form.dataset.confirmFeedbackDelete === 'all';
+      const message = all
+        ? 'Permanently delete ALL feedback, including every page and rating? The current filter will not limit this action. This cannot be undone.'
+        : 'Permanently delete feedback #' + form.dataset.feedbackId + '? This cannot be undone.';
+      title.textContent = all ? 'Delete all feedback?' : 'Delete feedback?';
+      description.textContent = message;
+      allField.hidden = !all;
+      typed.value = '';
+      confirm.textContent = all ? 'Delete All' : 'Delete';
+      confirm.disabled = all;
+      pending = { form, all };
+      try {
+        dialog.showModal();
+        cancel.focus();
+      } catch (_) {
+        pending = null;
+        if (window.confirm(message) && (!all || window.prompt('Type DELETE to confirm') === 'DELETE')) {
+          send(form, all ? 'DELETE' : 'yes');
+        }
       }
-
-      const animateValue = (el) => {
-        const target = parseInt(el.getAttribute('data-target') || '0', 10);
-        const duration = 900; // ms
-        const start = performance.now();
-
-        const tick = (now) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const value = Math.floor(progress * target);
-          el.textContent = value.toLocaleString();
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-
-        // Reset to 0 before each run
-        el.textContent = '0';
-        requestAnimationFrame(tick);
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-
-          const card = entry.target;
-          const valueEl = card.querySelector('[data-feedback-stat-value]');
-          if (!valueEl) return;
-
-          animateValue(valueEl);
-        });
-      }, {
-        threshold: 0.4
-      });
-
-      statCards.forEach(card => observer.observe(card));
     });
-  </script>
-
-  <style>
-    /* Floating animation for feedback stat cards */
-    @keyframes feedback-float {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-4px); }
-    }
-
-    .feedback-float {
-      animation: feedback-float 3s ease-in-out infinite;
-    }
-
-    .feedback-float-delay-1 {
-      animation-delay: .15s;
-    }
-
-    .feedback-float-delay-2 {
-      animation-delay: .3s;
-    }
-  </style>
+    typed.addEventListener('input', () => { confirm.disabled = typed.value !== 'DELETE'; });
+    cancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => {
+      if (submitting) event.preventDefault();
+    });
+    dialog.addEventListener('close', () => { pending = null; typed.value = ''; });
+    confirm.addEventListener('click', () => {
+      if (!pending || submitting || (pending.all && typed.value !== 'DELETE')) return;
+      send(pending.form, pending.all ? 'DELETE' : 'yes');
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      submitting = false;
+      cancel.disabled = false;
+      if (dialog.open) dialog.close();
+      pending = null;
+      root.querySelectorAll('input[name="confirmation"]').forEach(input => { input.value = ''; });
+    });
+  })();
+</script>
 {% endblock %}

@@ -1,236 +1,266 @@
 {% extends "base.html" %}
-
 {% block title %}Donate - PersonFinder{% endblock %}
-
 {% block content %}
-<div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 animate-page-enter mt-24">
+{# base.html already reserves space below the fixed header. Never use sample payment details as live details. #}
+{% set upi = donation_upi_id|default('', true)|string|trim %}
+{% set holder = donation_account_holder|default('', true)|string|trim %}
+{% set account = donation_account_number|default('', true)|string|trim %}
+{% set ifsc = donation_ifsc|default('', true)|string|trim %}
+{% set bank = donation_bank_name|default('', true)|string|trim %}
+{% set bank_ready = holder and account and ifsc and bank and account != '1234567890' and ifsc|length == 11 %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'qr' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7v-3m7-4v1"/>
+  {% elif name == 'bank' %}<path d="m3 9 9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/>
+  {% elif name == 'copy' %}<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+  {% elif name == 'heart' %}<path d="M20.8 8.6c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/>
+  {% elif name == 'shield' %}<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>
+  {% elif name == 'users' %}<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>
+  {% elif name == 'arrow' %}<path d="M12 4v15m-6-6 6 6 6-6"/>
+  {% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+  {% endif %}
+</svg>
+{% endmacro %}
 
-  <!-- Heading Card -->
-  <div class="w-full flex justify-center">
-    <div
-      class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center"
-    >
-      <!-- Decorative dots overlay -->
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-           style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-      <!-- Heading -->
-      <div class="relative z-10 max-w-2xl mx-auto mb-2">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white text-center mb-3">
-          Support Our Mission
-        </h2>
-
-        <!-- Intro paragraph -->
-        <p class="text-center text-gray-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-          Your contribution directly helps us improve 
-          <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 
-                       bg-clip-text text-transparent font-semibold animate-gradient">
-            PersonFinder
-          </span> 
-          and supports families searching for their loved ones.
-        </p>
-      </div>
+<div id="pf-donate" data-donate-version="editorial-v2">
+  <header class="pfd-hero pfd-shell" aria-labelledby="pfd-title">
+    <div class="pfd-hero-copy">
+      <span class="pfd-kicker">PersonFinder / Donate</span>
+      <h1 id="pfd-title">Support our mission.<span>Help reconnect families.</span></h1>
+      <p>Your contribution helps improve PersonFinder and supports families searching for their loved ones.</p>
+      <a href="#pfd-payment" class="pfd-button pfd-primary">Choose how to contribute {{ icon('arrow') }}</a>
     </div>
-  </div>
-
-  <!-- Divider below heading -->
-  <div class="relative w-full flex justify-center my-16 sm:my-20 lg:my-24">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow">
-      Donate
-    </span>
-  </div>
-
-  <!-- QR + Bank Transfer Section -->
-  <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
-
-    <!-- QR Code Tile -->
-    <div class="relative overflow-hidden bg-white/5 backdrop-blur-sm rounded-2xl shadow-xl hover:scale-105 transition-transform duration-300">
-      <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 opacity-20 animate-shimmer-diagonal"></div>
-      <div class="relative z-10 flex flex-col items-center p-6 sm:p-10">
-        <img src="{{ url_for('static', filename='Images/GooglePay_QRSBI.jpg') }}" 
-             alt="Donate QR Code" 
-             class="w-40 h-40 sm:w-56 sm:h-56 object-contain rounded-xl shadow-md">
-        <p class="text-center text-xs sm:text-sm mt-4 opacity-80">
-          Scan this QR code with your UPI app to donate instantly.
-        </p>
-        <p class="text-center text-xs sm:text-sm mt-2 text-gray-200">
-          UPI ID:&nbsp;
-          <span class="font-semibold text-green-300">
-            {{ donation_upi_id|default('personfinder@sbi') }}
-          </span>
-        </p>
-      </div>
+    <div class="pfd-hero-art" aria-hidden="true">
+      <svg viewBox="0 0 280 224" fill="none" focusable="false">
+        <circle cx="140" cy="104" r="89" stroke="currentColor" stroke-opacity=".16"/>
+        <circle cx="140" cy="104" r="74" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="2 7"/>
+        <path d="M140 116 103 79c-23-25 11-54 37-27 26-27 60 2 37 27l-37 37Z" fill="currentColor" fill-opacity=".09" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M57 134h24l34 31h45l58-35a12 12 0 0 0-15-18l-35 20h-30m-55-1 19-13h32a11 11 0 0 1 0 22h-20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M42 120h19v32H42z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M216 48v14m-7-7h14M68 65v10m-5-5h10M202 172v10m-5-5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+      </svg>
     </div>
+  </header>
 
-    <!-- Bank Transfer Tile -->
-    <div class="relative overflow-hidden bg-white/5 backdrop-blur-sm rounded-2xl shadow-xl hover:scale-105 transition-transform duration-300">
-      <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-br from-green-400 via-emerald-500 to-teal-500 opacity-20 animate-shimmer-diagonal"></div>
-      <div class="relative z-10 flex flex-col p-6 sm:p-10">
-        <h3 class="text-lg sm:text-xl font-bold text-center mb-4">Bank Transfer</h3>
-
-        {% set acc_holder = donation_account_holder|default('PersonFinder Foundation') %}
-        {% set acc_number = donation_account_number|default('1234567890') %}
-        {% set ifsc       = donation_ifsc|default('SBIN000000') %}
-        {% set bank_name  = donation_bank_name|default('State Bank of India') %}
-
-        <div id="bank-details" class="space-y-2 text-center text-xs sm:text-sm">
-          <p><strong>Account Holder:</strong> {{ acc_holder }}</p>
-          <p><strong>Account Number:</strong> {{ acc_number }}</p>
-          <p><strong>IFSC Code:</strong> {{ ifsc }}</p>
-          <p><strong>Bank Name:</strong> {{ bank_name }}</p>
+  <section id="pfd-payment" class="pfd-section pfd-shell" aria-labelledby="pfd-payment-heading">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <header class="pfd-section-title">
+      <span class="pfd-kicker">Make a contribution</span>
+      <h2 id="pfd-payment-heading">Choose how to <span>contribute.</span></h2>
+      <p>Use UPI or a direct bank transfer.</p>
+    </header>
+    <div class="pfd-payment-grid">
+      <article class="pfd-panel" aria-labelledby="pfd-upi-heading">
+        <div class="pfd-panel-head"><span class="pfd-icon">{{ icon('qr') }}</span><div><h3 id="pfd-upi-heading">Donate via UPI</h3><p>Scan with your preferred UPI app.</p></div></div>
+        {% if upi %}
+        <div class="pfd-qr-area">
+          <div class="pfd-qr"><img id="pfd-qr-image" src="{{ url_for('static', filename='Images/GooglePay_QRSBI.jpg') }}" alt="PersonFinder donation UPI QR code" width="224" height="224" decoding="async"><p id="pfd-qr-error" hidden>QR code unavailable. Use the UPI ID below.</p></div>
+          <div class="pfd-upi-details">
+            <span class="pfd-caption">UPI ID</span>
+            <strong id="pfd-upi-id">{{ upi }}</strong>
+            <button type="button" class="pfd-button pfd-secondary" data-copy="pfd-upi-id">{{ icon('copy') }} <span>Copy UPI ID</span></button>
+            <p class="pfd-status" role="status" aria-live="polite"></p>
+          </div>
         </div>
-
-        <div class="flex justify-center mt-4">
-          <button id="copy-btn"
-                  class="px-4 py-2 rounded-lg bg-gradient-to-r from-green-400 via-emerald-500 to-teal-500 
-                         text-white text-xs sm:text-sm font-semibold shadow-lg hover:scale-105 transition transform w-full sm:w-auto">
-            Copy Account Details
-          </button>
-        </div>
-
-        <p id="copy-message" class="text-center text-xs sm:text-sm text-green-300 opacity-0 transition-opacity duration-500 mt-2" aria-live="polite">
-          ✅ Account details copied to clipboard!
-        </p>
-      </div>
+        {% else %}<p class="pfd-unavailable" role="status">UPI donation details are not currently available.</p>{% endif %}
+      </article>
+      <article class="pfd-panel" aria-labelledby="pfd-bank-heading">
+        <div class="pfd-panel-head"><span class="pfd-icon">{{ icon('bank') }}</span><div><h3 id="pfd-bank-heading">Bank transfer</h3><p>Transfer directly through your banking app.</p></div></div>
+        {% if bank_ready %}
+        <dl id="bank-details" class="pfd-bank-details">
+          {% for label, value in [('Account Holder', holder), ('Account Number', account), ('IFSC Code', ifsc), ('Bank Name', bank)] %}
+          <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+        <button type="button" id="copy-btn" class="pfd-button pfd-primary" data-copy="bank-details">{{ icon('copy') }} <span>Copy Account Details</span></button>
+        <p id="copy-message" class="pfd-status" role="status" aria-live="polite"></p>
+        {% else %}<p class="pfd-unavailable" role="status">Bank transfer details are not currently available.</p>{% endif %}
+      </article>
     </div>
+    <aside class="pfd-note">{{ icon('shield') }}<div><h3>Before making a payment</h3><p>Verify the recipient name and payment details in your payment app before confirming the transfer. Never share your PIN or OTP.</p></div></aside>
+  </section>
 
-  </div>
-
-  <!-- Divider Above Donation Cards -->
-  <div class="relative w-full flex justify-center my-20 sm:my-28 lg:my-32">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow">
-      Why Donate?
-    </span>
-  </div>
-
-  <!-- Donation Cards Section -->
-  <div class="w-full max-w-6xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    {% set cards = [
-      {"icon": "fas fa-hands-helping", "title": "Every Rupee Counts", "desc": "Your donation, no matter how small, directly supports missing persons searches.", "from": "indigo-500", "via": "purple-500", "to": "pink-500"},
-      {"icon": "fas fa-shield-alt", "title": "Secure & Transparent", "desc": "100% of your donation goes to building tools that reconnect families safely.", "from": "green-400", "via": "emerald-500", "to": "teal-400"},
-      {"icon": "fas fa-heart", "title": "Real Impact", "desc": "Your support helps families reunite with their loved ones across the world.", "from": "pink-500", "via": "red-500", "to": "yellow-500"},
-      {"icon": "fas fa-smile-beam", "title": "Thank You ❤️", "desc": "Your generosity brings hope and light to families in need. Every act of kindness brings loved ones closer.", "from": "yellow-400", "via": "orange-500", "to": "red-500"}
-    ] %}
-
-    {% for card in cards %}
-    <div class="group relative overflow-hidden rounded-2xl p-6 sm:p-8 w-full bg-white/10 shadow-lg transition-all duration-500 card-float
-                hover:bg-gradient-to-br hover:from-{{ card.from }} hover:via-{{ card.via }} hover:to-{{ card.to }} hover:shadow-2xl">
-      <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-br from-{{ card.from }} via-{{ card.via }} to-{{ card.to }} opacity-20 donation-glow group-hover:donation-glow-fast"></div>
-      <div class="relative z-10 flex flex-col items-center text-center space-y-3">
-        <div class="icon-box text-white text-2xl sm:text-3xl transition-all duration-500 group-hover:text-yellow-300 group-hover:animate-float">
-          <i class="{{ card.icon }}"></i>
-        </div>
-        <h3 class="text-base sm:text-lg font-bold">{{ card.title }}</h3>
-        <p class="text-xs sm:text-sm opacity-90">{{ card.desc }}</p>
-      </div>
+  <section class="pfd-section pfd-shell pfd-impact" aria-labelledby="pfd-impact-heading">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <header class="pfd-section-title">
+      <span class="pfd-kicker">Your contribution</span>
+      <h2 id="pfd-impact-heading">Small acts.<span>Meaningful impact.</span></h2>
+    </header>
+    <div class="pfd-impact-grid">
+      {% for symbol, title, description in [('heart','Every rupee counts','Contributions support the tools used to search for missing persons.'), ('shield','Responsible support','Help improve technology designed around dignity and responsible identification.'), ('users','Real impact','Support families and communities in their efforts to find loved ones.')] %}
+      <article><span class="pfd-icon">{{ icon(symbol) }}</span><div><h3>{{ title }}</h3><p>{{ description }}</p></div></article>
+      {% endfor %}
     </div>
-    {% endfor %}
-  </div>
+  </section>
 
-  <!-- Final Divider Below Cards -->
-  <div class="relative w-full flex justify-center my-20 sm:my-28 lg:my-32">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-4 py-1 rounded-full shadow">
-      Together We Make a Difference 🌍
-    </span>
-  </div>
-
+  <section class="pfd-section pfd-shell pfd-closing" aria-labelledby="pfd-thanks-title">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <span class="pfd-thanks-icon">{{ icon('heart') }}</span>
+    <span class="pfd-kicker">Together for a purpose</span>
+    <h2 id="pfd-thanks-title">Thank you for supporting <span>our mission.</span></h2>
+    <p>Every contribution is an opportunity to support the search for missing loved ones.</p>
+  </section>
 </div>
 
-<!-- Copy Button Script -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const btn = document.getElementById('copy-btn');
-  const msg = document.getElementById('copy-message');
-  if (!btn || !msg) return;
-
-  function showMsg() {
-    msg.classList.remove('opacity-0');
-    msg.classList.add('opacity-100');
-    setTimeout(() => {
-      msg.classList.remove('opacity-100');
-      msg.classList.add('opacity-0');
-    }, 2000);
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  /* Match the homepage's full-width wrapper without overriding its shared landing effect. */
+  #main-content:has(> div > #pf-donate) { padding-inline:0; padding-bottom:16px; }
+  #main-content > div:has(> #pf-donate) { width:100%; max-width:none; padding-inline:0; min-width:0; }
+  #pf-donate { --cyan:#b9e8ff; --muted:#e1e8ff; --line:rgba(225,239,255,.22); --gutter:clamp(16px,3vw,56px); --space:clamp(36px,5.2vw,84px); width:100%; min-width:0; color:#f8fbff; font:400 16px/1.55 Arial,Helvetica,sans-serif; text-align:left; }
+  #pf-donate *, #pf-donate *::before, #pf-donate *::after { box-sizing:border-box; }
+  #pf-donate [hidden] { display:none!important; }
+  #pf-donate :is(h1,h2,h3,p,dl,dd) { margin:0; }
+  #pf-donate :is(h1,h2,h3) { color:#f8fbff; font-weight:700; text-align:inherit; }
+  #pf-donate :is(h1,h2) span { display:block; color:var(--cyan); }
+  #pf-donate p { color:var(--muted); overflow-wrap:anywhere; }
+  #pf-donate svg { display:block; width:22px; height:22px; flex:none; }
+  #pf-donate .pfd-shell { width:100%; padding-inline:var(--gutter); }
+  #pf-donate .pfd-kicker { display:block; color:var(--cyan); font-size:.75rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+  #pf-donate .pfd-hero { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:center; gap:clamp(28px,5vw,84px); padding-block:clamp(30px,5vw,76px); }
+  #pf-donate .pfd-hero-copy { min-width:0; }
+  #pf-donate h1 { margin:14px 0 20px; font-size:clamp(2rem,3.7vw,4rem); line-height:1.1; letter-spacing:-.035em; overflow-wrap:anywhere; }
+  #pf-donate .pfd-hero p { max-width:55ch; margin-bottom:26px; font-size:clamp(.98rem,1.3vw,1.18rem); line-height:1.65; }
+  #pf-donate .pfd-hero-art { display:grid; place-items:center; min-width:0; color:var(--cyan); background:radial-gradient(ellipse,rgba(185,232,255,.12),transparent 70%); }
+  #pf-donate .pfd-hero-art svg { width:min(100%,310px); height:auto; }
+  #pf-donate .pfd-section { position:relative; padding-block:var(--space); margin-top:clamp(18px,2.8vw,42px); scroll-margin-top:calc(var(--pf-header-h,86px) + 20px); }
+  /* Same crisp 1px divider, centre-outward easing and viewport trigger as home.html. */
+  #pf-donate .pfd-divider { position:absolute; top:0; inset-inline:var(--gutter); height:1px; border:0; border-radius:0; background:rgba(225,239,255,.48); transform-origin:center; pointer-events:none; }
+  #pf-donate[data-divider-ready] .pfd-divider { transform:scaleX(0); transition:transform .8s cubic-bezier(.22,1,.36,1); }
+  #pf-donate[data-divider-ready] .pfd-divider[data-revealed] { transform:scaleX(1); }
+  #pf-donate .pfd-section-title { margin-bottom:clamp(24px,3vw,40px); min-width:0; }
+  #pf-donate h2 { margin-top:12px; font-size:clamp(1.75rem,2.4vw,2.55rem); line-height:1.18; letter-spacing:-.025em; }
+  #pf-donate .pfd-section-title p { margin-top:12px; font-size:.98rem; }
+  #pf-donate .pfd-payment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,36px); align-items:stretch; }
+  #pf-donate .pfd-panel { display:flex; flex-direction:column; min-width:0; gap:20px; padding:clamp(16px,2.7vw,32px); border:1px solid var(--line); border-radius:14px; background:rgba(12,27,75,.19); }
+  #pf-donate .pfd-panel-head { display:flex; align-items:flex-start; gap:14px; }
+  #pf-donate .pfd-panel-head>div { min-width:0; }
+  #pf-donate .pfd-icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:rgba(185,232,255,.09); color:var(--cyan); }
+  #pf-donate h3 { font-size:1.1rem; line-height:1.35; }
+  #pf-donate .pfd-panel-head p { margin-top:4px; font-size:.88rem; }
+  #pf-donate .pfd-qr-area { display:grid; align-content:center; justify-items:center; gap:20px; flex:1; min-width:0; }
+  #pf-donate .pfd-qr { display:grid; place-items:center; width:min(100%,248px); padding:10px; border-radius:10px; background:#fff; color:#172554; }
+  #pf-donate .pfd-qr img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
+  #pf-donate .pfd-qr p { color:#172554; padding:8px; text-align:center; font-size:.9rem; }
+  #pf-donate .pfd-upi-details { display:grid; justify-items:center; gap:8px; width:100%; min-width:0; }
+  #pf-donate .pfd-caption, #pf-donate dt { color:var(--muted); font-size:.82rem; }
+  #pf-donate #pfd-upi-id { font-size:1rem; color:var(--cyan); overflow-wrap:anywhere; text-align:center; max-width:100%; }
+  #pf-donate .pfd-bank-details { display:grid; gap:14px; min-width:0; }
+  #pf-donate .pfd-bank-details>div { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:baseline; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--line); min-width:0; }
+  #pf-donate .pfd-bank-details dd { font-size:.96rem; font-weight:600; overflow-wrap:anywhere; min-width:0; }
+  #pf-donate .pfd-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; max-width:100%; border:1px solid transparent; border-radius:9px; padding:10px 18px; font:700 .94rem/1.35 Arial,Helvetica,sans-serif; text-align:center; text-decoration:none; cursor:pointer; transition:background-color .18s,border-color .18s,transform .18s; touch-action:manipulation; }
+  #pf-donate .pfd-button svg { width:17px; height:17px; }
+  #pf-donate .pfd-primary { background:var(--cyan); color:#142b53; border-color:var(--cyan); }
+  #pf-donate .pfd-panel .pfd-primary { width:100%; margin-top:auto; }
+  #pf-donate .pfd-secondary { color:#fff; border-color:rgba(185,232,255,.5); background:rgba(255,255,255,.06); width:min(100%,248px); }
+  #pf-donate :is(a,button):focus-visible { outline:2px solid #fff; outline-offset:4px; }
+  #pf-donate .pfd-button:active { transform:translateY(1px); }
+  #pf-donate .pfd-button:disabled { cursor:wait; opacity:.7; }
+  #pf-donate .pfd-status { font-size:.8rem; min-height:1.5em; text-align:center; color:#a3ffcf; }
+  #pf-donate .pfd-status.is-error { color:#fecaca; }
+  #pf-donate .pfd-unavailable { padding:18px; border:1px dashed var(--line); border-radius:8px; font-size:.92rem; }
+  #pf-donate .pfd-note { display:flex; align-items:flex-start; gap:14px; padding:20px 0 0; }
+  #pf-donate .pfd-note>svg { color:var(--cyan); }
+  #pf-donate .pfd-note h3 { font-size:.95rem; margin-bottom:5px; }
+  #pf-donate .pfd-note p { font-size:.88rem; max-width:90ch; }
+  #pf-donate .pfd-impact { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(28px,5vw,84px); align-items:start; }
+  #pf-donate .pfd-impact .pfd-section-title { margin:0; }
+  #pf-donate .pfd-impact-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,2.5vw,36px); }
+  #pf-donate .pfd-impact-grid article { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  #pf-donate .pfd-impact-grid h3 { font-size:1.05rem; margin-bottom:8px; }
+  #pf-donate .pfd-impact-grid p { font-size:.94rem; line-height:1.65; }
+  #pf-donate .pfd-closing { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+  #pf-donate .pfd-closing h2 { margin:0; }
+  #pf-donate .pfd-closing p { max-width:60ch; font-size:.95rem; }
+  #pf-donate .pfd-thanks-icon { color:var(--cyan); }
+  #pf-donate .pfd-thanks-icon svg { width:36px; height:36px; }
+  @media (min-width:1280px) {
+    #pf-donate .pfd-qr-area { grid-template-columns:minmax(0,248px) minmax(0,1fr); align-items:center; justify-content:center; }
   }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showMsg();
+  @media (max-width:1000px) {
+    #pf-donate .pfd-impact { grid-template-columns:minmax(0,1fr); }
   }
-
-  btn.addEventListener('click', function (e) {
-    e.preventDefault();
-    const details = document.getElementById('bank-details');
-    const text = details ? details.innerText.trim() : "";
-    if (!text) return;
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(showMsg).catch(() => fallbackCopy(text));
-    } else {
-      fallbackCopy(text);
-    }
-  });
-});
-</script>
-
-<style>
-  /* Gradient animation for highlighted text */
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradientShift 6s ease infinite;
+  @media (max-width:760px) {
+    #pf-donate .pfd-hero { grid-template-columns:minmax(0,1fr); gap:18px; padding-block:24px 30px; }
+    #pf-donate .pfd-hero-art { grid-row:1; }
+    #pf-donate .pfd-hero-art svg { width:min(55%,190px); }
+    #pf-donate .pfd-hero-copy { text-align:center; }
+    #pf-donate .pfd-hero p { margin-inline:auto; }
+    #pf-donate .pfd-payment-grid { grid-template-columns:minmax(0,1fr); }
+    #pf-donate .pfd-impact-grid { grid-template-columns:minmax(0,1fr); gap:24px; }
+    #pf-donate .pfd-impact-grid article { flex-direction:row; align-items:flex-start; }
   }
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  @media (max-width:600px) {
+    #pf-donate { --gutter:clamp(12px,4vw,22px); --space:34px; }
+    #pf-donate .pfd-panel { padding:16px; }
+    #pf-donate .pfd-bank-details>div { grid-template-columns:minmax(0,1fr); gap:3px; }
+    #pf-donate .pfd-hero h1 { font-size:clamp(1.85rem,6.7vw,2.5rem); }
+    #pf-donate .pfd-section h2 { font-size:clamp(1.65rem,5.6vw,2rem); }
   }
-
-  /* Generic floating card effect (used on hero + cards) */
-  @keyframes floaty {
-    0%   { transform: translateY(0); }
-    50%  { transform: translateY(-8px); }
-    100% { transform: translateY(0); }
+  @media (hover:hover) and (pointer:fine) {
+    #pf-donate .pfd-primary:hover { background:#e0f5ff; border-color:#e0f5ff; }
+    #pf-donate .pfd-secondary:hover { background:rgba(255,255,255,.13); border-color:var(--cyan); }
   }
-  .card-float {
-    animation: floaty 6.5s ease-in-out infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card-float { animation: none !important; }
-  }
-
-  /* Diagonal shimmer animation */
-  @keyframes shimmer-diagonal {
-    0% { background-position: -400px -400px; }
-    100% { background-position: 400px 400px; }
-  }
-  .animate-shimmer-diagonal {
-    background-size: 800px 800px;
-    animation: shimmer-diagonal 5s linear infinite;
-  }
-
-  /* Continuous shimmer for donation cards */
-  .donation-glow {
-    background-size: 800px 800px;
-    animation: shimmer-diagonal 8s linear infinite;
-  }
-  .donation-glow-fast {
-    animation-duration: 3s !important;
-  }
-
-  /* Floating icon animation */
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  .animate-float {
-    animation: float 2s ease-in-out infinite;
+  @media (prefers-reduced-motion:reduce) {
+    #main-content:has(> div > #pf-donate) { opacity:1!important; transform:none!important; transition:none!important; }
+    #pf-donate *, #pf-donate *::before, #pf-donate *::after { transition:none!important; animation:none!important; }
+    #pf-donate[data-divider-ready] .pfd-divider { transform:none!important; }
   }
 </style>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(function () {
+  const root = document.getElementById('pf-donate');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
+  // One-shot divider reveal; static visible lines without observer support.
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-revealed', '');
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: 0 });
+    root.setAttribute('data-divider-ready', '');
+    root.querySelectorAll('.pfd-divider').forEach(divider => reveal.observe(divider));
+  }
+  const qr = root.querySelector('#pfd-qr-image');
+  if (qr) {
+    const unavailable = () => { qr.hidden = true; root.querySelector('#pfd-qr-error').hidden = false; };
+    qr.addEventListener('error', unavailable, { once:true });
+    if (qr.complete && !qr.naturalWidth) unavailable();
+  }
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return; } catch (_) { /* Try legacy clipboard support. */ }
+    }
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+    const focused = document.activeElement;
+    document.body.appendChild(field);
+    try { field.select(); if (!document.execCommand('copy')) throw new Error('Copy failed'); }
+    finally { field.remove(); if (focused) focused.focus({preventScroll:true}); }
+  }
+  root.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-copy]');
+    if (!button || button.disabled) return;
+    const source = document.getElementById(button.dataset.copy);
+    const status = button.nextElementSibling;
+    const text = source && (source.id === 'bank-details'
+      ? Array.from(source.querySelectorAll('div'), row => row.querySelector('dt').textContent + ': ' + row.querySelector('dd').textContent).join('\n')
+      : source.textContent.trim());
+    if (!text || !status) return;
+    button.disabled = true;
+    status.textContent = '';
+    status.classList.remove('is-error');
+    try { await copyText(text); status.textContent = source.id === 'bank-details' ? 'Account details copied.' : 'UPI ID copied.'; }
+    catch (_) { status.classList.add('is-error'); status.textContent = 'Could not copy. Select and copy the details manually.'; }
+    finally { button.disabled = false; }
+  });
+})();
+</script>
 {% endblock %}

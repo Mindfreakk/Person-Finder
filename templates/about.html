@@ -1,234 +1,232 @@
 {% extends "base.html" %}
-
 {% block title %}About PersonFinder - PersonFinder{% endblock %}
-
 {% block content %}
-<div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-page-enter mt-20">
+{# Header clearance and the indigo-blue background are provided by base.html. #}
+{% set sections = [
+  ('heart', 'Mission', 'Our mission is to help reunite families and loved ones safely and efficiently. Empathy and social responsibility guide the way we approach missing person reports.'),
+  ('scan', 'Features', ['User-friendly registration and search for missing persons.', 'AI-assisted matching technology to support identification.', 'Community support through donations and leads.', 'A focus on responsible data handling and privacy.']),
+  ('shield', 'Security & Privacy', 'PersonFinder prioritizes the confidentiality of personal information, photographs and reports. Privacy and responsible data handling are central to the design of the platform.'),
+  ('users', 'Community Engagement', 'PersonFinder encourages communities to participate in locating missing persons, share relevant information responsibly and support ongoing search initiatives.'),
+  ('devices', 'Accessibility & Responsiveness', 'The platform is designed for use on desktops, tablets and mobile devices, with a focus on clear navigation and ease of use.'),
+  ('impact', 'Impact', 'By bringing technology and compassion together, PersonFinder aims to support families during difficult times and help communities work toward safe reunions.')
+] %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'heart' %}<path d="M20.8 8.6c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/>
+  {% elif name == 'scan' %}<path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8 10h.01M16 10h.01M9 15q3 3 6 0"/>
+  {% elif name == 'shield' %}<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>
+  {% elif name == 'users' %}<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>
+  {% elif name == 'devices' %}<rect x="3" y="4" width="15" height="12" rx="2"/><path d="M7 20h5m-2-4v4"/><rect x="15" y="10" width="6" height="11" rx="1.5"/>
+  {% elif name == 'impact' %}<path d="M3 12h4l3-7 4 14 3-7h4"/>
+  {% elif name == 'search' %}<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>
+  {% elif name == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+  {% endif %}
+</svg>
+{% endmacro %}
 
-  <!-- Heading Card -->
-  <header class="mb-6 w-full max-w-3xl">
-    <div class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden">
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]" style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-      <h1 class="relative z-10 text-2xl sm:text-3xl md:text-4xl font-extrabold text-white text-center">
-        About
-        <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span>
-      </h1>
-      <p class="relative z-10 mx-auto text-[clamp(0.8rem,2.2vw,1rem)] leading-relaxed max-w-2xl mt-3 sm:mt-4 px-2 text-center text-blue-100/80">
-        <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> helps
-        <span class="text-blue-300 font-semibold">families and communities</span> reunite with their lost or elderly loved ones
-        <span class="text-blue-200 font-semibold">quickly, safely, and efficiently</span>.
-      </p>
+<div id="pf-about" data-about-version="homepage-editorial-v3">
+  <header class="pfa-shell pfa-hero">
+    <div class="pfa-hero-copy">
+      <span class="pfa-kicker">PersonFinder / About</span>
+      <h1>About <span>PersonFinder</span></h1>
+      <p>Helping families and communities locate missing loved ones through technology, compassion and responsible innovation.</p>
+      <a class="pfa-button pfa-primary" href="#pfa-purpose">Discover our purpose <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+    </div>
+    <div class="pfa-hero-art" aria-hidden="true">
+      <svg viewBox="0 0 300 240" fill="none" focusable="false">
+        <circle cx="150" cy="120" r="101" stroke="currentColor" opacity=".15"/>
+        <circle cx="150" cy="120" r="82" stroke="currentColor" stroke-dasharray="2 6" opacity=".48"/>
+        <path d="M95 92V73h19m72 0h19v19m0 56v19h-19m-72 0H95v-19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 149s-42-24-42-48c0-22 28-30 42-10 14-20 42-12 42 10 0 24-42 48-42 48Z" fill="currentColor" fill-opacity=".075" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M63 120h24m126 0h24" stroke="currentColor" stroke-dasharray="3 5" opacity=".65"/>
+        <circle cx="52" cy="120" r="17" fill="#2d439b" stroke="currentColor" stroke-opacity=".65"/>
+        <circle cx="248" cy="120" r="17" fill="#2d439b" stroke="currentColor" stroke-opacity=".65"/>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="52" cy="115" r="4"/><path d="M44 129v-2a8 8 0 0 1 16 0v2"/><circle cx="248" cy="115" r="4"/><path d="M240 129v-2a8 8 0 0 1 16 0v2"/></g>
+      </svg>
     </div>
   </header>
 
-  <!-- Divider -->
-  <div class="relative w-full flex justify-center my-6 sm:my-8">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Learn more
-    </span>
-  </div>
-</div>
-
-<!-- Cards -->
-<div id="about-accordion" class="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
-  {% set sections = [
-    {'title': '1. Mission', 'content': '<p>Our mission is to reunite families and loved ones safely and efficiently. <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> is built with empathy and social responsibility at its core, ensuring that every missing person report is handled with care and speed.</p>'},
-    {'title': '2. Features', 'content': '<ul><li>User-friendly registration and search for missing persons.</li><li>Advanced matching technology for faster identification.</li><li>Community support with donations and leads.</li><li>Secure data handling and privacy protection.</li></ul>'},
-    {'title': '3. Security & Privacy', 'content': '<p>All personal information, images, and reports are encrypted and stored securely. <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> prioritizes confidentiality while maintaining efficiency in searches.</p>'},
-    {'title': '4. Community Engagement', 'content': '<p><span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> empowers communities to actively participate in locating missing persons. Users can share reports, provide leads, and support ongoing search initiatives.</p>'},
-    {'title': '5. Accessibility & Responsiveness', 'content': '<p>The platform is fully responsive and accessible across devices, whether on desktop or mobile, ensuring ease of use for everyone.</p>'},
-    {'title': '6. Impact', 'content': '<p><span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> is more than an app; it is a lifeline for families in distress. By combining technology with compassion, the platform helps create safer communities and quicker reunions.</p>'}
-  ] %}
-
-  {% for section in sections %}
-  <article class="accordion-item subcard card-float rounded-2xl overflow-hidden relative bg-blue-950/40 border border-blue-400/20 backdrop-blur-md">
-    <header class="w-full">
-      <button type="button" class="accordion-header group flex items-center justify-between w-full px-4 py-4 sm:px-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50">
-        <h3 class="text-blue-100 font-semibold text-sm sm:text-base tracking-[.01em]">{{ section.title|safe }}</h3>
-        <span class="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-xl bg-blue-900/30 border border-blue-400/20 transition-all duration-300 group-hover:bg-blue-800/40">
-          <svg class="accordion-icon w-5 h-5 text-blue-300 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </span>
-      </button>
-    </header>
-    <div class="accordion-content max-h-0 overflow-hidden transition-[max-height] duration-300">
-      <div class="accordion-inner px-4 sm:px-5 pb-5 pt-0 text-blue-100/90 text-xs sm:text-[0.925rem] leading-relaxed space-y-3 text-justify">
-        {{ section.content|safe }}
+  <section class="pfa-section" id="pfa-purpose" aria-labelledby="pfa-story-title">
+    <div class="pfa-divider" aria-hidden="true"></div>
+    <div class="pfa-shell pfa-split">
+      <header class="pfa-section-heading">
+        <span class="pfa-kicker">Our purpose</span>
+        <h2 id="pfa-story-title">Built around people.<span>Guided by compassion.</span></h2>
+      </header>
+      <div class="pfa-story-copy">
+        <p>PersonFinder brings AI-assisted search and community participation together to help families find missing persons, including elderly loved ones.</p>
+        <p>Our approach combines practical tools with empathy and social responsibility, keeping people at the centre of every search.</p>
       </div>
     </div>
-  </article>
-  {% endfor %}
+  </section>
+
+  <section class="pfa-section" aria-labelledby="pfa-principles-title">
+    <div class="pfa-divider" aria-hidden="true"></div>
+    <div class="pfa-shell">
+      <header class="pfa-section-heading pfa-topics-heading">
+        <span class="pfa-kicker">What defines us</span>
+        <h2 id="pfa-principles-title">Technology with <span>a human purpose.</span></h2>
+        <p>Explore the principles and capabilities behind PersonFinder.</p>
+      </header>
+      <div class="pfa-topics">
+        {% for symbol, title, content in sections %}
+        <article class="pfa-topic">
+          <span class="pfa-icon">{{ icon(symbol) }}</span>
+          <div class="pfa-topic-copy">
+            <h3>{{ title }}</h3>
+            {% if content is string %}<p>{{ content }}</p>
+            {% else %}<ul>{% for item in content %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="pfa-section pfa-responsibility" aria-labelledby="pfa-note-title">
+    <div class="pfa-divider" aria-hidden="true"></div>
+    <div class="pfa-shell pfa-note">
+      <div class="pfa-note-copy">
+        <span class="pfa-icon">{{ icon('shield') }}</span>
+        <div><span class="pfa-kicker">Responsible identification</span><h2 id="pfa-note-title">Human-first technology</h2><p>AI matches are potential leads, not confirmed identities. Responsible human verification remains important.</p></div>
+      </div>
+      <a class="pfa-policy" href="{{ url_for('privacy_policy') }}">Privacy Policy {{ icon('arrow') }}</a>
+    </div>
+  </section>
+
+  <section class="pfa-section pfa-next" aria-labelledby="pfa-next-title">
+    <div class="pfa-divider" aria-hidden="true"></div>
+    <div class="pfa-shell pfa-next-inner">
+      <span class="pfa-mission-icon">{{ icon('heart') }}</span>
+      <span class="pfa-kicker">Take the next step</span>
+      <h2 id="pfa-next-title">Every search starts <span>with a little hope.</span></h2>
+      <p>Register a missing person or explore existing records to support the search for a loved one.</p>
+      <div class="pfa-actions">
+        <a class="pfa-button pfa-primary" href="{{ url_for('register') }}">Register a Person {{ icon('arrow') }}</a>
+        <a class="pfa-button pfa-secondary" href="{{ url_for('search') }}">Search for a Person {{ icon('search') }}</a>
+      </div>
+    </div>
+  </section>
 </div>
 
-<!-- Divider -->
-<div class="relative w-full flex justify-center my-6 sm:my-8">
-  <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-  <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-    Did You Know?
-  </span>
-</div>
-
-<!-- Info Card -->
-<div class="flex justify-center w-full">
-  <div class="card-base card-float bg-blue-950/40 border border-blue-500/30 rounded-2xl p-6 sm:p-7 shadow-xl w-full max-w-3xl text-center mt-2 relative overflow-hidden backdrop-blur-md">
-    <p class="relative z-10 text-xs sm:text-sm leading-relaxed text-blue-100 text-justify">
-      <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">PersonFinder</span> was designed to
-      <span class="text-blue-200 font-semibold">bring families closer</span>. Combining
-      <span class="text-blue-400 font-semibold">AI innovation</span> and a
-      <span class="text-blue-200 font-semibold">privacy-first design</span>, it delivers a secure, reliable, and human-centered experience.
-    </p>
-  </div>
-</div>
-
-<style>
-/* Blue glass base */
-.card-base, .subcard, .accordion-inner p, .styled-list li {
-  background-image: none !important;
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
-}
-.subcard:hover {
-  background-color: rgba(30,58,138,0.5);
-  transform: translateY(-2px);
-}
-
-/* Ensure SVG icons always visible on mobile */
-.accordion-header .accordion-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-  stroke-width: 2.2;
-}
-
-/* Bullet styling for multi-item lists */
-.styled-list { 
-  list-style: disc; 
-  padding-left: 1.25rem; 
-  margin: .5rem 0 0 0;
-}
-.styled-list li + li { margin-top: .25rem; }
-
-/* Gradient animation for PersonFinder text */
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradientShift 6s ease infinite;
-}
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Floating animation for cards */
-@keyframes floaty {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-10px); }
-  100% { transform: translateY(0); }
-}
-.card-float {
-  animation: floaty 6.5s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .card-float { animation: none !important; }
-}
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  /* Full-width page only; the shared base owns header clearance and fade-up. */
+  #main-content:has(> div > #pf-about) { padding-inline:0; padding-bottom:16px; }
+  #main-content > div:has(> #pf-about) { width:100%; max-width:none; min-width:0; padding-inline:0; }
+  #pf-about { --cyan:#b9e8ff; --muted:#e1e8ff; --gutter:clamp(16px,3vw,56px); --space:clamp(36px,5.2vw,84px); width:100%; min-width:0; color:#f8fbff; font:400 16px/1.55 Arial,Helvetica,sans-serif; text-align:left; }
+  #pf-about *, #pf-about *::before, #pf-about *::after { box-sizing:border-box; }
+  #pf-about :is(h1,h2,h3,p,ul) { margin:0; }
+  #pf-about :is(h1,h2,h3) { color:#f8fbff; font-weight:700; text-align:inherit; overflow-wrap:anywhere; }
+  #pf-about :is(h1,h2) span { color:var(--cyan); }
+  #pf-about :is(p,li) { color:var(--muted); overflow-wrap:anywhere; }
+  #pf-about svg { display:block; flex:none; width:24px; height:24px; }
+  #pf-about .pfa-shell { width:100%; min-width:0; padding-inline:var(--gutter); }
+  #pf-about .pfa-kicker { display:block; color:var(--cyan); font-size:.75rem; letter-spacing:.09em; text-transform:uppercase; font-weight:700; }
+  #pf-about .pfa-hero { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:center; gap:clamp(28px,5vw,84px); padding-block:clamp(30px,5vw,76px); }
+  #pf-about .pfa-hero-copy { min-width:0; }
+  #pf-about h1 { margin:14px 0 20px; font-size:clamp(2.25rem,4.5vw,4.75rem); line-height:1.075; letter-spacing:-.04em; }
+  #pf-about h1 span { display:block; }
+  #pf-about .pfa-hero-copy p { max-width:56ch; font-size:clamp(1rem,1.35vw,1.2rem); line-height:1.65; }
+  #pf-about .pfa-hero-copy .pfa-button { margin-top:26px; }
+  #pf-about .pfa-hero-art { display:grid; place-items:center; min-width:0; color:var(--cyan); background:radial-gradient(ellipse,rgba(121,204,255,.12),transparent 68%); }
+  #pf-about .pfa-hero-art svg { width:min(100%,340px); height:auto; }
+  #pf-about .pfa-section { position:relative; margin-top:clamp(24px,3.5vw,52px); padding-block:var(--space); }
+  #pf-about .pfa-divider { position:absolute; top:0; inset-inline:var(--gutter); height:1px; border:0; border-radius:0; background:rgba(225,239,255,.48); transform-origin:center; pointer-events:none; }
+  #pf-about[data-divider-ready] .pfa-divider { transform:scaleX(0); transition:transform .8s cubic-bezier(.22,1,.36,1); }
+  #pf-about[data-divider-ready] .pfa-divider[data-revealed] { transform:scaleX(1); }
+  #pf-about #pfa-purpose { scroll-margin-top:calc(var(--pf-header-h,86px) + 20px); }
+  #pf-about h2 { font-size:clamp(1.75rem,2.4vw,2.55rem); line-height:1.18; letter-spacing:-.025em; }
+  #pf-about .pfa-section-heading h2 { margin-top:12px; }
+  #pf-about .pfa-section-heading h2 span { display:block; }
+  #pf-about .pfa-section-heading p { margin-top:12px; max-width:56ch; }
+  #pf-about .pfa-split { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:start; gap:clamp(30px,5vw,84px); }
+  #pf-about .pfa-story-copy p { max-width:72ch; font-size:clamp(.97rem,1.15vw,1.1rem); line-height:1.75; }
+  #pf-about .pfa-story-copy p + p { margin-top:16px; }
+  #pf-about .pfa-topics-heading { margin-bottom:clamp(26px,4vw,48px); }
+  #pf-about .pfa-topics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(26px,3.5vw,54px); align-items:start; }
+  #pf-about .pfa-topic { display:flex; align-items:flex-start; gap:14px; min-width:0; }
+  #pf-about .pfa-topic-copy { min-width:0; }
+  #pf-about .pfa-icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:rgba(185,232,255,.09); color:var(--cyan); }
+  #pf-about .pfa-icon svg { width:25px; height:25px; }
+  #pf-about .pfa-topic h3 { font-size:1.07rem; line-height:1.35; margin:0 0 8px; }
+  #pf-about .pfa-topic :is(p,ul) { font-size:.94rem; line-height:1.65; }
+  #pf-about .pfa-topic ul { padding-inline-start:18px; list-style:disc; }
+  #pf-about .pfa-topic li::marker { color:var(--cyan); }
+  #pf-about .pfa-topic li + li { margin-top:6px; }
+  #pf-about .pfa-note { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; }
+  #pf-about .pfa-note-copy { display:flex; gap:16px; align-items:flex-start; min-width:0; }
+  #pf-about .pfa-note-copy > div { min-width:0; }
+  #pf-about .pfa-note h2 { margin:10px 0 12px; font-size:clamp(1.4rem,2vw,2rem); }
+  #pf-about .pfa-note p { max-width:72ch; font-size:.95rem; }
+  #pf-about .pfa-policy { display:inline-flex; align-items:center; gap:9px; color:var(--cyan); font-size:.94rem; font-weight:700; text-decoration:underline; text-underline-offset:4px; min-height:44px; justify-self:start; }
+  #pf-about .pfa-policy svg { width:17px; height:17px; }
+  #pf-about .pfa-next-inner { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+  #pf-about .pfa-mission-icon { color:var(--cyan); margin-bottom:2px; }
+  #pf-about .pfa-mission-icon svg { width:38px; height:38px; }
+  #pf-about .pfa-next h2 { max-width:100%; }
+  #pf-about .pfa-next p { max-width:60ch; font-size:.95rem; }
+  #pf-about .pfa-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; width:100%; margin-top:12px; }
+  #pf-about .pfa-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; max-width:100%; padding:10px 18px; border:1px solid transparent; border-radius:9px; font-size:.96rem; font-weight:700; line-height:1.3; text-align:center; text-decoration:none; touch-action:manipulation; transition:background-color .18s,border-color .18s,transform .18s; }
+  #pf-about .pfa-button svg { width:17px; height:17px; }
+  #pf-about .pfa-primary { background:var(--cyan); color:#142b53; border-color:var(--cyan); }
+  #pf-about .pfa-secondary { color:#fff; background:rgba(255,255,255,.06); border-color:rgba(228,241,255,.5); }
+  #pf-about a:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+  #pf-about .pfa-button:active { transform:translateY(1px); }
+  @media (max-width:1000px) {
+    #pf-about .pfa-topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #pf-about .pfa-split { grid-template-columns:minmax(0,1fr); gap:24px; }
+  }
+  @media (max-width:760px) {
+    #pf-about .pfa-hero { grid-template-columns:minmax(0,1fr); gap:20px; padding-block:24px 30px; }
+    #pf-about .pfa-hero-art { grid-row:1; }
+    #pf-about .pfa-hero-art svg { width:min(66%,210px); }
+    #pf-about .pfa-hero-copy { text-align:center; }
+    #pf-about .pfa-hero-copy p { margin-inline:auto; }
+    #pf-about .pfa-note { grid-template-columns:minmax(0,1fr); gap:16px; }
+  }
+  @media (max-width:600px) {
+    #pf-about { --gutter:clamp(12px,4vw,22px); --space:34px; }
+    #pf-about h1 { font-size:clamp(1.95rem,7vw,2.5rem); }
+    #pf-about h2 { font-size:clamp(1.65rem,5.6vw,2rem); }
+    #pf-about .pfa-topics { grid-template-columns:minmax(0,1fr); gap:28px; }
+    #pf-about .pfa-icon { width:39px; height:39px; border-radius:10px; }
+    #pf-about .pfa-icon svg { width:22px; height:22px; }
+    #pf-about .pfa-actions { gap:8px; }
+    #pf-about .pfa-button { min-height:44px; font-size:.88rem; padding-inline:10px; gap:6px; }
+    #pf-about .pfa-button svg { width:15px; height:15px; }
+  }
+  @media (max-width:355px) {
+    #pf-about .pfa-actions { flex-direction:column; }
+    #pf-about .pfa-actions .pfa-button { width:100%; }
+  }
+  @media (hover:hover) and (pointer:fine) {
+    #pf-about .pfa-primary:hover { background:#e0f5ff; border-color:#e0f5ff; }
+    #pf-about .pfa-secondary:hover { background:rgba(255,255,255,.13); border-color:var(--cyan); }
+    #pf-about .pfa-policy:hover { color:#fff; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #main-content:has(> div > #pf-about) { opacity:1!important; transform:none!important; transition:none!important; }
+    #pf-about *, #pf-about *::before, #pf-about *::after { animation:none!important; transition:none!important; }
+    #pf-about[data-divider-ready] .pfa-divider { transform:none!important; }
+    #pf-about .pfa-button:active { transform:none; }
+  }
 </style>
-
-<!-- Accordion Script -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const headers = Array.from(document.querySelectorAll('.accordion-header'));
-  const contents = Array.from(document.querySelectorAll('.accordion-content'));
-
-  contents.forEach(c => {
-    c.style.maxHeight = '0px';
-    c.classList.remove('open');
-    const ico = c.parentElement.querySelector('.accordion-icon');
-    ico && ico.classList.remove('rotate-180');
-  });
-
-  function closePanel(headerEl, contentEl) {
-    contentEl.style.maxHeight = '0px';
-    contentEl.classList.remove('open');
-    headerEl.setAttribute('aria-expanded', 'false');
-    const ico = headerEl.querySelector('.accordion-icon');
-    if (ico) ico.classList.remove('rotate-180');
-  }
-
-  function openPanel(headerEl, contentEl) {
-    const inner = contentEl.querySelector('.accordion-inner') || contentEl;
-    inner.querySelectorAll('ul').forEach(ul => {
-      const lis = Array.from(ul.querySelectorAll(':scope > li'));
-      if (lis.length === 1) {
-        const p = document.createElement('p');
-        p.innerHTML = lis[0].innerHTML;
-        ul.replaceWith(p);
-      } else if (lis.length > 1) {
-        ul.classList.add('styled-list');
-      }
-    });
-
-    contentEl.classList.add('open');
-    contentEl.style.maxHeight = inner.scrollHeight + 'px';
-    headerEl.setAttribute('aria-expanded', 'true');
-    const ico = headerEl.querySelector('.accordion-icon');
-    if (ico) ico.classList.add('rotate-180');
-
-    const tiles = inner.querySelectorAll('p, ul li');
-    tiles.forEach((tile, i) => {
-      tile.style.opacity = 0;
-      tile.style.transform = 'translateY(6px)';
-      setTimeout(() => {
-        tile.style.transition = 'opacity .26s ease, transform .26s ease';
-        tile.style.opacity = 1;
-        tile.style.transform = 'translateY(0)';
-      }, 30 + i * 35);
-    });
-  }
-
-  function closeAll(exceptContent = null) {
-    headers.forEach(h => {
-      const c = h.closest('.accordion-item').querySelector('.accordion-content');
-      if (c !== exceptContent) closePanel(h, c);
-    });
-  }
-
-  headers.forEach(header => {
-    header.addEventListener('click', function () {
-      const content = header.closest('.accordion-item').querySelector('.accordion-content');
-      const isOpen = content.classList.contains('open');
-      if (isOpen) closePanel(header, content);
-      else {
-        closeAll(content);
-        openPanel(header, content);
-        setTimeout(() => {
-          if (content.classList.contains('open')) {
-            const inner = content.querySelector('.accordion-inner') || content;
-            content.style.maxHeight = inner.scrollHeight + 'px';
-          }
-        }, 180);
-        if (window.innerWidth < 640) {
-          setTimeout(() => header.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-        }
-      }
-    });
-    header.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); header.click(); }
-    });
-  });
-
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      document.querySelectorAll('.accordion-content.open').forEach(c => {
-        const inner = c.querySelector('.accordion-inner') || c;
-        c.style.maxHeight = inner.scrollHeight + 'px';
-      });
-    }, 120);
-  });
-});
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(() => {
+  const root = document.getElementById('pf-about');
+  if (!root || root.hasAttribute('data-divider-ready') || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.setAttribute('data-revealed', '');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold:0 });
+  root.setAttribute('data-divider-ready', '');
+  root.querySelectorAll('.pfa-divider').forEach(divider => observer.observe(divider));
+})();
 </script>
 {% endblock %}

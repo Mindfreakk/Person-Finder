@@ -1,171 +1,128 @@
 {% extends "base.html" %}
-
 {% block title %}Privacy Policy - PersonFinder{% endblock %}
 
 {% block content %}
-<div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-page-enter mt-20">
+{# Preserve the existing policy text; base.html supplies header clearance. #}
+{% set sections = [
+  ('Information We Collect', 'When you use PersonFinder, we collect the following types of information:', [
+    ('Uploaded Photos', 'Images you submit to search for missing persons.'),
+    ('Personal Data', 'Names, contact details and addresses of registered persons.'),
+    ('Usage Data', 'Search activity, timestamps, and interactions.')
+  ]),
+  ('How We Use Your Information', 'We use your information to:', [
+    ('', 'Match uploaded photos with registered persons using face recognition.'),
+    ('', 'Improve system accuracy and user experience.'),
+    ('', 'Send important updates to registered families.'),
+    ('', 'Comply with legal obligations and prevent misuse.')
+  ]),
+  ('Data Security', 'We protect your data through encryption, secure storage, access controls, and regular security audits.', []),
+  ('Sharing Your Information', 'We do not sell your personal data. Information may be shared with trusted service providers under strict confidentiality or when legally required.', []),
+  ('Your Rights & Choices', 'You may request access, updates, or deletion of your data at any time.', []),
+  ('Cookies & Tracking', 'We use cookies for functionality and analytics. You may adjust your browser settings to manage cookie behavior.', []),
+  ('Updates to This Policy', 'We may revise this Privacy Policy as our systems evolve. Major updates will be announced, and continued use implies acceptance of changes.', [])
+] %}
 
-  <!-- Heading Card -->
-  <header class="w-full flex justify-center">
-    <div
-      class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center"
-      role="banner" aria-label="Privacy Policy heading card"
-    >
-      <!-- Decorative Dots -->
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-           style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-      <div class="relative z-10">
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-          Privacy Policy
-        </h1>
-        <p class="mx-auto text-[clamp(0.8rem,2.2vw,1rem)] leading-relaxed max-w-2xl mt-3 sm:mt-4 px-2 text-center text-blue-100/90">
-          Your privacy matters.
-          <span class="text-green-400 font-semibold">Here we explain what we collect,</span>
-          how it’s used, and how we protect your data.
-        </p>
-      </div>
+<div id="pf-privacy" data-privacy-version="editorial-v1">
+  <header class="pfp-intro" id="privacy-top">
+    <div class="pfp-intro-copy">
+      <span class="pfp-kicker">PERSONFINDER / PRIVACY</span>
+      <h1>Privacy <span>Policy</span></h1>
+      <p>Your privacy matters. Here we explain what we collect, how it’s used, and how we protect your data.</p>
     </div>
+    <svg class="pfp-emblem" viewBox="0 0 112 112" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="56" cy="56" r="53" stroke="currentColor" stroke-opacity=".2"/>
+      <circle cx="56" cy="56" r="44" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 6"/>
+      <path d="M56 24 82 34v21c0 18-16 29-26 34-10-5-26-16-26-34V34l26-10Z" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="45" y="49" width="22" height="19" rx="4" stroke="currentColor" stroke-width="2"/>
+      <path d="M49 49v-5a7 7 0 0 1 14 0v5m-7 8v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
   </header>
 
-  <div class="w-full max-w-4xl">
+  <div class="pfp-layout">
+    <nav class="pfp-index" aria-labelledby="privacy-index-title">
+      <h2 id="privacy-index-title" class="pfp-kicker">ON THIS PAGE</h2>
+      <ol>
+        {% for title, paragraph, bullets in sections %}
+          <li><a href="#section-{{ loop.index }}"><span class="pfp-index-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span><span>{{ title }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </nav>
 
-    <!-- Floating Animation -->
-    <style>
-      .animate-gradient { background-size:200% 200%; animation:gradientShift 6s ease infinite; }
-      @keyframes gradientShift {
-        0% { background-position:0% 50%; }
-        50% { background-position:100% 50%; }
-        100% { background-position:0% 50%; }
-      }
-      .card-float { animation: floaty 6.5s ease-in-out infinite; }
-      @keyframes floaty {
-        0% { transform: translateY(0); }
-        50% { transform: translateY(-10px); }
-        100% { transform: translateY(0); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .card-float { animation: none !important; }
-      }
-    </style>
-
-    <!-- Divider -->
-    <div class="relative w-full flex justify-center my-12 sm:my-16">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Details
-      </span>
-    </div>
-
-    <!-- Accordion -->
-    <div id="privacy-accordion" class="space-y-3">
-
-      {% set sections = [
-        {'title': '1. Information We Collect', 'content': '
-          <p>When you use PersonFinder, we collect the following types of information:</p>
-          <ul class="list-disc ml-5 mt-2">
-            <li><strong>Uploaded Photos:</strong> Images you submit to search for missing persons.</li>
-            <li><strong>Personal Data:</strong> Names, contact details and addresses of registered persons.</li>
-            <li><strong>Usage Data:</strong> Search activity, timestamps, and interactions.</li>
-          </ul>'},
-        {'title': '2. How We Use Your Information', 'content': '
-          <p>We use your information to:</p>
-          <ul class="list-disc ml-5 mt-2">
-            <li>Match uploaded photos with registered persons using face recognition.</li>
-            <li>Improve system accuracy and user experience.</li>
-            <li>Send important updates to registered families.</li>
-            <li>Comply with legal obligations and prevent misuse.</li>
-          </ul>'},
-        {'title': '3. Data Security', 'content': '
-          <p>We protect your data through encryption, secure storage, access controls, and regular security audits.</p>'},
-        {'title': '4. Sharing Your Information', 'content': '
-          <p>We do not sell your personal data. Information may be shared with trusted service providers under strict confidentiality or when legally required.</p>'},
-        {'title': '5. Your Rights & Choices', 'content': '
-          <p>You may request access, updates, or deletion of your data at any time.</p>'},
-        {'title': '6. Cookies & Tracking', 'content': '
-          <p>We use cookies for functionality and analytics. You may adjust your browser settings to manage cookie behavior.</p>'},
-        {'title': '7. Updates to This Policy', 'content': '
-          <p>We may revise this Privacy Policy as our systems evolve. Major updates will be announced, and continued use implies acceptance of changes.</p>'}
-      ] %}
-
-      {% for section in sections %}
-      <article class="accordion-item bg-transparent rounded-lg" id="section-{{ loop.index }}">
-        <header>
-          <button
-            type="button"
-            id="accordion-header-{{ loop.index }}"
-            class="accordion-header group flex items-start justify-between w-full px-4 py-4 sm:px-5 sm:py-5 text-left rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-            aria-expanded="false"
-            aria-controls="section-content-{{ loop.index }}">
-            
-            <div class="flex-1 pr-4">
-              <h3 class="text-white font-semibold text-base sm:text-lg">{{ section.title }}</h3>
-            </div>
-
-            <svg class="accordion-icon w-5 h-5 text-white/80 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-        </header>
-
-        <div
-          id="section-content-{{ loop.index }}"
-          class="accordion-content max-h-0 overflow-hidden transition-[max-height] duration-300"
-          role="region">
-          
-          <div class="accordion-inner px-4 pb-5 pt-3 sm:px-5 sm:pt-4 text-sm text-gray-400 leading-relaxed">
-            {{ section.content | safe }}
+    <div class="pfp-policy">
+      {% for title, paragraph, bullets in sections %}
+        <section class="pfp-section" id="section-{{ loop.index }}" aria-labelledby="privacy-heading-{{ loop.index }}">
+          <div class="pfp-section-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</div>
+          <div class="pfp-section-body">
+            <h2 id="privacy-heading-{{ loop.index }}">{{ title }}</h2>
+            <p>{{ paragraph }}</p>
+            {% if bullets %}
+              <ul>
+                {% for label, description in bullets %}
+                  <li>{% if label %}<strong>{{ label }}:</strong> {% endif %}{{ description }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
           </div>
-        </div>
-      </article>
+        </section>
       {% endfor %}
+      <div class="pfp-end">
+        <a href="{{ url_for('terms') }}" class="pfp-terms">Terms of Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a href="#privacy-top" class="pfp-top">Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Accordion Styles -->
-<style>
-  .accordion-header:hover { background-color: rgba(255,255,255,0.03); }
-  .accordion-content { transition: max-height 340ms ease; }
-  .accordion-icon.rotate-180 { transform: rotate(180deg); }
-</style>
-
-<!-- Accordion Script -->
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const headers = document.querySelectorAll('.accordion-header');
-  const contents = document.querySelectorAll('.accordion-content');
-
-  contents.forEach(c => { c.style.maxHeight = '0px'; });
-
-  function closeAll() {
-    headers.forEach(h => {
-      const c = h.closest('.accordion-item').querySelector('.accordion-content');
-      c.style.maxHeight = '0px';
-      c.classList.remove('open');
-      h.setAttribute('aria-expanded', 'false');
-      h.querySelector('.accordion-icon')?.classList.remove('rotate-180');
-    });
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  #pf-privacy { --pfp-cyan:#a9e3ff; --pfp-muted:#e0e7ff; --pfp-line:rgba(226,237,255,.24); width:100%; max-width:960px; min-width:0; margin:0 auto; padding:0 0 12px; color:#fff; font:16px/1.65 Arial,Helvetica,sans-serif; text-align:left; }
+  #pf-privacy *, #pf-privacy *::before, #pf-privacy *::after { box-sizing:border-box; }
+  #pf-privacy :is(h1,h2,p,ol,ul) { margin:0; }
+  #pf-privacy :is(p,li,a,h2) { overflow-wrap:anywhere; }
+  #pf-privacy a { text-decoration:none; color:inherit; transition:color 160ms ease,background-color 160ms ease; -webkit-tap-highlight-color:transparent; }
+  #pf-privacy a:focus-visible { outline:2px solid var(--pfp-cyan); outline-offset:3px; border-radius:4px; }
+  #pf-privacy :is(.pfp-intro,.pfp-section) { scroll-margin-top:calc(var(--pf-header-h,86px) + 24px); }
+  #pf-privacy .pfp-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:8px 0 clamp(22px,4vw,38px); border-bottom:1px solid var(--pfp-line); }
+  #pf-privacy .pfp-intro-copy { min-width:0; max-width:670px; }
+  #pf-privacy .pfp-kicker { display:block; color:var(--pfp-cyan); font-size:11px; font-weight:700; line-height:1.5; letter-spacing:.1em; }
+  #pf-privacy h1 { margin:8px 0 12px; font-size:clamp(32px,5vw,48px); font-weight:700; line-height:1.12; letter-spacing:-.025em; }
+  #pf-privacy h1 span { color:var(--pfp-cyan); }
+  #pf-privacy .pfp-intro p { color:var(--pfp-muted); font-size:clamp(14px,1.8vw,17px); max-width:590px; }
+  #pf-privacy .pfp-emblem { display:block; width:clamp(80px,12vw,112px); height:auto; flex:none; color:var(--pfp-cyan); }
+  #pf-privacy .pfp-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; padding-top:24px; align-items:start; }
+  #pf-privacy .pfp-index { min-width:0; padding-bottom:16px; border-bottom:1px solid var(--pfp-line); }
+  #pf-privacy .pfp-index ol { list-style:none; padding:8px 0 0; display:grid; gap:2px; }
+  #pf-privacy .pfp-index a { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px; border-radius:6px; font-size:13px; line-height:1.45; color:var(--pfp-muted); }
+  #pf-privacy .pfp-index-number { color:var(--pfp-cyan); font-size:11px; font-weight:700; flex:none; }
+  #pf-privacy .pfp-index a:is(:hover,:focus-visible,:active) { background:rgba(169,227,255,.1); color:#fff; }
+  #pf-privacy .pfp-policy { min-width:0; }
+  #pf-privacy .pfp-section { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; padding:24px 0; border-bottom:1px solid var(--pfp-line); }
+  #pf-privacy .pfp-section:first-child { padding-top:0; }
+  #pf-privacy .pfp-section-number { color:var(--pfp-cyan); font-size:14px; font-weight:700; line-height:1.5; padding-top:4px; }
+  #pf-privacy .pfp-section-body { min-width:0; }
+  #pf-privacy .pfp-section h2 { font-size:clamp(18px,2.4vw,23px); font-weight:700; line-height:1.3; letter-spacing:-.012em; margin-bottom:10px; color:#fff; }
+  #pf-privacy .pfp-section p, #pf-privacy .pfp-section li { color:var(--pfp-muted); font-size:15px; line-height:1.75; }
+  #pf-privacy .pfp-section ul { padding-left:19px; margin-top:10px; list-style:disc outside; }
+  #pf-privacy .pfp-section li + li { margin-top:7px; }
+  #pf-privacy .pfp-section li::marker { color:var(--pfp-cyan); }
+  #pf-privacy .pfp-section strong { font-weight:700; color:#fff; }
+  #pf-privacy .pfp-end { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding-top:18px; }
+  #pf-privacy .pfp-end a { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:var(--pfp-cyan); font-size:14px; font-weight:600; }
+  #pf-privacy .pfp-end a:is(:hover,:active) { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+  #pf-privacy .pfp-end svg { display:block; width:17px; height:17px; flex:none; }
+  @media (min-width:480px) { #pf-privacy .pfp-index ol { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (min-width:840px) {
+    #pf-privacy .pfp-layout { grid-template-columns:minmax(0,218px) minmax(0,1fr); gap:clamp(30px,4vw,48px); padding-top:32px; }
+    #pf-privacy .pfp-index { position:sticky; top:calc(var(--pf-header-h,86px) + 24px); max-height:calc(100vh - var(--pf-header-h,86px) - 48px); overflow-y:auto; border-bottom:0; border-right:1px solid var(--pfp-line); padding:0 14px 8px 0; }
+    #pf-privacy .pfp-index ol { grid-template-columns:minmax(0,1fr); }
+    #pf-privacy .pfp-section { padding:26px 0; }
   }
-
-  headers.forEach(header => {
-    header.addEventListener('click', () => {
-      const content = header.closest('.accordion-item').querySelector('.accordion-content');
-      const isOpen = content.classList.contains('open');
-
-      closeAll();
-      if (!isOpen) {
-        content.style.maxHeight = content.querySelector('.accordion-inner').scrollHeight + 'px';
-        content.classList.add('open');
-        header.setAttribute('aria-expanded', 'true');
-        header.querySelector('.accordion-icon')?.classList.add('rotate-180');
-      }
-
-      if (window.innerWidth < 640)
-        setTimeout(() => header.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-    });
-  });
-});
-</script>
-
+  @media (max-width:479px) {
+    #pf-privacy .pfp-intro { gap:12px; }
+    #pf-privacy .pfp-emblem { width:60px; }
+    #pf-privacy .pfp-section { grid-template-columns:24px minmax(0,1fr); gap:8px; padding:20px 0; }
+    #pf-privacy .pfp-section p, #pf-privacy .pfp-section li { font-size:14px; }
+  }
+  @media (max-width:340px) { #pf-privacy .pfp-emblem { display:none; } }
+  @media (prefers-reduced-motion:reduce) { #pf-privacy a { transition:none; } }
+</style>
 {% endblock %}

@@ -1,663 +1,350 @@
 {% extends "base.html" %}
 {% block title %}Search - PersonFinder{% endblock %}
+{% block content %}
+{# base.html provides header clearance, page padding and flash messages. #}
+{% macro contact(phone, label) %}
+  {% if phone %}
+  <div class="pfs-contact">
+    <a class="pfs-button pfs-call" href="tel:{{ phone }}" aria-label="Call {{ label }}">{{ icon('phone') }} Call {{ label }}</a>
+    <button type="button" class="pfs-button pfs-copy copy-phone" data-phone="{{ phone }}" aria-label="Copy {{ label }} phone number">{{ icon('copy') }} <span>Copy phone number</span></button>
+    <span class="pfs-copy-status" role="status"></span>
+  </div>
+  {% endif %}
+{% endmacro %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'photo' %}<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-1a6 6 0 0 1 12 0v1"/>
+  {% elif name == 'upload' %}<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
+  {% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+  {% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+  {% elif name == 'phone' %}<path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a15 15 0 0 1-7-7l2-2-2-5Z"/>
+  {% elif name == 'copy' %}<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+  {% elif name == 'info' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
+  {% elif name == 'shield' %}<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+{% macro detail(label, value) %}{% if value is defined and value is not none and value != '' %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endmacro %}
 
-<!-- Flash Messages -->
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <div id="flash-container" class="fixed left-1/2 top-4 transform -translate-x-1/2 space-y-3 z-[1201] text-center w-[90%] max-w-xl">
-      {% for category, message in messages %}
-        {% set color =
-           'bg-green-100 border-green-500 text-green-800' if category=='success' else
-           'bg-red-100 border-red-500 text-red-800' if category=='error' else
-           'bg-yellow-100 border-yellow-500 text-yellow-800'
-        %}
-        <div class="flash-message relative border-l-4 {{ color }} p-4 rounded-lg shadow-xl transition-opacity duration-1000 pointer-events-auto animate-slide-down" role="alert">
-          <p class="font-medium">{{ message }}</p>
-          <button onclick="this.parentElement.remove()" class="absolute top-2 right-3 text-lg font-bold hover:opacity-70">&times;</button>
+<div id="pf-search" data-search-version="architect-v3">
+  <div class="pfs-workspace">
+    <header class="pfs-intro">
+      <span class="pfs-eyebrow">PERSONFINDER / SEARCH</span>
+      <h1>Search for a <span>Missing Person</span></h1>
+      <p>Upload a clear photograph to search the PersonFinder database. Additional details can help narrow the search.</p>
+    </header>
+    <form id="search_form" method="POST" enctype="multipart/form-data" novalidate>
+      <div class="pfs-form-grid">
+        <section class="pfs-section" aria-labelledby="pfs-photo-heading">
+          <div class="pfs-section-heading"><span class="pfs-step" aria-hidden="true">01</span><div><h2 id="pfs-photo-heading">Person’s photograph</h2><p>Choose a clear, front-facing image.</p></div></div>
+          <div class="pfs-photo">
+            <input type="file" id="photo" name="photo" accept="image/*" required aria-label="Upload photo of the missing person" aria-describedby="pfs-photo-hint photo_error" class="pfs-sr-only">
+            <div id="pfs-placeholder" class="pfs-photo-icon">{{ icon('photo') }}</div>
+            <div id="photo_preview_container" class="pfs-preview" hidden>
+              <img id="photo_preview" alt="Selected photograph preview">
+              <div class="pfs-preview-tools">
+                <span id="photo_check" class="pfs-photo-check" hidden>{{ icon('check') }} Photo ready</span>
+                <button type="button" id="pfs-clear-photo" class="pfs-remove">Remove photo</button>
+              </div>
+            </div>
+            <label for="photo" id="upload_label" class="pfs-button pfs-upload">{{ icon('upload') }} <span id="pfs-upload-text">Upload Photo</span><span class="pfs-required" aria-hidden="true">*</span></label>
+            <p id="pfs-photo-hint">Use a well-lit image with the face clearly visible.</p>
+            <p id="pfs-photo-status" role="status" aria-live="polite"></p>
+          </div>
+          <p id="photo_error" class="pfs-error" role="alert" hidden></p>
+        </section>
+        <section class="pfs-section pfs-details" aria-labelledby="pfs-details-heading">
+          <div class="pfs-section-heading"><span class="pfs-step" aria-hidden="true">02</span><div><h2 id="pfs-details-heading">Additional details</h2><p>Include these if you know them.</p></div></div>
+          <div class="pfs-field">
+            <label for="full_name">Full Name <span>(optional)</span></label>
+            <div class="pfs-control"><input type="text" id="full_name" name="full_name" placeholder="Enter full name" class="pfs-input"><span id="full_name_check" class="pfs-field-check" hidden aria-hidden="true">{{ icon('check') }}</span></div>
+          </div>
+          <div class="pfs-field">
+            <label for="gender">Gender <span>(optional)</span></label>
+            <select id="gender" name="gender" class="pfs-input"><option value="">Select gender</option>{% for value in ['Male','Female','Other'] %}<option value="{{ value }}">{{ value }}</option>{% endfor %}</select>
+          </div>
+          <div class="pfs-submit-area">
+            <button type="submit" id="search_btn" class="pfs-button pfs-submit"><span id="search_spinner" class="pfs-spinner" hidden aria-hidden="true"></span><span id="search_text">Search</span><span class="pfs-search-icon">{{ icon('search') }}</span></button>
+            <p id="pfs-search-status" role="status" aria-live="polite">Review the photo before starting your search.</p>
+          </div>
+        </section>
+      </div>
+    </form>
+    <aside class="pfs-note">{{ icon('shield') }}<div><h2>Responsible searching</h2><p>If you encounter someone who may be missing, an appropriate photograph may help reunite families. Treat search results as potential leads, not confirmed identities, and verify before acting.</p></div></aside>
+  </div>
+
+  {% if results %}
+  <section id="results_section" class="pfs-results" aria-labelledby="pfs-results-heading" tabindex="-1">
+    <div class="pfs-results-heading"><div><span class="pfs-eyebrow">SEARCH RESULTS</span><h2 id="pfs-results-heading">Potential matches</h2><p>Review the details carefully. A similarity score alone does not establish identity.</p></div><span class="pfs-result-count">{{ results|length }} {{ 'result' if results|length == 1 else 'results' }}</span></div>
+    <div class="pfs-result-grid">
+      {% for person in results %}
+      {% set has_conf = person.match_confidence is defined and person.match_confidence is not none %}
+      {% set conf = [0, [person.match_confidence|int, 100]|min]|max if has_conf else 0 %}
+      {% set band = 'high' if conf >= 85 else 'good' if conf >= 70 else 'moderate' if conf >= 50 else 'low' %}
+      {% set band_label = 'High confidence' if band == 'high' else 'Good confidence' if band == 'good' else 'Moderate confidence' if band == 'moderate' else 'Low confidence — verify visually' %}
+      {% set photo_name = person.photo_path.replace('\\','/').split('/')[-1] if person.photo_path else '' %}
+      {% set fallback = url_for('static', filename='images/no-photo.png') %}
+      <article class="pfs-result">
+        <div class="pfs-result-top">
+          <img src="{{ url_for('static', filename='uploads/' ~ photo_name) if photo_name else fallback }}" data-no-photo="{{ fallback }}" alt="Registered person photograph" loading="lazy" decoding="async" width="96" height="96">
+          <div class="pfs-result-title">
+            <span class="pfs-result-index">RESULT {{ '%02d'|format(loop.index) }}</span>
+            <h3>{{ person.full_name or 'Name not provided' }}</h3>
+            {% if loop.first and has_conf and conf >= 85 %}<span class="pfs-top-match">{{ icon('check') }} Top potential match</span>{% endif %}
+          </div>
         </div>
+        {% if has_conf %}
+        <div class="pfs-confidence pfs-{{ band }}">
+          <div><span>Match confidence</span><strong>{{ conf }}%</strong></div>
+          <meter class="pfs-meter" min="0" max="100" value="{{ conf }}" aria-label="Match confidence" aria-valuetext="{{ conf }} percent, {{ band_label }}">{{ conf }}%</meter>
+          <p>{{ band_label }}</p>
+        </div>
+        {% endif %}
+        <dl class="pfs-data">{{ detail('Age', person.age) }}{{ detail('Gender', person.gender) }}{{ detail('Guardian', person.guardian_name) }}{{ detail('Address', person.address) }}{{ detail('Last Seen', person.last_seen) }}</dl>
+        {{ contact(person.phone_number, 'guardian') }}
+        <div class="pfs-registrant"><h4>Registered By</h4><dl class="pfs-data">{{ detail('Name', person.registered_by_name) }}{{ detail('Relation', person.registered_by_relation) }}</dl>{{ contact(person.registered_by_phone, 'registrant') }}</div>
+      </article>
       {% endfor %}
     </div>
-  {% endif %}
-{% endwith %}
-
-{% block content %}
-<div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-8 animate-page-enter mt-24">
-
-  <!-- Heading Card -->
-  <div class="w-full flex justify-center">
-    <div
-      class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center"
-    >
-      <!-- Decorative dots overlay -->
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-           style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-      <!-- Heading + Lead -->
-      <div class="relative z-10 w-full">
-        <div class="text-center w-full mb-2">
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-            Search for a Missing Person
-          </h2>
-        </div>
-
-        <p class="mx-auto text-[0.85rem] sm:text-sm md:text-base text-gray-300 max-w-2xl text-center leading-relaxed px-2">
-          Find missing persons quickly — by
-          <span class="bg-gradient-to-r from-blue-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent font-semibold animate-gradient">
-            family
-          </span>,
-          <span class="bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent font-semibold animate-gradient">
-            loved ones
-          </span>, or anyone who encounters them — using the
-          <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold animate-gradient">
-            PersonFinder
-          </span> database.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <style>
-  /* Gradient animation for highlighted text */
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradientShift 6s ease infinite;
-  }
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  /* Floating card effect */
-  .card-float {
-    animation: floaty 6.5s ease-in-out infinite;
-  }
-  @keyframes floaty {
-    0%   { transform: translateY(0); }
-    50%  { transform: translateY(-10px); }
-    100% { transform: translateY(0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card-float { animation: none !important; }
-  }
-  </style>
-
-  <br/>
-
-  <!-- Divider: Search Now -->
-  <div class="relative w-full flex justify-center mt-8 mb-8">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Search Now
-    </span>
-  </div>
-
-  <!-- Search Form -->
-  <form method="POST" enctype="multipart/form-data"
-        class="w-full max-w-md mb-24 sm:mb-28 lg:mb-32"
-        onsubmit="return validateAndStartSearch(event)">
-
-    <div class="bg-white/5 backdrop-blur-sm p-6 sm:p-8 rounded-2xl shadow-xl
-                flex flex-col justify-between items-center relative
-                min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]
-                border border-white/10">
-
-      <!-- Form Fields Container -->
-      <div class="w-full flex flex-col items-center space-y-6">
-
-        <!-- Upload + Tooltip row -->
-        <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center relative">
-
-          <!-- Upload input (hidden) -->
-          <input type="file" id="photo" name="photo" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
-
-          <!-- Upload label -->
-          <label for="photo" id="upload_label"
-  class="cursor-pointer w-full sm:w-48 text-center px-4 py-2 rounded-lg
-         bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500
-         hover:from-teal-500 hover:via-cyan-500 hover:to-blue-500
-         text-white font-medium shadow-md
-         transition transform hover:scale-105">
-  Upload Photo <span class="text-red-400">*</span>
-</label>
-
-          <!-- Tooltip Icon -->
-          <div class="relative flex justify-center">
-            <button type="button" id="search_info_btn" aria-label="Upload Info"
-                    class="h-5 w-5 text-gray-400 hover:text-blue-400 focus:outline-none relative group animate-bounce">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
-              </svg>
-
-              <!-- Tooltip -->
-              <span class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-64 sm:w-56 text-xs bg-gray-900 text-white rounded-lg py-2 px-3
-                           opacity-0 invisible group-hover:opacity-100 group-hover:visible
-                           transition-all duration-300 ease-out
-                           transform -translate-y-1 group-hover:translate-y-0 text-center">
-                For optimal results, please upload a high-quality, front-facing photo.
-                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45"></span>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Preview -->
-        <div id="photo_preview_container" class="hidden w-full flex justify-center mt-4 relative">
-          <img id="photo_preview" alt="Photo Preview"
-               class="max-h-56 rounded-xl shadow-md border border-gray-500/30 object-contain"/>
-          <button type="button" onclick="clearPhoto()"
-                  class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-md shadow-md">✕</button>
-          <span id="photo_check" class="hidden absolute top-2 left-2 text-green-500 text-2xl font-bold">✔</span>
-        </div>
-
-        <!-- Divider -->
-        <div class="w-full border-t border-white/20 my-2"></div>
-
-        <!-- Full Name -->
-        <div class="w-full relative">
-          <label for="full_name" class="block font-medium mb-1 text-gray-200 text-sm">
-            Full Name <span class="text-gray-400 italic">(optional but helpful)</span>
-          </label>
-          <input type="text" id="full_name" name="full_name" placeholder="Enter the name of the missing person"
-                 class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                        focus:ring-2 focus:ring-purple-500 focus:outline-none"/>
-          <span id="full_name_check" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-green-500 text-xl font-bold">✔</span>
-        </div>
-
-        <!-- Gender -->
-        <div class="w-full relative">
-          <label for="gender" class="block font-medium mb-1 text-gray-200 text-sm">
-            Gender <span class="text-gray-400 italic">(optional but helpful)</span>
-          </label>
-          <select id="gender" name="gender"
-                  class="w-full min-w-0 px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                         focus:ring-2 focus:ring-purple-500 focus:outline-none sm:text-sm text-xs">
-            <option value="" selected disabled class="text-gray-400">Enter the gender of the missing person</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <!-- Divider -->
-        <div class="w-full border-t border-white/20 my-2"></div>
-
-        <!-- Submit Button -->
-        <div class="flex justify-center mt-4">
-          <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3 shadow-xl">
-            <button type="submit" id="search_btn"
-                    class="px-14 py-3 rounded-xl text-white font-semibold text-lg shadow-lg
-                           transform transition hover:scale-105 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600
-                           hover:from-pink-600 hover:via-purple-600 hover:to-blue-600
-                           relative overflow-hidden flex items-center justify-center gap-2
-                           w-auto min-w-[220px] max-w-[420px]">
-              <svg id="search_spinner"
-                   class="hidden w-5 h-5 animate-spin spinner-pulse text-white mr-2"
-                   xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                <circle class="opacity-25" cx="12" cy="12" r="10"
-                        stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-              </svg>
-              <span id="search_text">Search</span>
-              <!-- Shimmer overlay -->
-              <span class="absolute inset-0 rounded-xl shimmer pointer-events-none"></span>
-            </button>
-          </div>
-        </div>
-
-        <style>
-        /* Shimmer for Register/Search buttons */
-        @keyframes pfShimmer {
-          0%   { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
-        }
-        .shimmer {
-          background: linear-gradient(
-            120deg,
-            rgba(255,255,255,0.35) 0%,
-            rgba(255,255,255,0.12) 40%,
-            transparent 100%
-          );
-          animation: pfShimmer 2.5s linear infinite;
-          width: 140%;
-          transform: translateX(-100%);
-          mask-image: linear-gradient(to right, transparent 0%, black 12%, black 38%, transparent 52%);
-          -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 38%, transparent 52%);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .shimmer { animation: none; }
-        }
-        </style>
-
-        <!-- Inline Error Message (hidden by default) -->
-        <p id="photo_error" class="hidden text-red-400 text-sm font-medium mt-2 text-center" aria-live="polite"></p>
-      </div>
-
-      <!-- Bottom Note inside card -->
-      <div class="flex flex-col items-center w-full mt-6">
-        <div class="relative w-full flex justify-center mb-4">
-          <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-          <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-            Note
-          </span>
-        </div>
-
-        <p class="text-xs sm:text-xs text-gray-200 leading-relaxed slide-fade-in text-center mt-3">
-          If you <span class="text-green-300 font-semibold">find someone</span>, please upload their photo
-            to help us <span class="text-purple-300 font-semibold">reunite families</span>.
-        </p>
-      </div>
-    </div>
-  </form>
-
-  <!-- Reminder Divider -->
-  <div class="relative w-full flex justify-center mt-12 mb-12">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Reminder
-    </span>
-  </div>
-
-  <!-- Info Box -->
-  <div class="info-box bg-indigo-900/40 border border-indigo-500/30 rounded-xl p-5 sm:p-6 shadow-lg
-              max-w-2xl mx-auto text-center mb-16 relative animate-slide-in animate-pulse-slow">
-
-    <!-- Floating Centered Icon -->
-    <div class="absolute -top-4 sm:-top-5 left-1/2 -translate-x-1/2
-                bg-indigo-800 border border-indigo-400/50 text-yellow-300
-                w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-md pf-tooltip-float"
-         aria-hidden="true">
-      ✨
-    </div>
-
-    <!-- Content -->
-    <p class="mt-6 sm:mt-7 text-xs sm:text-sm leading-relaxed text-gray-200">
-      Every search brings us one step closer to
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-green-400 via-green-300 to-green-500 font-semibold animate-gradient-x">reuniting families</span>.
-      Your contribution, no matter how small, makes a real difference.
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-purple-500 font-semibold animate-gradient-x">Thank you</span> for being part of this important
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 via-orange-400 to-red-400 font-semibold animate-gradient-x">effort</span> to bring hope, comfort, and smiles to those who need it most.
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-cyan-400 to-green-400 font-semibold animate-gradient-x">Together, we can make a meaningful impact</span> and
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 font-semibold animate-gradient-x">help loved ones find their way back to each other</span>.
-    </p>
-  </div>
-
-  <!-- ================= Animations ================= -->
-  <style>
-  /* Slide-in from bottom */
-  @keyframes slideInUp {
-    0%   { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(2px); }
-    60%  { opacity: 1; transform: translateY(-6px) scale(1.01); filter: none; }
-    100% { opacity: 1; transform: translateY(0) scale(1); filter: none; }
-  }
-
-  /* Pulse in/out for card */
-  @keyframes pulseInOut {
-    0%   { transform: scale(0.985); opacity: 0.9; }
-    50%  { transform: scale(1.015); opacity: 1; }
-    100% { transform: scale(0.985); opacity: 0.9; }
-  }
-
-  /* Floating icon animation */
-  @keyframes pfTooltipFloat {
-    0%, 100% { transform: translate(-50%, 0); }
-    50%      { transform: translate(-50%, -5px); }
-  }
-
-  /* Apply animations */
-  .animate-slide-in {
-    animation: slideInUp 700ms cubic-bezier(.22,.61,.36,1) both;
-    will-change: transform, opacity;
-  }
-  .animate-pulse-slow {
-    animation: slideInUp 700ms cubic-bezier(.22,.61,.36,1) both,
-               pulseInOut 3s ease-in-out 700ms infinite;
-    transform-origin: center;
-    will-change: transform, opacity;
-  }
-  .pf-tooltip-float {
-    animation: pfTooltipFloat 1.8s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  /* Accessibility: reduce motion */
-  @media (prefers-reduced-motion: reduce) {
-    .animate-slide-in, .animate-pulse-slow, .pf-tooltip-float {
-      animation: none !important;
-    }
-  }
-  </style>
-
-  <!-- Tailwind Custom Gradient Animation -->
-  <style>
-    @keyframes gradient-x {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    .animate-gradient-x {
-      background-size: 200% 200%;
-      animation: gradient-x 5s ease infinite;
-    }
-  </style>
-
-  <!-- Results Section -->
-  {% if results %}
-
-    <div class="relative w-full flex justify-center my-8">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Results
-      </span>
-    </div>
-
-    <div id="results_section" class="w-full max-w-6xl">
-      <h3 class="text-2xl font-bold text-center text-green-400 mb-10">✅ Matches Found</h3>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% for person in results %}
-          <div class="p-4 rounded-xl backdrop-blur-lg shadow-lg fade-slide-up tilt-card"
-               data-delay="{{ (loop.index0 * 0.05)|round(2) }}">
-
-            <!-- Person Image -->
-            <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-xl shadow-md overflow-hidden border
-                        {% if loop.first %} border-green-400 {% else %} border-white/20 {% endif %}">
-              {% set photo_name = person.photo_path.split('/')[-1] if person.photo_path else '' %}
-              <img src="{{ url_for('static', filename='uploads/' ~ photo_name) if photo_name else url_for('static', filename='images/no-photo.png') }}"
-                   alt="Person Photo"
-                   class="w-full h-full object-cover"
-                   loading="lazy"
-                   data-no-photo="{{ url_for('static', filename='images/no-photo.png') }}"/>
-            </div>
-
-            <!-- Info -->
-            <div class="mt-4 text-sm sm:text-base space-y-2 text-gray-100 text-center">
-              {% if loop.first and person.match_confidence is not none and person.match_confidence|int >= 85 %}
-                <p class="text-green-300 font-bold">🎯 Best Match</p>
-              {% endif %}
-
-              {% if person.full_name %}<p><span class="font-semibold">Full Name:</span> {{ person.full_name }}</p>{% endif %}
-              {% if person.age %}<p><span class="font-semibold">Age:</span> {{ person.age }}</p>{% endif %}
-              {% if person.gender %}<p><span class="font-semibold">Gender:</span> {{ person.gender }}</p>{% endif %}
-              {% if person.guardian_name %}<p><span class="font-semibold">Guardian:</span> {{ person.guardian_name }}</p>{% endif %}
-
-              {% if person.phone_number %}
-                <div class="mt-2 flex flex-col sm:flex-row gap-2 justify-center">
-                  <a href="tel:{{ person.phone_number }}" class="inline-flex sm:hidden items-center justify-center px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-medium shadow-md transition-transform transform hover:scale-105">📞 Call</a>
-                  <button type="button"
-                          class="copy-phone hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md transition-transform transform hover:scale-105"
-                          data-phone="{{ person.phone_number|e }}">📋 Copy Phone Number</button>
-                </div>
-              {% endif %}
-
-              {% if person.address %}<p><span class="font-semibold">Address:</span> {{ person.address }}</p>{% endif %}
-              {% if person.last_seen %}<p><span class="font-semibold">Last Seen:</span> {{ person.last_seen }}</p>{% endif %}
-
-              {% if person.match_confidence is not none %}
-                {% set conf = person.match_confidence|int %}
-                {% if conf < 0 %}{% set conf = 0 %}{% endif %}
-                {% if conf > 100 %}{% set conf = 100 %}{% endif %}
-
-                {% if conf >= 85 %}
-                  {% set bg_style = 'linear-gradient(to right, #22c55e, #16a34a)' %}
-                  {% set band_label = 'High confidence' %}
-                {% elif conf >= 70 %}
-                  {% set bg_style = 'linear-gradient(to right, #4ade80, #22c55e)' %}
-                  {% set band_label = 'Good confidence' %}
-                {% elif conf >= 50 %}
-                  {% set bg_style = 'linear-gradient(to right, #facc15, #f59e0b)' %}
-                  {% set band_label = 'Moderate confidence' %}
-                {% else %}
-                  {% set bg_style = 'linear-gradient(to right, #f87171, #ef4444)' %}
-                  {% set band_label = 'Low confidence — verify visually' %}
-                {% endif %}
-
-                <p class="font-semibold">Match Confidence:</p>
-                <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden" aria-label="{{ band_label }}">
-                  <div class="h-3 rounded-full match-bar"
-                       data-confidence="{{ conf }}"
-                       data-bg="{{ bg_style|e }}"></div>
-                </div>
-                <p class="text-sm text-gray-300 mt-1">
-                  {{ conf }}% <span class="text-gray-400">· {{ band_label }}</span>
-                </p>
-              {% endif %}
-            </div>
-
-            <!-- Registered By Info -->
-            <div class="mt-3 text-xs text-gray-300 bg-white/5 rounded-lg p-2">
-              <p class="italic font-semibold text-gray-200">📌 Registered By:</p>
-              {% if person.registered_by_name %}<p><span class="font-medium">Name:</span> {{ person.registered_by_name }}</p>{% endif %}
-              {% if person.registered_by_phone %}
-                <div class="mt-2 flex flex-col sm:flex-row gap-2 justify-center">
-                  <a href="tel:{{ person.registered_by_phone }}" class="inline-flex sm:hidden items-center justify-center px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-medium shadow-md transition-transform transform hover:scale-105">📞 Call</a>
-                  <button type="button"
-                          class="copy-phone hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md transition-transform transform hover:scale-105"
-                          data-phone="{{ person.registered_by_phone|e }}">📋 Copy Phone Number</button>
-                </div>
-              {% endif %}
-              {% if person.registered_by_relation %}<p><span class="font-medium">Relation:</span> {{ person.registered_by_relation }}</p>{% endif %}
-            </div>
-
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-
+  </section>
   {% elif searched %}
-    <p id="results_section" class="text-center text-red-400 font-semibold mt-6">⚠ No matches found.</p>
+  <section id="results_section" class="pfs-empty" aria-labelledby="pfs-empty-heading" tabindex="-1">{{ icon('search') }}<h2 id="pfs-empty-heading">No matches found</h2><p>Try a clearer front-facing photograph or review the optional details. A search with no matches does not establish that a person is absent from the database.</p><a href="#upload_label" id="pfs-try-again" class="pfs-button pfs-upload">Try another photo</a></section>
   {% endif %}
-
 </div>
 
-<!-- JS -->
-<script>
-  function validateAndStartSearch(evt) {
-    const input = document.getElementById("photo");
-    const errorMsg = document.getElementById("photo_error");
-    const uploadLabel = document.getElementById("upload_label");
-    const searchBtn = document.getElementById("search_btn");
-    const searchSpinner = document.getElementById("search_spinner");
-    const searchText = document.getElementById("search_text");
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+/* Search workspace: match registration, use available container width. */
+#pf-search {
+  --pfs-accent:#a9e3ff; --pfs-muted:#dce8ff; --pfs-ink:#162747;
+  --pfs-body:#43536c; --pfs-line:#d4deec; --pfs-blue:#2548a8;
+  width:100%; max-width:72rem; min-width:0; margin:0 auto;
+  font-family:Arial,Helvetica,sans-serif; text-align:left; color:#fff;
+  container-type:inline-size;
+}
+#pf-search *, #pf-search *::before, #pf-search *::after { box-sizing:border-box; }
+#pf-search [hidden] { display:none!important; }
+#pf-search :is(h1,h2,h3,h4,p,label,span,a,dd,dt,button) { overflow-wrap:anywhere; }
+#pf-search .pfs-workspace { max-width:65rem; min-width:0; margin:0 auto; }
+#pf-search .pfs-intro { padding:4px 0 clamp(20px,3vw,32px); }
+#pf-search .pfs-eyebrow { display:block; margin-bottom:10px; color:var(--pfs-accent); font-size:.72rem; font-weight:700; letter-spacing:.09em; }
+#pf-search h1 { margin:0; color:#fff; font-size:clamp(1.65rem,3.7vw,2.65rem); line-height:1.14; font-weight:700; letter-spacing:-.025em; }
+#pf-search h1 span { color:var(--pfs-accent); }
+#pf-search .pfs-intro p { max-width:42rem; margin:12px 0 0; color:var(--pfs-muted); font-size:clamp(.9rem,1.5vw,1rem); line-height:1.65; }
+#pf-search form { margin:0; }
+#pf-search .pfs-form-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(16px,2.4vw,26px); align-items:stretch; }
+#pf-search .pfs-section, #pf-search .pfs-result, #pf-search .pfs-empty { min-width:0; border:1px solid #e2e8f0; border-radius:14px; padding:clamp(14px,2.6vw,28px); background:#f9fbff; color:var(--pfs-ink); box-shadow:0 8px 24px rgba(12,22,60,.12); }
+#pf-search .pfs-section { display:flex; flex-direction:column; }
+#pf-search .pfs-section-heading { display:grid; grid-template-columns:38px minmax(0,1fr); align-items:start; gap:12px; margin:0 0 20px; padding-bottom:16px; border-bottom:1px solid var(--pfs-line); }
+#pf-search .pfs-step { display:grid; place-items:center; width:38px; height:38px; border-radius:9px; background:#e3ecff; color:#2348a1; font-size:.84rem; font-weight:700; }
+#pf-search :is(h2,h3,h4) { margin:0; color:var(--pfs-ink); font-weight:700; line-height:1.3; }
+#pf-search h2 { font-size:clamp(1.06rem,2.2vw,1.3rem); }
+#pf-search h3 { font-size:1.06rem; }
+#pf-search h4 { font-size:.9rem; }
+#pf-search .pfs-section-heading p, #pf-search .pfs-empty p { margin:5px 0 0; color:var(--pfs-body); font-size:.84rem; line-height:1.55; }
+#pf-search svg { display:block; flex:none; width:19px; height:19px; }
+/* Photo controls remain in flow; nothing covers the uploaded image. */
+#pf-search .pfs-photo { position:relative; display:grid; justify-items:center; align-content:center; gap:12px; flex:1; min-width:0; padding:clamp(12px,2vw,22px); border:1px dashed #93acd4; border-radius:11px; background:#eef4ff; text-align:center; }
+#pf-search .pfs-photo:focus-within { border-color:#315ac7; }
+#pf-search .pfs-photo-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:12px; color:#2852ad; background:#dce8ff; }
+#pf-search .pfs-photo-icon svg { width:29px; height:29px; }
+#pf-search .pfs-photo p, #pf-search .pfs-submit-area p { margin:0; color:var(--pfs-body); font-size:.84rem; line-height:1.55; max-width:100%; }
+#pf-search #pfs-photo-status { color:#23489d; }
+#pf-search #pfs-photo-status:empty, #pf-search .pfs-copy-status:empty { display:none; }
+#pf-search .pfs-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap; border:0; }
+#pf-search .pfs-preview { min-width:0; width:100%; }
+#pf-search .pfs-preview img { display:block; width:100%; height:clamp(140px,22vw,220px); object-fit:contain; border-radius:8px; background:#dfe9f8; }
+#pf-search .pfs-preview-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+#pf-search .pfs-photo-check { display:inline-flex; align-items:center; gap:5px; color:#14643e; font-size:.78rem; font-weight:700; }
+#pf-search .pfs-photo-check svg { width:16px; height:16px; }
+#pf-search .pfs-remove { min-height:44px; padding:7px 10px; border:1px solid #e7b8c3; border-radius:7px; background:#fff1f3; color:#9f1239; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+#pf-search .pfs-details { gap:16px; }
+#pf-search .pfs-details .pfs-section-heading { margin-bottom:4px; }
+#pf-search .pfs-field, #pf-search .pfs-control { min-width:0; }
+#pf-search .pfs-field label { display:block; margin:0 0 7px; color:var(--pfs-ink); font-size:.89rem; font-weight:600; line-height:1.4; }
+#pf-search .pfs-field label span { color:var(--pfs-body); font-size:.8rem; font-weight:400; }
+/* Dedicated tick column, no absolute positioning over field text. */
+#pf-search .pfs-control { display:grid; grid-template-columns:minmax(0,1fr) 20px; align-items:center; gap:2px; padding-right:7px; border:1px solid #bccadd; border-radius:8px; background:#fff; }
+#pf-search .pfs-input { display:block; width:100%; min-width:0; min-height:46px; margin:0; padding:10px 11px; border:1px solid #bccadd; border-radius:8px; background:#fff; color:#142540; -webkit-text-fill-color:#142540; font:inherit; font-size:16px; line-height:1.4; color-scheme:light; }
+#pf-search .pfs-control .pfs-input { border:0; background:transparent; }
+#pf-search .pfs-input::placeholder { color:#65758c; -webkit-text-fill-color:#65758c; opacity:1; }
+#pf-search select.pfs-input option { background:#fff; color:#142540; }
+#pf-search .pfs-field-check { grid-column:2; grid-row:1; color:#167749; pointer-events:none; }
+#pf-search .pfs-control:focus-within, #pf-search select:focus { border-color:#315ac7; box-shadow:0 0 0 3px #315ac71c; }
+#pf-search .pfs-control .pfs-input:focus { outline:none; }
+#pf-search :is(button,a,select):focus-visible, #pf-search #photo:focus-visible~#upload_label { outline:3px solid #3b64d1; outline-offset:3px; }
+#pf-search .pfs-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; max-width:100%; min-width:0; padding:11px 14px; border:1px solid transparent; border-radius:8px; font:inherit; font-size:.92rem; font-weight:700; line-height:1.35; text-align:center; text-decoration:none; cursor:pointer; touch-action:manipulation; transition:background-color .18s,box-shadow .18s; }
+#pf-search .pfs-upload, #pf-search .pfs-submit { background:var(--pfs-blue); color:#fff; }
+#pf-search .pfs-upload { width:min(100%,260px); }
+#pf-search .pfs-required { color:#ffd6dc; }
+#pf-search .pfs-submit-area { display:grid; gap:10px; margin-top:auto; padding-top:8px; text-align:center; }
+#pf-search .pfs-submit { width:100%; min-height:50px; }
+#pf-search .pfs-button:disabled { cursor:wait; opacity:.7; }
+#pf-search .pfs-spinner { width:18px; height:18px; flex:none; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:pfs-spin .7s linear infinite; }
+@keyframes pfs-spin { to { transform:rotate(360deg); } }
+#pf-search .pfs-error { margin:10px 0 0; color:#a61b36; font-size:.84rem; line-height:1.5; }
+#pf-search .pfs-photo:has(input[aria-invalid=true]) { border-color:#c02d46; }
+#pf-search .pfs-note { display:flex; gap:12px; align-items:flex-start; margin-top:24px; padding:4px 2px; color:#fff; }
+#pf-search .pfs-note>div { min-width:0; }
+#pf-search .pfs-note>svg { color:var(--pfs-accent); width:22px; height:22px; }
+#pf-search .pfs-note h2 { color:#fff; font-size:.95rem; }
+#pf-search .pfs-note p, #pf-search .pfs-results-heading p { margin:5px 0 0; color:var(--pfs-muted); font-size:.85rem; line-height:1.65; }
+#pf-search .pfs-results, #pf-search .pfs-empty { margin-top:clamp(30px,5vw,52px); scroll-margin-top:calc(var(--pf-header-h,86px) + 16px); }
+#pf-search .pfs-results-heading { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:20px; }
+#pf-search .pfs-results-heading>div { min-width:0; }
+#pf-search .pfs-results-heading h2 { color:#fff; font-size:clamp(1.4rem,3vw,1.85rem); }
+#pf-search .pfs-result-count { flex:none; color:var(--pfs-muted); font-size:.85rem; font-weight:600; }
+#pf-search .pfs-result-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(14px,2vw,22px); align-items:stretch; }
+#pf-search .pfs-result { display:flex; flex-direction:column; gap:16px; padding:clamp(14px,2vw,22px); overflow-wrap:anywhere; }
+#pf-search .pfs-result-top { display:grid; grid-template-columns:minmax(0,76px) minmax(0,1fr); align-items:center; gap:12px; min-width:0; }
+#pf-search .pfs-result-top img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border:1px solid var(--pfs-line); border-radius:10px; background:#eaf1fc; }
+#pf-search .pfs-result-title { min-width:0; }
+#pf-search .pfs-result-index { display:block; font-size:.7rem; letter-spacing:.06em; color:#52637c; margin-bottom:5px; }
+#pf-search .pfs-top-match { display:inline-flex; align-items:center; gap:4px; margin-top:6px; color:#14643e; font-size:.75rem; font-weight:700; }
+#pf-search .pfs-top-match svg { width:15px; height:15px; }
+#pf-search .pfs-confidence { --pfs-score:#9f1239; --pfs-score-bg:#fff1f3; padding:12px; background:var(--pfs-score-bg); border-radius:9px; }
+#pf-search .pfs-high, #pf-search .pfs-good { --pfs-score:#166534; --pfs-score-bg:#e7f6ee; }
+#pf-search .pfs-moderate { --pfs-score:#854d0e; --pfs-score-bg:#fef3c7; }
+#pf-search .pfs-confidence>div:first-child { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center; font-size:.83rem; }
+#pf-search .pfs-confidence strong { color:var(--pfs-score); font-size:1.1rem; font-variant-numeric:tabular-nums; }
+#pf-search .pfs-meter { display:block; appearance:none; width:100%; height:7px; border:0; border-radius:8px; background:#d3dce7; margin:9px 0 7px; }
+#pf-search .pfs-meter::-webkit-meter-bar { height:7px; background:#d3dce7; border:0; border-radius:8px; }
+#pf-search .pfs-meter::-webkit-meter-optimum-value { background:var(--pfs-score); border-radius:8px; }
+#pf-search .pfs-meter::-moz-meter-bar { background:var(--pfs-score); border-radius:8px; }
+#pf-search .pfs-confidence p { margin:0; color:var(--pfs-score); font-size:.78rem; line-height:1.45; }
+#pf-search .pfs-data { display:grid; gap:10px; margin:0; font-size:.85rem; line-height:1.5; min-width:0; }
+#pf-search .pfs-data>div { display:grid; grid-template-columns:minmax(0,76px) minmax(0,1fr); gap:8px; min-width:0; }
+#pf-search .pfs-data dt { color:var(--pfs-body); }
+#pf-search .pfs-data dd { min-width:0; margin:0; color:var(--pfs-ink); font-weight:600; white-space:pre-wrap; }
+#pf-search .pfs-contact { display:grid; gap:5px; min-width:0; }
+#pf-search .pfs-contact .pfs-button { width:100%; font-size:.82rem; background:#eef4ff; color:#23489d; border-color:#cad9f0; }
+#pf-search .pfs-call { display:none; }
+#pf-search .pfs-copy-status { font-size:.8rem; color:var(--pfs-body); }
+#pf-search .pfs-registrant { margin-top:auto; padding-top:15px; border-top:1px solid var(--pfs-line); display:grid; gap:10px; min-width:0; }
+#pf-search .pfs-empty { max-width:65rem; margin-inline:auto; text-align:center; }
+#pf-search .pfs-empty>svg { color:#2852ad; width:32px; height:32px; margin:0 auto 12px; }
+#pf-search .pfs-empty h2 { font-size:clamp(1.4rem,3vw,1.85rem); }
+#pf-search .pfs-empty .pfs-button { margin-top:16px; }
+@container (min-width:650px) {
+  #pf-search .pfs-form-grid { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
+  #pf-search .pfs-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (min-width:1080px) { #pf-search .pfs-result-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container (max-width:300px) {
+  #pf-search .pfs-result-top { grid-template-columns:minmax(0,60px) minmax(0,1fr); gap:9px; }
+  #pf-search .pfs-data>div { grid-template-columns:minmax(0,1fr); gap:2px; }
+}
+@media (max-width:639px) { #pf-search .pfs-call { display:inline-flex; } #pf-search .pfs-copy { display:none; } }
+@media (hover:hover) and (pointer:fine) {
+  #pf-search :is(.pfs-upload,.pfs-submit):hover:not(:disabled) { background:#183a8f; box-shadow:0 4px 12px #142b5720; }
+  #pf-search .pfs-contact .pfs-button:hover { background:#dce8ff; }
+  #pf-search .pfs-remove:hover { background:#ffe4e9; }
+}
+@media (prefers-reduced-motion:reduce) { #pf-search *, #pf-search *::before, #pf-search *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+</style>
 
-    if (!input || !input.files || !input.files.length) {
-      if (evt && evt.preventDefault) evt.preventDefault();
-      if (errorMsg) {
-        errorMsg.textContent = "⚠ Please upload a photo before searching.";
-        errorMsg.classList.remove("hidden");
-      }
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(function initPersonFinderSearch() {
+  'use strict';
+  const root = document.getElementById('pf-search');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
+  const $ = id => document.getElementById(id);
+  const form = $('search_form'), photo = $('photo'), preview = $('photo_preview');
+  const error = $('photo_error'), status = $('pfs-photo-status'), button = $('search_btn');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let url = '', generation = 0, ready = false, processing = false, submitting = false;
 
-      if (uploadLabel) {
-        uploadLabel.classList.add("shake", "bg-red-600", "hover:bg-red-700");
-        uploadLabel.scrollIntoView({behavior: "smooth", block: "center"});
-        setTimeout(() => uploadLabel.classList.remove("shake", "bg-red-600", "hover:bg-red-700"), 600);
-      }
-
-      clearTimeout(window._pfErrorHideTimer);
-      window._pfErrorHideTimer = setTimeout(() => {
-        if (errorMsg) errorMsg.classList.add("hidden");
-      }, 4000);
-      return false;
-    }
-
-    if (errorMsg) errorMsg.classList.add("hidden");
-
-    if (searchBtn) {
-      searchBtn.disabled = true;
-      searchBtn.classList.add("search-shimmer");
-      searchBtn.setAttribute("aria-disabled", "true");
-    }
-    if (searchSpinner) searchSpinner.classList.remove("hidden");
-    if (searchText) searchText.textContent = "Searching... 🔍";
-
-    return true;
+  function showError(message = '') {
+    error.textContent = message;
+    error.hidden = !message;
+    photo.setAttribute('aria-invalid', String(Boolean(message)));
   }
-
-  function handleFileSelect(e) {
-    const input = e.target;
-    const errorMsg = document.getElementById("photo_error");
-    if (errorMsg) errorMsg.classList.add("hidden");
-    previewFromInput(input);
+  function setBusy(busy) {
+    submitting = busy;
+    button.disabled = busy || processing;
+    $('search_spinner').hidden = !busy;
+    $('search_text').textContent = busy ? 'Searching…' : 'Search';
+    $('pfs-search-status').textContent = busy ? 'Searching registered records. Please wait.' : 'Review the photo before starting your search.';
+    form.setAttribute('aria-busy', String(busy));
   }
-
-  function previewFromInput(input) {
-    const file = input && input.files && input.files[0];
-    const previewContainer = document.getElementById("photo_preview_container");
-    const preview = document.getElementById("photo_preview");
-    const check = document.getElementById("photo_check");
-    const searchBtn = document.getElementById("search_btn");
-    const searchSpinner = document.getElementById("search_spinner");
-    const searchText = document.getElementById("search_text");
-
-    if (file) {
-      if (preview) preview.src = URL.createObjectURL(file);
-      if (previewContainer) previewContainer.classList.remove("hidden");
-      if (check) check.classList.remove("hidden");
-
-      if (searchBtn) {
-        searchBtn.disabled = false;
-        searchBtn.classList.remove("search-shimmer");
-        searchBtn.removeAttribute("aria-disabled");
-      }
-      if (searchSpinner) searchSpinner.classList.add("hidden");
-      if (searchText) searchText.textContent = "Search";
-    } else {
-      if (previewContainer) previewContainer.classList.add("hidden");
-      if (check) check.classList.add("hidden");
+  function resetPreview() {
+    if (url) URL.revokeObjectURL(url);
+    url = '';
+    preview.removeAttribute('src');
+    $('photo_preview_container').hidden = true;
+    $('photo_check').hidden = true;
+    $('pfs-placeholder').hidden = false;
+    $('pfs-upload-text').textContent = 'Upload Photo';
+    ready = false;
+  }
+  async function previewPhoto() {
+    const current = ++generation, file = photo.files[0];
+    resetPreview();
+    showError();
+    status.textContent = '';
+    processing = Boolean(file);
+    setBusy(false);
+    if (!file) return;
+    status.textContent = 'Checking photograph…';
+    const candidate = URL.createObjectURL(file);
+    url = candidate;
+    try {
+      const image = new Image();
+      image.src = candidate;
+      if (image.decode) await image.decode();
+      else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; if (image.complete) image.naturalWidth ? resolve() : reject(new Error('Invalid image')); });
+      if (current !== generation) return;
+      preview.src = candidate;
+      $('photo_preview_container').hidden = false;
+      $('photo_check').hidden = false;
+      $('pfs-placeholder').hidden = true;
+      $('pfs-upload-text').textContent = 'Replace Photo';
+      status.textContent = file.name + ' — ready to search';
+      ready = true;
+    } catch (err) {
+      if (current !== generation) return;
+      resetPreview();
+      photo.value = '';
+      status.textContent = '';
+      showError('Unable to read this image. Please choose a supported image such as JPG, PNG or WebP.');
+    } finally {
+      if (current === generation) { processing = false; setBusy(false); }
     }
   }
-
-  function clearPhoto() {
-    const input = document.getElementById("photo");
-    if (input) {
-      try {
-        input.value = "";
-      } catch (err) {
-        const newInput = input.cloneNode();
-        input.parentNode.replaceChild(newInput, input);
-        newInput.addEventListener('change', handleFileSelect);
-      }
-    }
-    const previewContainer = document.getElementById("photo_preview_container");
-    if (previewContainer) previewContainer.classList.add("hidden");
-    const check = document.getElementById("photo_check");
-    if (check) check.classList.add("hidden");
-
-    const searchBtn = document.getElementById("search_btn");
-    const searchSpinner = document.getElementById("search_spinner");
-    const searchText = document.getElementById("search_text");
-
-    if (searchBtn) {
-      searchBtn.disabled = false;
-      searchBtn.classList.remove("search-shimmer");
-      searchBtn.removeAttribute("aria-disabled");
-    }
-    if (searchSpinner) searchSpinner.classList.add("hidden");
-    if (searchText) searchText.textContent = "Search";
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll('.match-bar').forEach(el => {
-      const conf = el.dataset.confidence;
-      if (conf !== undefined && conf !== null && conf !== '') {
-        const n = Number(conf);
-        if (!Number.isNaN(n)) {
-          el.style.width = Math.max(0, Math.min(100, n)) + '%';
-        }
-      }
-      const bg = el.dataset.bg;
-      if (bg) el.style.background = bg;
-    });
-
-    document.querySelectorAll('img[data-no-photo]').forEach(img => {
-      img.addEventListener('error', function () {
-        if (this.dataset._noPhotoHandled) return;
-        this.dataset._noPhotoHandled = '1';
-        this.src = this.dataset.noPhoto;
-      });
-    });
-
-    const slideObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
-      });
-    }, { threshold: 0.18 });
-
-    document.querySelectorAll('.slide-fade-in').forEach(el => slideObserver.observe(el));
-
-    const results = document.getElementById("results_section");
-    if (results) results.scrollIntoView({ behavior: "smooth" });
+  photo.addEventListener('change', previewPhoto);
+  $('pfs-clear-photo').addEventListener('click', () => {
+    if (submitting) return;
+    ++generation; processing = false; photo.value = ''; resetPreview(); showError(); status.textContent = ''; setBusy(false); photo.focus();
   });
-
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.copy-phone');
-    if (!btn) return;
-    const number = btn.dataset.phone;
-    if (!number) {
-      alert("❌ No phone number available.");
+  $('full_name').addEventListener('input', () => { $('full_name_check').hidden = !$('full_name').value.trim(); });
+  form.addEventListener('submit', event => {
+    if (submitting || processing || !ready || !photo.files.length) {
+      event.preventDefault();
+      if (!submitting && !processing) { showError('Please upload a valid photo before searching.'); photo.focus({preventScroll:true}); $('upload_label').scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'center'}); }
       return;
     }
-    navigator.clipboard.writeText(number).then(() => {
-      const original = "📋 Copy Phone Number";
-      btn.textContent = "Copied ✅";
-      setTimeout(() => { btn.textContent = original; }, 1500);
-    }).catch(() => {
-      alert("❌ Failed to copy phone number.");
-    });
+    showError(); setBusy(true);
+    // Native multipart POST: preserve the original photo, full_name and gender fields.
   });
+  window.addEventListener('pageshow', event => { if (event.persisted) setBusy(false); });
+  root.querySelectorAll('img[data-no-photo]').forEach(img => {
+    function fallback() { if (!img.dataset.fallbackApplied) { img.dataset.fallbackApplied = 'true'; img.src = img.dataset.noPhoto; } }
+    img.addEventListener('error', fallback);
+    if (img.complete && !img.naturalWidth) fallback();
+  });
+  root.addEventListener('click', async event => {
+    const copy = event.target.closest('.copy-phone');
+    if (!copy) return;
+    const message = copy.parentElement.querySelector('.pfs-copy-status');
+    try {
+      await navigator.clipboard.writeText(copy.dataset.phone);
+      message.textContent = 'Phone number copied.';
+    } catch (err) { message.textContent = 'Copy unavailable. Number: ' + copy.dataset.phone; }
+  });
+  const retry = $('pfs-try-again');
+  if (retry) retry.addEventListener('click', event => { event.preventDefault(); photo.focus({preventScroll:true}); $('upload_label').scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'center'}); });
+  const results = $('results_section');
+  if (results) requestAnimationFrame(() => { results.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'}); results.focus({preventScroll:true}); });
+})();
 </script>
-
-<!-- Styles -->
-{% raw %}
-<style>
-/* small animations & utilities specific to this page */
-.fade-slide-up { opacity: 0; transform: translateY(40px); animation: slideUp 0.7s ease forwards; }
-@keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
-
-/* Shake for upload label */
-.shake { animation: shake 0.42s ease; }
-@keyframes shake {
-   0% { transform: translateX(0);}
-   25% { transform: translateX(-6px);}
-   50% { transform: translateX(6px);}
-   75% { transform: translateX(-6px);}
-   100% { transform: translateX(0);}
- }
-
-/* Search shimmer (apply dynamically only when searching) */
-.search-shimmer { position: relative; overflow: hidden; color: white; }
-.search-shimmer::after {
-  content: "";
-  position: absolute;
-  top: 0; left: -150%;
-  width: 50%; height: 100%;
-  background: linear-gradient(
-    120deg,
-    rgba(255,255,255,0.22) 0%,
-    rgba(255,255,255,0.08) 50%,
-    rgba(255,255,255,0) 100%
-  );
-  transform: skewX(-20deg);
-  animation: shimmer-slide 1.8s infinite linear;
-  pointer-events: none;
-}
-@keyframes shimmer-slide { 0% { left: -150%; } 100% { left: 150%; } }
-
-/* Info box pulse */
-.info-box {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeSlideUp 0.9s ease forwards, subtlePulse 6s ease-in-out infinite;
-  animation-delay: 0.25s, 1.5s;
-}
-@keyframes fadeSlideUp { to { opacity: 1; transform: translateY(0); } }
-@keyframes subtlePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015); } }
-
-/* slide-fade utility used for small text segments */
-.slide-fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
-.slide-fade-in.visible { opacity: 1; transform: translateY(0); }
-</style>
-{% endraw %}
-
 {% endblock %}

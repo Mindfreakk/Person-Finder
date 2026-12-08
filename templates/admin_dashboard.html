@@ -2,10 +2,47 @@
 {% block title %}Admin Dashboard - PersonFinder{% endblock %}
 
 {% block content %}
-<header class="bg-transparent relative z-50 p-6 flex justify-between items-center shadow-md"></header>
+{% macro user_action(endpoint, user, label, classes, delete_class='') %}
+<form method="POST" action="{{ url_for(endpoint, user_id=user.id) }}"{% if delete_class %} class="{{ delete_class }}"{% endif %}>
+  <button type="submit" class="px-3 py-1 rounded text-xs font-semibold {{ classes }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro user_actions(user, is_super_admin_row, is_admin_row, is_current_user, delete_class) %}
+  {% set reset_classes = 'bg-gray-50 text-gray-700 border border-gray-200' %}
+  {% if is_super_admin_row %}
+    <span class="px-3 py-1 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">Super Admin (protected)</span>
+    {% if actor_is_super_admin %}
+      {{ user_action('admin_reset_user_password', user, 'Reset Password', reset_classes) }}
+    {% endif %}
+  {% elif not is_admin_row or actor_is_super_admin %}
+    {{ user_action('admin_reset_user_password', user, 'Reset Password', reset_classes) }}
+    {{ user_action('admin_toggle_user_role', user, 'Make User' if is_admin_row else 'Make Admin', 'bg-indigo-50 text-indigo-700 border border-indigo-200') }}
+    {{ user_action('admin_toggle_user_active', user, 'Activate' if user.is_active is defined and not user.is_active else 'Deactivate', 'bg-amber-50 text-amber-700 border border-amber-200') }}
+    {{ user_action('admin_delete_user', user, 'Delete', 'bg-red-500 text-white hover:bg-red-600 hover:shadow-md', delete_class) }}
+  {% elif is_current_user %}
+    {{ user_action('admin_reset_user_password', user, 'Reset My Password', reset_classes) }}
+  {% else %}
+    <span class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-500 border border-gray-200">Admin management restricted to Super Admin</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro role_badge(is_super_admin_row, is_admin_row) %}
+  {% set label, colors = ('Super Admin', 'bg-teal-100 text-teal-700') if is_super_admin_row else (('Admin', 'bg-red-100 text-red-700') if is_admin_row else ('User', 'bg-blue-100 text-blue-700')) %}
+  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ colors }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro person_delete(person, form_class) %}
+<form method="POST" action="{{ url_for('delete_person', person_id=person.id) }}" class="individualDeleteForm {{ form_class }}">
+  <input type="hidden" name="page" value="{{ page }}">
+  <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 hover:shadow-md">Delete</button>
+</form>
+{% endmacro %}
+
+<div id="pf-admin-dashboard" class="w-full">
 
 <!-- Full-bleed header -->
-<div class="w-full bg-blue-900 text-white p-6 shadow-md mt-16 sm:mt-[3cm] fade-in">
+<div class="w-full bg-blue-900 text-white p-6 shadow-md pf-dash-enter">
   <div class="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 
     <!-- LEFT: Title -->
@@ -87,10 +124,10 @@
 </div>
 
 
-<div class="logout-container"></div>
+
 
 <!-- Section nav tabs -->
-<nav class="w-full mt-3 mb-2 sticky top-0 z-40">
+<nav id="pf-dashboard-nav" aria-label="Dashboard sections" class="w-full mt-3 mb-2 sticky z-40">
   <div class="section-nav-container">
     <button type="button"
             class="section-nav-pill section-nav-pill-active"
@@ -136,16 +173,16 @@
 </nav>
 
 <!-- Full-width page wrapper -->
-<div class="min-h-screen text-gray-900 w-full">
+<div class="text-gray-900 w-full">
 
   <!-- Stats + System Info -->
-  <section class="w-full p-4 sm:p-6 fade-in delay-100">
+  <section class="w-full p-4 sm:p-6 ">
     <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-6">
       <!-- Total Users -->
-      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between animate-float hover:shadow-lg transition-shadow duration-200">
+      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between hover:shadow-lg transition-shadow duration-200">
         <div>
           <p class="text-gray-500 text-sm">Total Users</p>
-          <p class="text-2xl font-bold" data-target="{{ users|length }}">0</p>
+          <p class="text-2xl font-bold">{{ users|length }}</p>
           <p class="text-xs text-gray-400 mt-1">Registered accounts in the system.</p>
         </div>
         <svg class="h-10 w-10 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,10 +192,10 @@
       </div>
 
       <!-- Registered People -->
-      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between animate-float delay-100 hover:shadow-lg transition-shadow duration-200">
+      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between hover:shadow-lg transition-shadow duration-200">
         <div>
           <p class="text-gray-500 text-sm">Registered People</p>
-          <p class="text-2xl font-bold" data-target="{{ stats.get('registrations', 0) }}">0</p>
+          <p class="text-2xl font-bold">{{ stats.get('registrations', 0) }}</p>
           <p class="text-xs text-gray-400 mt-1">Profiles indexed for PersonFinder.</p>
         </div>
         <svg class="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -168,10 +205,10 @@
       </div>
 
       <!-- Searches -->
-      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between animate-float delay-200 hover:shadow-lg transition-shadow duration-200">
+      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between hover:shadow-lg transition-shadow duration-200">
         <div>
           <p class="text-gray-500 text-sm">Searches</p>
-          <p class="text-2xl font-bold" data-target="{{ stats.get('searches', 0) }}">0</p>
+          <p class="text-2xl font-bold">{{ stats.get('searches', 0) }}</p>
           <p class="text-xs text-gray-400 mt-1">Total AI-powered face searches.</p>
         </div>
         <svg class="h-10 w-10 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -181,10 +218,10 @@
       </div>
 
       <!-- Recent Logs -->
-      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between animate-float delay-300 hover:shadow-lg transition-shadow duration-200">
+      <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between hover:shadow-lg transition-shadow duration-200">
         <div>
           <p class="text-gray-500 text-sm">Recent Logs</p>
-          <p class="text-2xl font-bold" data-target="{{ search_logs|length }}">0</p>
+          <p class="text-2xl font-bold">{{ search_logs|length }}</p>
           <p class="text-xs text-gray-400 mt-1">Latest search audit entries.</p>
         </div>
         <svg class="h-10 w-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -194,7 +231,7 @@
       </div>
 
       <!-- System Info + Feedback quick glance -->
-      <div class="bg-white rounded-2xl shadow p-5 flex flex-col justify-between animate-float delay-300 hover:shadow-lg transition-shadow duration-200">
+      <div class="bg-white rounded-2xl shadow p-5 flex flex-col justify-between hover:shadow-lg transition-shadow duration-200">
         <div>
           <p class="text-gray-500 text-sm">System Info</p>
           <p class="text-xl font-semibold text-gray-900">
@@ -209,11 +246,12 @@
             <span>Total feedback</span>
             <span class="font-semibold">{{ feedback_total or 0 }}</span>
           </p>
-          <p class="text-2xl font-semibold text-amber-100">
+          <p id="pf-system-rating" class="text-2xl font-semibold text-gray-900">
             {% if feedback_avg_rating is defined and feedback_avg_rating is not none %}
-              {{ '%.1f'|format(feedback_avg_rating) }} ★
+              <span class="pf-system-rating-value">{{ '%.1f'|format(feedback_avg_rating) }}</span>
+              <span class="pf-system-rating-star text-amber-700" aria-label="stars">★</span>
             {% else %}
-              —
+              <span class="pf-system-rating-value">—</span>
             {% endif %}
           </p>
           <a href="{{ url_for('admin_feedback') }}"
@@ -227,7 +265,7 @@
   </section>
 
   <!-- Overview Charts -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-150">
+  <section class="w-full px-4 sm:px-6 ">
     <div class="bg-white rounded-3xl shadow p-5 sm:p-6 flex flex-col lg:flex-row gap-6 overview-card hover:shadow-2xl transition-shadow duration-200 edge-card">
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between mb-2">
@@ -235,7 +273,7 @@
           <p class="text-xs text-gray-500">High-level stats at a glance.</p>
         </div>
         <div class="h-52 sm:h-64 lg:h-56">
-          <canvas id="overviewChart"></canvas>
+          <canvas id="overviewChart" data-labels='{{ (stats.get("chart_labels") or ["Registered People", "Searches", "Users"])|tojson|forceescape }}' data-values='{{ (stats.get("chart_values") or [stats.get("registrations", 0), stats.get("searches", 0), users|length])|tojson|forceescape }}'></canvas>
         </div>
       </div>
 
@@ -268,16 +306,17 @@
     </div>
   </section>
 
-  <!-- Divider: People -->
-  <div id="peopleSection" class="relative w-full flex justify-center my-8 fade-in delay-150">
-    <div class="h-px w-11/12 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      People
-    </span>
-  </div>
-
+  <!-- People section: heading and cards share a single frame -->
+  <section id="peopleSection" class="pf-section-frame pf-section-people" aria-labelledby="peopleSection-title">
+    <div class="pf-section-heading">
+      <div class="pf-section-heading-text">
+        <h2 id="peopleSection-title">People</h2>
+        <p>Registered person records</p>
+      </div>
+    </div>
+    <div class="pf-section-body">
   <!-- People Filters / Toolbar -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200">
+  <section class="w-full px-4 sm:px-6 ">
     <div class="bg-white rounded-2xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-center md:justify-between edge-card transition-shadow duration-200 hover:shadow-lg">
       <div>
         <h2 class="text-sm sm:text-base font-semibold text-gray-800">Manage Registered People</h2>
@@ -307,7 +346,7 @@
   </section>
 
   <!-- People (Mobile cards) -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200 md:hidden mt-4">
+  <section class="w-full px-4 sm:px-6 md:hidden mt-4">
     <div id="peopleMobileList" class="space-y-3">
       {% for person in people %}
       <div class="bg-white rounded-2xl shadow p-4 people-item text-center transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lg edge-card"
@@ -317,7 +356,7 @@
         <div class="flex flex-col items-center gap-3">
           <input type="checkbox" value="{{ person.id }}" class="h-4 w-4 text-blue-500 person-checkbox">
           <img src="{{ url_for('static', filename=person.photo_path) }}"
-               class="h-16 w-16 object-cover rounded-full" alt="Photo">
+               class="h-16 w-16 object-cover rounded-full" alt="Photo" loading="lazy" decoding="async">
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-center gap-2">
               <h3 class="font-semibold text-gray-900 break-words">{{ person.full_name }}</h3>
@@ -330,14 +369,7 @@
             <p class="text-xs text-gray-600 mt-1 break-all">Phone: {{ person.phone_number }}</p>
             <p class="text-xs text-gray-600 mt-1 break-words">{{ person.last_seen }}</p>
 
-            <form method="POST" action="{{ url_for('delete_person', person_id=person.id) }}"
-                  class="individualDeleteForm mt-3">
-              <input type="hidden" name="page" value="{{ page }}">
-              <button type="submit"
-                      class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 hover:shadow-md">
-                Delete
-              </button>
-            </form>
+            {{ person_delete(person, 'mt-3') }}
           </div>
         </div>
       </div>
@@ -347,7 +379,7 @@
     </div>
 
     {% if people|length > 0 %}
-    <div class="bg-white shadow rounded-2xl p-4 mt-4 flex flex-col sm:flex-row justify-between items-center fade-in delay-300 edge-card">
+    <div class="bg-white shadow rounded-2xl p-4 mt-4 flex flex-col sm:flex-row justify-between items-center edge-card">
       <span class="text-gray-700 text-sm sm:text-base mt-1 sm:mt-0 text-center sm:text-left">
         Select multiple people using checkboxes above and click <span class="font-semibold">Delete Selected</span> from the toolbar.
       </span>
@@ -356,7 +388,7 @@
   </section>
 
   <!-- People (Desktop table) -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200 hidden md:block mt-4">
+  <section class="w-full px-4 sm:px-6 hidden md:block mt-4">
     <div class="w-full">
       <div class="overflow-x-auto rounded-2xl shadow bg-white edge-card">
         <table class="w-full table-auto text-gray-700 border-separate border-spacing-0">
@@ -389,7 +421,7 @@
               <td class="py-3 px-3 text-center">{{ loop.index + (page-1)*10 }}</td>
               <td class="py-3 px-3">
                 <img src="{{ url_for('static', filename=person.photo_path) }}"
-                     class="h-12 w-12 object-cover rounded-full mx-auto" alt="Photo">
+                     class="h-12 w-12 object-cover rounded-full mx-auto" alt="Photo" loading="lazy" decoding="async">
               </td>
               <td class="py-3 px-3 whitespace-normal break-words leading-snug">{{ person.full_name }}</td>
               <td class="py-3 px-3 text-center">{{ person.age }}</td>
@@ -398,14 +430,7 @@
               <td class="py-3 px-3 whitespace-normal break-all">{{ person.phone_number }}</td>
               <td class="py-3 px-3 whitespace-normal break-words">{{ person.last_seen }}</td>
               <td class="py-3 px-3 text-center">
-                <form method="POST" action="{{ url_for('delete_person', person_id=person.id) }}"
-                      class="individualDeleteForm inline-block">
-                  <input type="hidden" name="page" value="{{ page }}">
-                  <button type="submit"
-                          class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 hover:shadow-md">
-                    Delete
-                  </button>
-                </form>
+                {{ person_delete(person, 'inline-block') }}
               </td>
             </tr>
             {% else %}
@@ -419,7 +444,7 @@
     </div>
 
     {% if people|length > 0 %}
-    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center fade-in delay-300 edge-card">
+    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center edge-card">
       <span class="text-gray-700 text-sm sm:text-base mt-2 sm:mt-0">
         Use the <span class="font-semibold">search bar</span> and <span class="font-semibold">checkboxes</span> above to manage people records.
       </span>
@@ -427,7 +452,7 @@
     {% endif %}
 
     {% if total_pages > 1 %}
-    <div class="flex justify-center items-center gap-2 mt-6 flex-wrap fade-in delay-300">
+    <div class="flex justify-center items-center gap-2 mt-6 flex-wrap ">
       <a href="{{ url_for('admin_dashboard', page=page-1) }}"
          class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 transition-colors {% if page <= 1 %}pointer-events-none opacity-50{% endif %}">
         Previous
@@ -450,17 +475,20 @@
   <form id="multiDeleteForm" method="POST" action="{{ url_for('delete_multiple_persons') }}" class="hidden">
     <input type="hidden" name="page" value="{{ page }}">
   </form>
+    </div>
+  </section>
 
-  <!-- Divider: Search Logs -->
-  <div id="logsSection" class="relative w-full flex justify-center my-8 fade-in delay-150">
-    <div class="h-px w-11/12 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Search Logs
-    </span>
-  </div>
-
+  <!-- Search Logs section: heading and cards share a single frame -->
+  <section id="logsSection" class="pf-section-frame pf-section-logs" aria-labelledby="logsSection-title">
+    <div class="pf-section-heading">
+      <div class="pf-section-heading-text">
+        <h2 id="logsSection-title">Search Logs</h2>
+        <p>Search history and audit records</p>
+      </div>
+    </div>
+    <div class="pf-section-body">
   <!-- Search Logs (Mobile cards) -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200 md:hidden">
+  <section class="w-full px-4 sm:px-6 md:hidden">
     <div class="space-y-3">
       {% for log in search_logs %}
       <div class="bg-white rounded-2xl shadow p-4 edge-card text-center transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lg">
@@ -477,7 +505,7 @@
     </div>
 
     {% if search_logs|length > 0 %}
-    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center fade-in delay-300 edge-card">
+    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center edge-card">
       <div class="flex gap-2">
         <button type="button" data-clear-logs
                 class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-all transform hover:-translate-y-0.5 text-sm hover:shadow-md">
@@ -496,7 +524,7 @@
   </section>
 
   <!-- Search Logs (Desktop table) -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200 hidden md:block">
+  <section class="w-full px-4 sm:px-6 hidden md:block">
     <div class="w-full">
       <div class="overflow-x-auto rounded-2xl shadow bg-white edge-card">
         <table class="w-full table-auto text-gray-700">
@@ -527,7 +555,7 @@
     </div>
 
     {% if search_logs|length > 0 %}
-    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center fade-in delay-300 edge-card">
+    <div class="bg-white shadow rounded-2xl p-4 mt-6 flex flex-col sm:flex-row justify-between items-center edge-card">
       <div class="flex gap-2">
         <button type="button" data-clear-logs
                 class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-all transform hover:-translate-y-0.5 text-sm hover:shadow-md">
@@ -544,17 +572,20 @@
     </div>
     {% endif %}
   </section>
+    </div>
+  </section>
 
-  <!-- Divider: Feedback -->
-  <div id="feedbackSection" class="relative w-full flex justify-center my-8 fade-in delay-150">
-    <div class="h-px w-11/12 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Feedback
-    </span>
-  </div>
-
+  <!-- Feedback section: heading and cards share a single frame -->
+  <section id="feedbackSection" class="pf-section-frame pf-section-feedback" aria-labelledby="feedbackSection-title">
+    <div class="pf-section-heading">
+      <div class="pf-section-heading-text">
+        <h2 id="feedbackSection-title">Feedback</h2>
+        <p>Ratings and recent comments</p>
+      </div>
+    </div>
+    <div class="pf-section-body">
   <!-- Feedback summary section -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200">
+  <section class="w-full px-4 sm:px-6 ">
     <!-- overflow-hidden intentionally not used here -->
     <div class="bg-white rounded-2xl shadow p-5 edge-card grid gap-5 lg:grid-cols-3 transition-shadow duration-200 hover:shadow-2xl">
       <!-- Stats + CTA -->
@@ -616,7 +647,7 @@
           </p>
         </div>
         <div class="h-40">
-          <canvas id="feedbackChart"></canvas>
+          <canvas id="feedbackChart" data-labels='["1★","2★","3★","4★","5★"]' data-values='{{ feedback_hist|default([0,0,0,0,0], true)|tojson|forceescape }}'></canvas>
         </div>
         <p class="text-[11px] text-gray-500">
           Bars show how many responses each star rating received (1★–5★).
@@ -625,7 +656,7 @@
 
       <!-- Recent feedback list -->
       <div class="space-y-3 lg:col-span-1">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:flex-wrap lg:flex-nowrap">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:flex-wrap">
           <div class="flex items-center gap-2">
             <h3 class="text-sm font-semibold text-gray-800">Latest Comments</h3>
             <span class="text-[11px] text-gray-500">
@@ -633,7 +664,7 @@
             </span>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 w-full sm:w-auto max-w-full">
             <input id="feedbackSearch"
                    type="text"
                    class="w-full sm:w-40 px-2.5 py-1.5 rounded-xl border border-gray-300 text-[0.75rem] text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white transition-all"
@@ -701,17 +732,20 @@
       </div>
     </div>
   </section>
+    </div>
+  </section>
 
-  <!-- Divider: Activity -->
-  <div id="activitySection" class="relative w-full flex justify-center my-8 fade-in delay-150">
-    <div class="h-px w-11/12 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Recent Activity
-    </span>
-  </div>
-
+  <!-- Recent Activity section: heading and cards share a single frame -->
+  <section id="activitySection" class="pf-section-frame pf-section-activity" aria-labelledby="activitySection-title">
+    <div class="pf-section-heading">
+      <div class="pf-section-heading-text">
+        <h2 id="activitySection-title">Recent Activity</h2>
+        <p>Admin and system events</p>
+      </div>
+    </div>
+    <div class="pf-section-body">
   <!-- Activity Audit Panel -->
-  <section class="w-full px-4 sm:px-6 fade-in delay-200">
+  <section class="w-full px-4 sm:px-6 ">
     <div class="bg-white rounded-2xl shadow p-5 edge-card transition-shadow duration-200 hover:shadow-lg">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-sm sm:text-base font-semibold text-gray-800">Admin & System Activity</h2>
@@ -740,17 +774,20 @@
       </ul>
     </div>
   </section>
+    </div>
+  </section>
 
-  <!-- Divider: Users -->
-  <div id="usersSectionHeader" class="relative w-full flex justify-center my-8 fade-in delay-150">
-    <div class="h-px w-11/12 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Users
-    </span>
-  </div>
-
+  <!-- Users section: heading and cards share a single frame -->
+  <section id="usersSectionHeader" class="pf-section-frame pf-section-users" aria-labelledby="usersSectionHeader-title">
+    <div class="pf-section-heading">
+      <div class="pf-section-heading-text">
+        <h2 id="usersSectionHeader-title">Users</h2>
+        <p>Account management and access</p>
+      </div>
+    </div>
+    <div class="pf-section-body">
     <!-- Users (Mobile cards) -->
-<section class="w-full px-4 sm:px-6 pb-4 fade-in delay-200 md:hidden">
+<section class="w-full px-4 sm:px-6 pb-4 md:hidden">
   <div class="bg-white rounded-2xl shadow p-4 mb-3 edge-card transition-shadow duration-200 hover:shadow-lg">
     <div class="flex flex-col gap-2">
       <input id="userSearchMobile"
@@ -799,117 +836,13 @@
             </p>
             <p class="mt-1 text-sm text-gray-700">
               Role:
-              {% if is_super_admin_row %}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-700">
-                  Super Admin
-                </span>
-              {% elif is_admin_row %}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">
-                  Admin
-                </span>
-              {% else %}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">
-                  User
-                </span>
-              {% endif %}
+              {{ role_badge(is_super_admin_row, is_admin_row) }}
             </p>
           </div>
         </div>
 
         <div class="mt-3 flex flex-wrap gap-2 justify-center">
-          {# ───────── SUPER ADMIN ROW ───────── #}
-          {% if is_super_admin_row %}
-            <span class="px-3 py-1 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-              Super Admin (protected)
-            </span>
-            {% if actor_is_super_admin %}
-              <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                  Reset Password
-                </button>
-              </form>
-            {% endif %}
-
-          {# ───────── ADMIN ROWS (non-super) ───────── #}
-          {% elif is_admin_row %}
-            {% if actor_is_super_admin %}
-              {# Super Admin can fully manage admin accounts #}
-              <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                  Reset Password
-                </button>
-              </form>
-
-              <form method="POST" action="{{ url_for('admin_toggle_user_role', user_id=user.id) }}">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  {% if user.role|lower == 'admin' %}Make User{% else %}Make Admin{% endif %}
-                </button>
-              </form>
-
-              <form method="POST" action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                  {% if user.is_active is defined and not user.is_active %}Activate{% else %}Deactivate{% endif %}
-                </button>
-              </form>
-
-              <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
-                    class="userDeleteForm inline">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600 hover:shadow-md">
-                  Delete
-                </button>
-              </form>
-
-            {% elif is_current_user %}
-              {# Admin can reset their OWN password only #}
-              <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                <button type="submit"
-                        class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                  Reset My Password
-                </button>
-              </form>
-            {% else %}
-              {# Normal admins cannot manage other admins #}
-              <span class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-500 border border-gray-200">
-                Admin management restricted to Super Admin
-              </span>
-            {% endif %}
-
-          {# ───────── NORMAL USER ROWS ───────── #}
-          {% else %}
-            <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-              <button type="submit"
-                      class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                Reset Password
-              </button>
-            </form>
-
-            <form method="POST" action="{{ url_for('admin_toggle_user_role', user_id=user.id) }}">
-              <button type="submit"
-                      class="px-3 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {% if user.role|lower == 'admin' %}Make User{% else %}Make Admin{% endif %}
-              </button>
-            </form>
-
-            <form method="POST" action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}">
-              <button type="submit"
-                      class="px-3 py-1 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                {% if user.is_active is defined and not user.is_active %}Activate{% else %}Deactivate{% endif %}
-              </button>
-            </form>
-
-            <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
-                  class="userDeleteForm inline">
-              <button type="submit"
-                      class="px-3 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600 hover:shadow-md">
-                Delete
-              </button>
-            </form>
-          {% endif %}
+          {{ user_actions(user, is_super_admin_row, is_admin_row, is_current_user, 'userDeleteForm inline') }}
         </div>
       </div>
     {% else %}
@@ -928,7 +861,7 @@
 </section>
 
 <!-- Users (Desktop table) -->
-<section id="usersSection" class="relative w-full px-4 sm:px-6 pb-10 fade-in delay-200 hidden md:block">
+<section id="usersSection" class="relative w-full px-4 sm:px-6 pb-10 hidden md:block">
   <div class="w-full">
     <div class="bg-blue-900 rounded-2xl p-4 mb-3 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between edge-card shadow-md">
       <div>
@@ -941,7 +874,7 @@
         <div class="flex gap-2 w-full md:w-auto">
           <input id="userSearch"
                  type="text"
-                 class="w-full md:w-64 px-3 py-2 rounded-xl border border-blue-200 text-sm text-gray-900 placeholder-gray-200 focus:ring-2 focus:ring-blue-300 focus:outline-none bg-white transition-all"
+                 class="w-full md:w-64 px-3 py-2 rounded-xl border border-blue-200 text-sm text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-300 focus:outline-none bg-white transition-all"
                  placeholder="Search by username, email, or phone…"
                  autocomplete="off">
           <select id="userRoleFilter"
@@ -998,114 +931,11 @@
               <td class="py-3 px-3 whitespace-normal break-all">{{ user.email }}</td>
               <td class="py-3 px-3 whitespace-normal break-all">{{ user.phone or user.phone_number or '—' }}</td>
               <td class="py-3 px-3 whitespace-normal break-words text-center">
-                {% if is_super_admin_row %}
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-700">
-                    Super Admin
-                  </span>
-                {% elif is_admin_row %}
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">
-                    Admin
-                  </span>
-                {% else %}
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">
-                    User
-                  </span>
-                {% endif %}
+                {{ role_badge(is_super_admin_row, is_admin_row) }}
               </td>
               <td class="py-3 px-3">
                 <div class="flex flex-wrap gap-2 justify-center">
-                  {# ───────── SUPER ADMIN ROW ───────── #}
-                  {% if is_super_admin_row %}
-                    <span class="px-3 py-1 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                      Super Admin (protected)
-                    </span>
-                    {% if actor_is_super_admin %}
-                      <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                          Reset Password
-                        </button>
-                      </form>
-                    {% endif %}
-
-                  {# ───────── ADMIN ROWS (non-super) ───────── #}
-                  {% elif is_admin_row %}
-                    {% if actor_is_super_admin %}
-                      {# Super Admin can fully manage admin accounts #}
-                      <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                          Reset Password
-                        </button>
-                      </form>
-
-                      <form method="POST" action="{{ url_for('admin_toggle_user_role', user_id=user.id) }}">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                          {% if user.role|lower == 'admin' %}Make User{% else %}Make Admin{% endif %}
-                        </button>
-                      </form>
-
-                      <form method="POST" action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                          {% if user.is_active is defined and not user.is_active %}Activate{% else %}Deactivate{% endif %}
-                        </button>
-                      </form>
-
-                      <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
-                            class="userDeleteForm inline-block">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600 hover:shadow-md">
-                          Delete
-                        </button>
-                      </form>
-
-                    {% elif is_current_user %}
-                      {# Admin can reset their OWN password only #}
-                      <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                        <button type="submit"
-                                class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                          Reset My Password
-                        </button>
-                      </form>
-                    {% else %}
-                      <span class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-500 border border-gray-200">
-                        Admin management restricted to Super Admin
-                      </span>
-                    {% endif %}
-
-                  {# ───────── NORMAL USER ROWS ───────── #}
-                  {% else %}
-                    <form method="POST" action="{{ url_for('admin_reset_user_password', user_id=user.id) }}">
-                      <button type="submit"
-                              class="px-3 py-1 rounded text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                        Reset Password
-                      </button>
-                    </form>
-
-                    <form method="POST" action="{{ url_for('admin_toggle_user_role', user_id=user.id) }}">
-                      <button type="submit"
-                              class="px-3 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        {% if user.role|lower == 'admin' %}Make User{% else %}Make Admin{% endif %}
-                      </button>
-                    </form>
-
-                    <form method="POST" action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}">
-                      <button type="submit"
-                              class="px-3 py-1 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                        {% if user.is_active is defined and not user.is_active %}Activate{% else %}Deactivate{% endif %}
-                      </button>
-                    </form>
-
-                    <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
-                          class="userDeleteForm inline-block">
-                      <button type="submit"
-                              class="px-3 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600 hover:shadow-md">
-                        Delete
-                      </button>
-                    </form>
-                  {% endif %}
+                  {{ user_actions(user, is_super_admin_row, is_admin_row, is_current_user, 'userDeleteForm inline-block') }}
                 </div>
               </td>
             </tr>
@@ -1119,11 +949,14 @@
     </div>
   </div>
 </section>
+    </div>
+  </section>
+
 
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div id="deleteModal"
+<div id="deleteModal" role="dialog" aria-modal="true" aria-label="Confirm deletion"
      class="fixed inset-0 z-[3000] hidden items-center justify-center bg-black/50 transition-opacity duration-300 opacity-0">
   <div class="bg-white rounded-2xl p-6 w-80 max-w-full shadow-lg transform transition-transform duration-300 scale-95">
     <h2 class="text-lg font-semibold mb-4 text-gray-900">Confirm Deletion</h2>
@@ -1142,7 +975,7 @@
 </div>
 
 <!-- Clear Logs Modal -->
-<div id="clearLogsModal"
+<div id="clearLogsModal" role="dialog" aria-modal="true" aria-label="Confirm action"
      class="fixed inset-0 z-[3000] hidden items-center justify-center bg-black/50 transition-opacity duration-300 opacity-0">
   <div class="bg-white rounded-2xl p-6 w-80 max-w-full shadow-lg transform transition-transform duration-300 scale-95">
     <h2 class="text-lg font-semibold mb-4 text-gray-900">Confirm Action</h2>
@@ -1163,8 +996,8 @@
 </div>
 
 <!-- Create User Modal -->
-<div id="createUserModal"
-     class="fixed inset-0 z-[3000] hidden bg-slate-950/60 backdrop-blur-sm transition-opacity duration-200 opacity-0 flex items-start justify-center pt-24 sm:pt-28">
+<div id="createUserModal" role="dialog" aria-modal="true" aria-label="Create account"
+     class="fixed inset-0 z-[3000] hidden bg-slate-950/60 backdrop-blur-sm transition-opacity duration-200 opacity-0 items-start justify-center pt-24 sm:pt-28 overflow-y-auto pb-4">
   <div class="w-full max-w-md mx-4 bg-white rounded-2xl shadow-2xl transform transition-transform duration-200 scale-95">
     <div class="flex items-start justify-between gap-4 px-6 pt-5 pb-3 border-b border-slate-100">
       <div>
@@ -1224,7 +1057,7 @@
                      placeholder="Set a password">
               <button type="button"
                       class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
-                      data-toggle-password>
+                      data-toggle-password aria-label="Show password" aria-pressed="false">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1242,7 +1075,7 @@
                      placeholder="Re-type password">
               <button type="button"
                       class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
-                      data-toggle-password>
+                      data-toggle-password aria-label="Show password" aria-pressed="false">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1282,401 +1115,284 @@
   </div>
 </div>
 
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</div>
 
+<!-- Chart.js loads independently of dashboard controls. -->
+<script id="pf-dashboard-chart-lib" src="https://cdn.jsdelivr.net/npm/chart.js" async></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Section nav smooth scroll
-  document.querySelectorAll("[data-jump]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const targetSelector = btn.getAttribute("data-jump");
-      const target = document.querySelector(targetSelector);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
-
-  // Active pill on scroll
-  const sectionButtons = document.querySelectorAll("[data-jump]");
-  const sectionMap = new Map();
-  sectionButtons.forEach(btn => {
-    const targetSelector = btn.getAttribute("data-jump");
-    const sectionEl = document.querySelector(targetSelector);
-    if (sectionEl) sectionMap.set(sectionEl, btn);
-
-    btn.addEventListener("click", () => {
-      sectionButtons.forEach(b => b.classList.remove("section-nav-pill-active"));
-      btn.classList.add("section-nav-pill-active");
-    });
-  });
-
-  if (sectionMap.size && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const btn = sectionMap.get(entry.target);
-        if (!btn) return;
-        if (entry.isIntersecting) {
-          sectionButtons.forEach(b => b.classList.remove("section-nav-pill-active"));
-          btn.classList.add("section-nav-pill-active");
-        }
-      });
-    }, { root: null, rootMargin: "0px 0px -60% 0px", threshold: 0.25 });
-
-    sectionMap.forEach((_, sectionEl) => observer.observe(sectionEl));
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.getElementById('pf-admin-dashboard');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = 'true';
+  const $ = id => document.getElementById(id);
+  const all = (selector, scope = root) => [...scope.querySelectorAll(selector)];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const behavior = () => reducedMotion.matches ? 'auto' : 'smooth';
+  const nav = $('pf-dashboard-nav');
+  const buttons = all('[data-jump]');
+  const sections = buttons.map(button => ({button, target: root.querySelector(button.dataset.jump)})).filter(item => item.target);
+  function activate(button) {
+    buttons.forEach(b => b.classList.toggle('section-nav-pill-active', b === button));
   }
-
-  // Count-up for stats
-  document.querySelectorAll("[data-target]").forEach(counter => {
-    const target = +counter.getAttribute("data-target") || 0;
-    let count = 0;
-    const step = Math.max(1, Math.ceil(target / 40));
-    const tick = () => {
-      count = Math.min(target, count + step);
-      counter.textContent = count.toLocaleString();
-      if (count < target) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-
-  // Overview chart
-  function initOverviewChart() {
-    const ctx = document.getElementById("overviewChart");
-    if (!ctx || !window.Chart) return;
-
-    const labels = JSON.parse(
-      '{{ (stats.get("chart_labels") or ["Registered People", "Searches", "Users"]) | tojson | safe }}'
-    );
-    const values = JSON.parse(
-      '{{ (stats.get("chart_values") or [stats.get("registrations", 0), stats.get("searches", 0), users|length]) | tojson | safe }}'
-    );
-
-    new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{ label: "Counts", data: values, borderWidth: 1 }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { mode: "index", intersect: false }
-        },
-        layout: { padding: { top: 4, right: 8, bottom: 4, left: 4 } },
-        scales: {
-          x: { ticks: { maxRotation: 0, minRotation: 0, autoSkip: true } },
-          y: { beginAtZero: true, ticks: { precision: 0 } }
-        }
-      }
-    });
+  sections.forEach(({button, target}) => button.addEventListener('click', () => {
+    activate(button);
+    target.scrollIntoView({behavior: behavior(), block: 'start'});
+  }));
+  function syncNavHeight() {
+    root.style.setProperty('--pf-dashboard-nav-h', `${nav.offsetHeight}px`);
   }
-
-  // Feedback distribution chart
-  function initFeedbackChart() {
-    const ctx = document.getElementById("feedbackChart");
-    if (!ctx || !window.Chart) return;
-
-    const labels = ["1★", "2★", "3★", "4★", "5★"];
-    const data = JSON.parse('{{ feedback_hist|default([0,0,0,0,0], true) | tojson | safe }}');
-
-    new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{ label: "Responses", data, borderWidth: 1 }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { mode: "index", intersect: false }
-        },
-        scales: {
-          x: { ticks: { maxRotation: 0, minRotation: 0 } },
-          y: { beginAtZero: true, ticks: { precision: 0 } }
-        }
-      }
-    });
-  }
-
-  initOverviewChart();
-  initFeedbackChart();
-
-  // People search
-  const peopleSearchInput = document.getElementById("peopleSearch");
-  if (peopleSearchInput) {
-    peopleSearchInput.addEventListener("input", () => {
-      const q = peopleSearchInput.value.trim().toLowerCase();
-      document.querySelectorAll(".people-item").forEach(item => {
-        const name = item.getAttribute("data-name") || "";
-        const guardian = item.getAttribute("data-guardian") || "";
-        const phone = item.getAttribute("data-phone") || "";
-        const match = !q || name.includes(q) || guardian.includes(q) || phone.includes(q);
-        item.style.display = match ? "" : "none";
-      });
-    });
-  }
-
-  // Users search & role filters
-  function filterUsersDesktop() {
-    const q = (document.getElementById("userSearch")?.value || "").trim().toLowerCase();
-    const role = (document.getElementById("userRoleFilter")?.value || "").toLowerCase();
-    document.querySelectorAll("#usersDesktopBody .user-item").forEach(row => {
-      const username = row.getAttribute("data-username") || "";
-      const email = row.getAttribute("data-email") || "";
-      const phone = row.getAttribute("data-phone") || "";
-      const rowRole = row.getAttribute("data-role") || "";
-      const matchesText = !q || username.includes(q) || email.includes(q) || phone.includes(q);
-      const matchesRole = !role || rowRole === role;
-      row.style.display = (matchesText && matchesRole) ? "" : "none";
-    });
-  }
-
-  function filterUsersMobile() {
-    const q = (document.getElementById("userSearchMobile")?.value || "").trim().toLowerCase();
-    const role = (document.getElementById("userRoleFilterMobile")?.value || "").toLowerCase();
-    document.querySelectorAll("section.md\\:hidden .user-item").forEach(card => {
-      const username = card.getAttribute("data-username") || "";
-      const email = card.getAttribute("data-email") || "";
-      const phone = card.getAttribute("data-phone") || "";
-      const rowRole = card.getAttribute("data-role") || "";
-      const matchesText = !q || username.includes(q) || email.includes(q) || phone.includes(q);
-      const matchesRole = !role || rowRole === role;
-      card.style.display = (matchesText && matchesRole) ? "" : "none";
-    });
-  }
-
-  const userSearch = document.getElementById("userSearch");
-  const userRoleFilter = document.getElementById("userRoleFilter");
-  if (userSearch) userSearch.addEventListener("input", filterUsersDesktop);
-  if (userRoleFilter) userRoleFilter.addEventListener("change", filterUsersDesktop);
-
-  const userSearchMobile = document.getElementById("userSearchMobile");
-  const userRoleFilterMobile = document.getElementById("userRoleFilterMobile");
-  if (userSearchMobile) userSearchMobile.addEventListener("input", filterUsersMobile);
-  if (userRoleFilterMobile) userRoleFilterMobile.addEventListener("change", filterUsersMobile);
-
-  // Select all people (desktop)
-  const selectAll = document.getElementById("selectAll");
-  if (selectAll) {
-    selectAll.addEventListener("change", function () {
-      document.querySelectorAll(".person-checkbox").forEach(cb => { cb.checked = this.checked; });
-    });
-  }
-
-  // Delete confirmation modal
-  const deleteModal = document.getElementById("deleteModal");
-  const cancelDelete = document.getElementById("cancelDelete");
-  const confirmDelete = document.getElementById("confirmDelete");
-  const modalMsg = document.getElementById("modalMessage");
-  let activeForm = null;
-
-  function openDeleteModal(message, form) {
-    if (!deleteModal) return;
-    activeForm = form;
-    if (modalMsg) modalMsg.innerText = message;
-
-    deleteModal.classList.remove("hidden");
-    deleteModal.classList.add("flex");
-    requestAnimationFrame(() => {
-      deleteModal.classList.remove("opacity-0");
-      const dialog = deleteModal.querySelector("div");
-      if (dialog) dialog.classList.remove("scale-95");
-    });
-  }
-
-  function closeDeleteModal() {
-    if (!deleteModal) return;
-    const dialog = deleteModal.querySelector("div");
-    deleteModal.classList.add("opacity-0");
-    if (dialog) dialog.classList.add("scale-95");
-    setTimeout(() => {
-      deleteModal.classList.add("hidden");
-      deleteModal.classList.remove("flex");
-    }, 200);
-    activeForm = null;
-  }
-
-  document.querySelectorAll(".individualDeleteForm, .userDeleteForm").forEach(form => {
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      const isUserForm = form.classList.contains("userDeleteForm");
-      const msg = isUserForm
-        ? "Are you sure you want to permanently delete this user account?"
-        : "Are you sure you want to delete this person?";
-      openDeleteModal(msg, form);
-    });
-  });
-
-  if (cancelDelete) cancelDelete.addEventListener("click", closeDeleteModal);
-  if (confirmDelete) {
-    confirmDelete.addEventListener("click", () => {
-      if (activeForm) activeForm.submit();
-      closeDeleteModal();
-    });
-  }
-  if (deleteModal) {
-    deleteModal.addEventListener("click", e => {
-      if (e.target === deleteModal) closeDeleteModal();
-    });
-  }
-
-  // Multi-delete
-  const multiDeleteForm = document.getElementById("multiDeleteForm");
-  document.querySelectorAll("[data-delete-selected]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const selected = Array.from(document.querySelectorAll(".person-checkbox:checked"));
-      if (!selected.length) {
-        alert("No people selected.");
-        return;
-      }
-      if (!multiDeleteForm) return;
-
-      Array.from(multiDeleteForm.querySelectorAll('input[name="selected_ids"]')).forEach(n => n.remove());
-      selected.forEach(cb => {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "selected_ids";
-        input.value = cb.value;
-        multiDeleteForm.appendChild(input);
-      });
-
-      openDeleteModal(`Are you sure you want to delete ${selected.length} selected people?`, multiDeleteForm);
-    });
-  });
-
-  // Clear logs modal
-  const clearLogsModal = document.getElementById("clearLogsModal");
-  const cancelClearLogs = document.getElementById("cancelClearLogs");
-
-  function openLogsModal() {
-    if (!clearLogsModal) return;
-    clearLogsModal.classList.remove("hidden");
-    clearLogsModal.classList.add("flex");
-    requestAnimationFrame(() => {
-      clearLogsModal.classList.remove("opacity-0");
-      const dialog = clearLogsModal.querySelector("div");
-      if (dialog) dialog.classList.remove("scale-95");
-    });
-  }
-
-  function closeLogsModal() {
-    if (!clearLogsModal) return;
-    const dialog = clearLogsModal.querySelector("div");
-    clearLogsModal.classList.add("opacity-0");
-    if (dialog) dialog.classList.add("scale-95");
-    setTimeout(() => {
-      clearLogsModal.classList.add("hidden");
-      clearLogsModal.classList.remove("flex");
-    }, 200);
-  }
-
-  document.querySelectorAll("[data-clear-logs]").forEach(btn => {
-    btn.addEventListener("click", openLogsModal);
-  });
-  if (cancelClearLogs) cancelClearLogs.addEventListener("click", closeLogsModal);
-  if (clearLogsModal) {
-    clearLogsModal.addEventListener("click", e => {
-      if (e.target === clearLogsModal) closeLogsModal();
-    });
-  }
-
-  // Create User Modal
-  const createUserModal = document.getElementById("createUserModal");
-  const usersSection = document.getElementById("usersSection");
-  const openCreateBtns = document.querySelectorAll("[data-open-create-user]");
-  const closeCreateBtns = document.querySelectorAll("[data-close-create-user]");
-
-  function openCreateModal() {
-    if (!createUserModal) return;
-
-    if (usersSection) {
-      usersSection.scrollIntoView({ behavior: "smooth", block: "center" });
+  syncNavHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(syncNavHeight).observe(nav);
+  else window.addEventListener('resize', syncNavHeight, {passive:true});
+  // Read positions once per animation frame, not once per scroll event.
+  let scrollFrame = 0;
+  function syncActiveSection() {
+    scrollFrame = 0;
+    const boundary = Math.max(0, nav.getBoundingClientRect().bottom) + 24;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.target.getBoundingClientRect().top <= boundary) active = section;
+      else break;
     }
-
-    createUserModal.classList.remove("hidden");
-    createUserModal.classList.add("flex");
-    requestAnimationFrame(() => {
-      createUserModal.classList.remove("opacity-0");
-      const dialog = createUserModal.querySelector("div");
-      if (dialog) dialog.classList.remove("scale-95");
-    });
-
-    const firstInput = createUserModal.querySelector('input[name="new_username"]');
-    if (firstInput) setTimeout(() => firstInput.focus(), 150);
+    if (active) activate(active.button);
   }
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(syncActiveSection);
+  }, {passive:true});
+  syncActiveSection();
 
-  function closeCreateModal() {
-    if (!createUserModal) return;
-    const dialog = createUserModal.querySelector("div");
-    createUserModal.classList.add("opacity-0");
-    if (dialog) dialog.classList.add("scale-95");
-    setTimeout(() => {
-      createUserModal.classList.add("hidden");
-      createUserModal.classList.remove("flex");
-    }, 200);
+  // Shared chart configuration; delay drawing off-screen charts until needed.
+  const chartSpecs = [[$('overviewChart'), 'Counts'], [$('feedbackChart'), 'Responses']];
+  function initChart(canvas, label) {
+    if (!canvas || !window.Chart || canvas.dataset.ready) return;
+    try {
+      new Chart(canvas, {
+        type: 'bar',
+        data: {labels: JSON.parse(canvas.dataset.labels), datasets: [{label, data: JSON.parse(canvas.dataset.values), borderWidth: 1}]},
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: reducedMotion.matches ? false : {duration: 350},
+          plugins: {legend: {display: false}, tooltip: {mode: 'index', intersect: false}},
+          ...(label === 'Counts' ? {layout: {padding: {top: 4, right: 8, bottom: 4, left: 4}}} : {}),
+          scales: {x: {ticks: {maxRotation: 0, minRotation: 0, autoSkip: true}}, y: {beginAtZero: true, ticks: {precision: 0}}}
+        }
+      });
+      canvas.dataset.ready = 'true';
+    } catch (error) { console.error('Dashboard chart unavailable:', error); }
   }
-
-  openCreateBtns.forEach(btn => btn.addEventListener("click", openCreateModal));
-  closeCreateBtns.forEach(btn => btn.addEventListener("click", closeCreateModal));
-  if (createUserModal) {
-    createUserModal.addEventListener("click", e => {
-      if (e.target === createUserModal) closeCreateModal();
-    });
+  function scheduleCharts() {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const spec = chartSpecs.find(([canvas]) => canvas === entry.target);
+          if (spec) initChart(...spec);
+          observer.unobserve(entry.target);
+        });
+      }, {rootMargin: '200px'});
+      chartSpecs.forEach(([canvas]) => { if (canvas) observer.observe(canvas); });
+    } else chartSpecs.forEach(spec => initChart(...spec));
   }
+  if (window.Chart) scheduleCharts();
+  else $('pf-dashboard-chart-lib')?.addEventListener('load', scheduleCharts, {once: true});
 
-  // Password show/hide
-  document.querySelectorAll("[data-toggle-password]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const wrapper = btn.closest(".relative");
-      if (!wrapper) return;
-      const input = wrapper.querySelector("input");
-      if (!input) return;
-      input.type = input.type === "password" ? "text" : "password";
-    });
+  // Cache the searchable records. Coalesce rapid input into one update per frame.
+  function bindFilter({input, select, rows, keys, filterKey, onUpdate}) {
+    const records = rows.map(row => ({row, values: keys.map(key => (row.dataset[key] || '').toLowerCase()), filter: filterKey ? (row.dataset[filterKey] || '').toLowerCase() : ''}));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const query = (input?.value || '').trim().toLowerCase();
+      const choice = (select?.value || '').toLowerCase();
+      let shown = 0;
+      for (const {row, values, filter} of records) {
+        const visible = (!query || values.some(value => value.includes(query))) && (!choice || filter === choice);
+        row.style.display = visible ? '' : 'none';
+        if (visible) shown++;
+      }
+      if (onUpdate) onUpdate(shown);
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    input?.addEventListener('input', schedule);
+    select?.addEventListener('change', schedule);
+    update();
+  }
+  const people = all('.people-item');
+  const selectAll = $('selectAll');
+  const checkboxes = all('.person-checkbox');
+  const checkboxGroups = new Map();
+  checkboxes.forEach(cb => {
+    if (!checkboxGroups.has(cb.value)) checkboxGroups.set(cb.value, []);
+    checkboxGroups.get(cb.value).push(cb);
   });
-
-  // Feedback search + rating filter
-  function filterFeedback() {
-    const q = (document.getElementById("feedbackSearch")?.value || "").trim().toLowerCase();
-    const ratingFilter = (document.getElementById("feedbackRatingFilter")?.value || "").trim();
-    const items = document.querySelectorAll(".feedback-item");
-    const countSpan = document.getElementById("feedbackShownCount");
-    let shown = 0;
-
-    items.forEach(item => {
-      const name = item.getAttribute("data-name") || "";
-      const email = item.getAttribute("data-email") || "";
-      const message = item.getAttribute("data-message") || "";
-      const rating = (item.getAttribute("data-rating") || "").toString();
-
-      const matchesText = !q || name.includes(q) || email.includes(q) || message.includes(q);
-      const matchesRating = !ratingFilter || rating === ratingFilter;
-
-      const visible = matchesText && matchesRating;
-      item.style.display = visible ? "" : "none";
-      if (visible) shown++;
-    });
-
-    if (countSpan) countSpan.textContent = shown;
+  const selectedIds = new Set(checkboxes.filter(cb => cb.checked).map(cb => cb.value));
+  function setSelected(id, checked) {
+    if (checked) selectedIds.add(id); else selectedIds.delete(id);
+    for (const cb of checkboxGroups.get(id) || []) cb.checked = checked;
   }
+  function visibleDesktopCheckboxes() {
+    return all('#peopleDesktopBody .person-checkbox').filter(cb => cb.closest('.people-item').style.display !== 'none');
+  }
+  function syncSelectAll() {
+    if (!selectAll) return;
+    const visible = visibleDesktopCheckboxes();
+    const count = visible.filter(cb => selectedIds.has(cb.value)).length;
+    selectAll.checked = visible.length > 0 && count === visible.length;
+    selectAll.indeterminate = count > 0 && count < visible.length;
+  }
+  selectedIds.forEach(id => setSelected(id, true));
+  root.addEventListener('change', event => {
+    const cb = event.target;
+    if (cb === selectAll) {
+      const checked = cb.checked;
+      visibleDesktopCheckboxes().forEach(item => setSelected(item.value, checked));
+      syncSelectAll();
+    } else if (cb.matches('.person-checkbox')) {
+      setSelected(cb.value, cb.checked);
+      syncSelectAll();
+    }
+  });
+  bindFilter({input: $('peopleSearch'), rows: people, keys: ['name','guardian','phone'], onUpdate: syncSelectAll});
+  for (const [searchId, roleId, selector] of [['userSearch','userRoleFilter','#usersDesktopBody .user-item'], ['userSearchMobile','userRoleFilterMobile','#usersMobileList .user-item']]) {
+    bindFilter({input: $(searchId), select: $(roleId), rows: all(selector), keys: ['username','email','phone'], filterKey: 'role'});
+  }
+  bindFilter({input: $('feedbackSearch'), select: $('feedbackRatingFilter'), rows: all('.feedback-item'), keys: ['name','email','message'], filterKey: 'rating', onUpdate: count => { $('feedbackShownCount').textContent = count; }});
 
-  const feedbackSearch = document.getElementById("feedbackSearch");
-  const feedbackRatingFilter = document.getElementById("feedbackRatingFilter");
-  if (feedbackSearch) feedbackSearch.addEventListener("input", filterFeedback);
-  if (feedbackRatingFilter) feedbackRatingFilter.addEventListener("change", filterFeedback);
+  // Shared confirmation and create-user modal controller. Keep fixed overlays outside AOS transforms.
+  let currentModal = null, returnFocus = null, pendingForm = null, closeTimer = 0, previousOverflow = '';
+  const modals = [$('deleteModal'), $('clearLogsModal'), $('createUserModal')];
+  modals.forEach(modal => document.body.appendChild(modal));
+  function closeModal(immediate = false, restoreFocus = true) {
+    if (!currentModal) return;
+    const modal = currentModal;
+    const focus = returnFocus;
+    currentModal = null;
+    pendingForm = null;
+    modal.classList.add('opacity-0');
+    modal.firstElementChild.classList.add('scale-95');
+    const finish = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (restoreFocus && focus?.isConnected) focus.focus({preventScroll:true});
+    };
+    if (immediate || reducedMotion.matches) finish();
+    else closeTimer = setTimeout(finish, 300);
+    document.body.style.overflow = previousOverflow;
+  }
+  function openModal(modal, focusSelector) {
+    clearTimeout(closeTimer);
+    if (currentModal) closeModal(true, false);
+    modals.forEach(item => {item.classList.add('hidden','opacity-0'); item.classList.remove('flex'); item.firstElementChild.classList.add('scale-95');});
+    returnFocus = document.activeElement;
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    currentModal = modal;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    requestAnimationFrame(() => {
+      if (currentModal !== modal) return;
+      modal.classList.remove('opacity-0');
+      modal.firstElementChild.classList.remove('scale-95');
+      modal.querySelector(focusSelector)?.focus({preventScroll:true});
+    });
+  }
+  function confirmDeletion(message, form) {
+    $('modalMessage').textContent = message;
+    openModal($('deleteModal'), '#cancelDelete');
+    pendingForm = form;
+  }
+  root.addEventListener('submit', event => {
+    const form = event.target;
+    if (!form.matches('.individualDeleteForm, .userDeleteForm')) return;
+    event.preventDefault();
+    confirmDeletion(form.classList.contains('userDeleteForm') ? 'Are you sure you want to permanently delete this user account?' : 'Are you sure you want to delete this person?', form);
+  });
+  root.addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (!btn) return;
+    if (btn.matches('[data-delete-selected]')) {
+      if (!selectedIds.size) { alert('No people selected.'); return; }
+      const form = $('multiDeleteForm');
+      all('input[name="selected_ids"]', form).forEach(input => input.remove());
+      selectedIds.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden'; input.name = 'selected_ids'; input.value = id;
+        form.appendChild(input);
+      });
+      confirmDeletion(`Are you sure you want to delete ${selectedIds.size} selected people?`, form);
+    } else if (btn.matches('[data-clear-logs]')) openModal($('clearLogsModal'), '#cancelClearLogs');
+    else if (btn.matches('[data-open-create-user]')) openModal($('createUserModal'), '[name="new_username"]');
+  });
+  $('confirmDelete').addEventListener('click', () => {
+    if (!pendingForm) return;
+    const form = pendingForm;
+    closeModal(true, false);
+    HTMLFormElement.prototype.submit.call(form);
+  });
+  modals.forEach(modal => modal.addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (event.target === modal || btn?.matches('#cancelDelete,#cancelClearLogs,[data-close-create-user]')) closeModal();
+    else if (btn?.matches('[data-toggle-password]')) {
+      const input = btn.closest('.relative').querySelector('input');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+  }));
+  document.addEventListener('keydown', event => {
+    if (!currentModal) return;
+    if (event.key === 'Escape') {event.preventDefault(); closeModal();}
+    if (event.key !== 'Tab') return;
+    const focusable = all('button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), a[href]', currentModal).filter(el => el.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {event.preventDefault(); last.focus();}
+    else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
+  });
 });
-</script>
 
-<style>
-html {
-  scroll-behavior: smooth;
+</script>
+<style{% if csp_nonce is defined %} nonce="{{ csp_nonce() }}"{% endif %}>
+/* Keep the desktop and mobile user search readable on white. */
+#pf-admin-dashboard #userSearch,
+#pf-admin-dashboard #userSearchMobile {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  caret-color: #111827;
+  background-color: #ffffff !important;
+}
+#pf-admin-dashboard #userSearch::placeholder,
+#pf-admin-dashboard #userSearchMobile::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+/* System Info rating: dark number and high-contrast gold star on white. */
+#pf-admin-dashboard #pf-system-rating,
+#pf-admin-dashboard #pf-system-rating .pf-system-rating-value {
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+  opacity: 1 !important;
+}
+#pf-admin-dashboard #pf-system-rating .pf-system-rating-star {
+  color: #92400e !important;
+  -webkit-text-fill-color: #92400e !important;
+  opacity: 1 !important;
+}
+/* Base template supplies header clearance; sticky tabs sit below the shared header. */
+#pf-dashboard-nav { top: var(--pf-header-h, 86px); }
+#pf-admin-dashboard [id$="Section"], #pf-admin-dashboard #usersSectionHeader {
+  scroll-margin-top: calc(var(--pf-header-h, 86px) + var(--pf-dashboard-nav-h, 64px) + 12px);
+}
+@keyframes pfDashEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+#pf-admin-dashboard .pf-dash-enter { animation: pfDashEnter .25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #pf-admin-dashboard *, #deleteModal *, #clearLogsModal *, #createUserModal * { animation: none !important; transition: none !important; }
 }
 
 /* Section nav */
-.section-nav-container {
+#pf-admin-dashboard .section-nav-container {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -1690,9 +1406,9 @@ html {
   max-width: 960px;
   margin: 0 auto;
 }
-.section-nav-container::-webkit-scrollbar { display: none; }
+#pf-admin-dashboard .section-nav-container::-webkit-scrollbar { display: none; }
 
-.section-nav-pill {
+#pf-admin-dashboard .section-nav-pill {
   padding: 0.375rem 0.9rem;
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -1708,74 +1424,52 @@ html {
   transition: background-color 150ms ease, color 150ms ease,
               transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
-.section-nav-pill:hover {
+#pf-admin-dashboard .section-nav-pill:hover {
   background: rgba(255,255,255,0.16);
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(15,23,42,0.35);
   transform: translateY(-1px);
 }
-.section-nav-pill-active {
+#pf-admin-dashboard .section-nav-pill-active {
   background: #ffffff;
   color: #1d4ed8;
   border-color: rgba(56,189,248,0.45);
   box-shadow: 0 8px 20px rgba(15,23,42,0.5);
 }
 @media (min-width: 640px) {
-  .section-nav-pill { font-size: 0.875rem; }
+  #pf-admin-dashboard .section-nav-pill { font-size: 0.875rem; }
 }
 
-.logout-container { margin-top: 1.75rem !important; }
-
-/* Float animations */
-@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-float.delay-100 { animation-delay: .1s; }
-.animate-float.delay-200 { animation-delay: .2s; }
-.animate-float.delay-300 { animation-delay: .3s; }
-
-/* Section fade-in */
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.fade-in { opacity: 0; animation: fadeInUp .5s ease-out forwards; }
-.fade-in.delay-100 { animation-delay: .1s; }
-.fade-in.delay-150 { animation-delay: .15s; }
-.fade-in.delay-200 { animation-delay: .2s; }
-.fade-in.delay-300 { animation-delay: .3s; }
-
-.overview-card { border-radius: 1.5rem; }
+/* Keep chart containers from forcing a wider page on compact phones. */
+#pf-admin-dashboard canvas { display: block; max-width: 100%; }
+#pf-admin-dashboard .edge-card > div { min-width: 0; }
 
 /* Edge cards: rounded everywhere, full-bleed on mobile */
-.edge-card {
+#pf-admin-dashboard .edge-card {
   border-radius: 1.5rem;
 }
 @media (max-width: 640px) {
-  .edge-card {
+  #pf-admin-dashboard .edge-card {
     margin-left: -1rem;
     margin-right: -1rem;
   }
-  .people-item,
-  .user-item {
+  #pf-admin-dashboard .people-item,
+  #pf-admin-dashboard .user-item {
     text-align: center;
   }
 }
 
 /* Smooth card transitions */
-.people-item, .user-item, .edge-card {
+#pf-admin-dashboard .people-item, #pf-admin-dashboard .user-item, #pf-admin-dashboard .edge-card {
   transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-.feedback-item { transition: transform 150ms ease, box-shadow 150ms ease; }
-
-/* Modal transforms */
-#deleteModal > div,
-#clearLogsModal > div,
-#createUserModal > div {
-  will-change: transform, opacity;
-}
+#pf-admin-dashboard .feedback-item { transition: transform 150ms ease, box-shadow 150ms ease; }
 
 /* ================================
    ROLE PILL STYLING (subtle, modern)
    ================================ */
 
-.pf-role-pill {
+#pf-admin-dashboard .pf-role-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1792,37 +1486,91 @@ html {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.pf-role-pill:hover {
+#pf-admin-dashboard .pf-role-pill:hover {
   background: rgba(30,64,175,0.65); /* indigo-800/65 */
   border-color: rgba(191,219,254,0.7); /* blue-200/70 */
   transform: translateY(-1px);
 }
 
 /* Icon inside pill */
-.pf-role-icon {
+#pf-admin-dashboard .pf-role-icon {
   font-size: 0.9rem;
   line-height: 1;
 }
 
 /* Super Admin */
-.pf-role-super-admin {
+#pf-admin-dashboard .pf-role-super-admin {
   background: rgba(45,212,191,0.14); /* teal-400/14 */
   border-color: rgba(45,212,191,0.65);
   color: #ccfbf1; /* teal-100 */
 }
 
 /* Admin */
-.pf-role-admin {
+#pf-admin-dashboard .pf-role-admin {
   background: rgba(37,99,235,0.16); /* blue-600/16 */
   border-color: rgba(96,165,250,0.7);
   color: #dbeafe; /* blue-100 */
 }
 
 /* Optional: default user role styling if needed */
-.pf-role-user {
+#pf-admin-dashboard .pf-role-user {
   background: rgba(148,163,184,0.18); /* slate-400/18 */
   border-color: rgba(148,163,184,0.7);
   color: #e5e7eb;
+}
+
+/* Attached section headings and clear separation between dashboard groups. */
+#pf-admin-dashboard .pf-section-frame {
+  --pf-section-accent: #a9e3ff;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: clamp(28px, 4vw, 44px) clamp(0px, 1.6vw, 24px) 0;
+  border: 1px solid rgba(191,219,254,.52);
+  border-radius: 18px;
+  background: rgba(15,23,70,.26);
+  box-shadow: 0 8px 24px rgba(15,23,42,.14);
+  text-align: left;
+}
+#pf-admin-dashboard .pf-section-people { --pf-section-accent: #6ee7b7; }
+#pf-admin-dashboard .pf-section-logs { --pf-section-accent: #7dd3fc; }
+#pf-admin-dashboard .pf-section-feedback { --pf-section-accent: #fcd34d; }
+#pf-admin-dashboard .pf-section-activity { --pf-section-accent: #d8b4fe; }
+#pf-admin-dashboard .pf-section-users { --pf-section-accent: #5eead4; }
+#pf-admin-dashboard .pf-section-heading {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 15px clamp(14px,2.4vw,24px);
+  border-radius: 17px 17px 0 0;
+  border-bottom: 1px solid rgba(191,219,254,.36);
+  background: #1e3a8a;
+}
+#pf-admin-dashboard .pf-section-heading::before {
+  content: ""; width: 4px; align-self: stretch; flex: 0 0 4px;
+  border-radius: 4px; background: var(--pf-section-accent);
+}
+#pf-admin-dashboard .pf-section-heading-text { min-width: 0; }
+#pf-admin-dashboard .pf-section-heading h2 {
+  margin: 0; font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.125rem,2.4vw,1.375rem); font-weight: 700;
+  line-height: 1.25; color: #fff; -webkit-text-fill-color: #fff; letter-spacing: -.015em;
+}
+#pf-admin-dashboard .pf-section-heading p {
+  margin: 4px 0 0; font-size: .8125rem; line-height: 1.4;
+  color: #dbeafe; -webkit-text-fill-color: #dbeafe; overflow-wrap: anywhere;
+}
+#pf-admin-dashboard .pf-section-body {
+  display: flow-root; min-width: 0; padding: clamp(12px,2vw,20px); text-align: center;
+}
+#pf-admin-dashboard .pf-section-body > section { min-width: 0; padding-inline: 0; padding-bottom: 0; }
+/* Contain cards within their new frames instead of bleeding into the border. */
+#pf-admin-dashboard .pf-section-body .edge-card { margin-inline: 0; }
+@media (max-width: 640px) {
+  #pf-admin-dashboard .pf-section-frame { margin-inline: 0; border-radius: 15px; }
+  #pf-admin-dashboard .pf-section-heading { border-radius: 14px 14px 0 0; padding: 12px; }
+  #pf-admin-dashboard .pf-section-body { padding: 10px; }
+  #pf-admin-dashboard .pf-section-body .edge-card { border-radius: 14px; }
+  #pf-admin-dashboard .pf-section-body [data-delete-selected],
+  #pf-admin-dashboard .pf-section-body [data-clear-logs],
+  #pf-admin-dashboard .pf-section-body [data-open-create-user] { min-width: 0; }
 }
 </style>
 {% endblock %}

@@ -1,553 +1,341 @@
-<!-- partials/_header.html - PersonFinder polished header (mobile dropdown cleaned) -->
-<header id="pf-header"
-  class="fixed top-0 inset-x-0 z-[1300] bg-indigo-900/95 border-b border-white/10 backface-visible">
-  {% set ep = request.endpoint %}
-  <div class="mx-auto max-w-7xl px-4 sm:px-6">
-    <div class="h-16 md:h-20 flex items-center justify-between gap-3">
+<!-- PersonFinder shared header | templates/partials/_header.html -->
+{% set ep = request.endpoint %}
+{% set is_admin = current_user.is_authenticated and (current_user.role|default('')|lower) == 'admin' %}
+{% set nav_items = [('home', 'Home'), ('register', 'Register'), ('search', 'Search'), ('donate_page', 'Donate'), ('about', 'About'), ('developers', 'Developers')] %}
 
-      <!-- BRAND -->
-      <a href="{{ url_for('home') }}" class="flex items-center gap-3 min-w-0" aria-label="Go to homepage">
-        <img src="{{ url_for('static', filename='images/elderly.jpeg') }}"
-             alt="PersonFinder logo"
-             class="w-10 h-10 md:w-11 md:h-11 rounded-xl shadow-lg flex-shrink-0" />
-        <div class="min-w-0 leading-tight">
-          <div class="text-xl md:text-2xl font-extrabold tracking-tight
-                      bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400
-                      bg-[length:200%_200%] bg-clip-text text-transparent animate-gradient">
-            PersonFinder
-          </div>
-          <p class="text-xs md:text-sm text-white/80 truncate">Reunite Loved Ones</p>
-        </div>
-      </a>
+{% macro icon(name) %}
+<svg class="pfh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'user' %}<circle cx="12" cy="8" r="3.5"/><path d="M4 20v-1a8 6 0 0 1 16 0v1"/>
+  {% elif name == 'chevron' %}<path d="m6 9 6 6 6-6"/>
+  {% elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+  {% elif name == 'close' %}<path d="m6 6 12 12M18 6 6 18"/>
+  {% elif name == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+  {% endif %}
+</svg>
+{% endmacro %}
 
-      <!-- DESKTOP NAV (stable: no JS hide) -->
-      <nav id="pf-desktop-nav" class="hidden md:flex items-center gap-2 ml-6" aria-label="Primary navigation">
-        <a href="{{ url_for('home') }}" class="pf-link {% if ep=='home' %}is-active{% endif %}">Home</a>
-        <a href="{{ url_for('register') }}" class="pf-link {% if ep=='register' %}is-active{% endif %}">Register</a>
-        <a href="{{ url_for('search') }}" class="pf-link {% if ep=='search' %}is-active{% endif %}">Search</a>
-        <a href="{{ url_for('donate_page') }}" class="pf-link {% if ep=='donate_page' %}is-active{% endif %}">Donate</a>
-        <a href="{{ url_for('about') }}" class="pf-link {% if ep=='about' %}is-active{% endif %}">About</a>
-        <a href="{{ url_for('developers') }}" class="pf-link {% if ep=='developers' %}is-active{% endif %}">Developers</a>
-      </nav>
+{% macro navigation(mobile=false) %}
+<nav {% if not mobile %}id="pf-desktop-nav"{% endif %} class="pfh-nav{% if mobile %} pfh-nav-mobile{% endif %}" aria-label="{{ 'Mobile' if mobile else 'Primary' }} navigation">
+  {% for endpoint, label in nav_items %}
+  <a href="{{ url_for(endpoint) }}" class="pfh-link{% if ep == endpoint %} is-active{% endif %}"{% if ep == endpoint %} aria-current="page"{% endif %}>
+    <span>{{ label }}</span>
+    {% if mobile %}<span class="pfh-nav-arrow">{{ icon('arrow') }}</span>{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{% endmacro %}
 
-      <!-- RIGHT: admin / user area -->
-      <div class="flex items-center gap-3">
+{% macro account_actions() %}
+  {% if current_user.is_authenticated %}
+  <div class="pfh-account-info">
+    <strong>{{ current_user.username }}</strong>
+    <span>{{ current_user.role }}</span>
+  </div>
+  {% if is_admin %}
+  <a class="pfh-account-link" href="{{ url_for('admin_dashboard') }}">Admin dashboard {{ icon('arrow') }}</a>
+  {% endif %}
+  <a class="pfh-account-link" href="{{ url_for('logout') }}">Log out {{ icon('arrow') }}</a>
+  {% else %}
+  <div class="pfh-account-info"><strong>Admin access</strong><span>PersonFinder Command Centre.</span></div>
+  <a class="pfh-account-link" href="{{ url_for('login') }}">Admin sign in {{ icon('arrow') }}</a>
+  {% endif %}
+{% endmacro %}
 
-        <!-- Admin / Username button (desktop only) -->
-        <div class="hidden md:inline-flex items-center relative">
-          <a id="pf-admin-desktop"
-             href="{% if current_user.is_authenticated and (current_user.role|default('')|lower) == 'admin' %}{{ url_for('admin_dashboard') }}{% else %}{{ url_for('login') }}{% endif %}"
-             class="pf-admin-cta inline-flex items-center gap-2 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-             role="button" aria-haspopup="false">
-
-            <!-- icon -->
-            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M12 12c2.5 0 4-2 4-4s-1.5-4-4-4-4 2-4 4 1.5 4 4 4z"/>
-              <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/>
-            </svg>
-
-            <!-- label: Admin when anonymous, else username -->
-            <span id="pf-admin-label" class="font-medium text-sm">
-              {% if current_user.is_authenticated %}
-                {{ current_user.username|default('User')|truncate(18) }}
-              {% else %}
-                Admin
-              {% endif %}
-            </span>
-
-            <!-- live badge -->
-            <span id="pf-admin-badge" class="pf-badge hidden" aria-live="polite" aria-atomic="true">0</span>
-          </a>
-        </div>
-
-        <!-- SQUARE hamburger (mobile only) -->
-        <button id="pf-menu-btn" aria-controls="pf-mobile-drawer" aria-expanded="false"
-                class="md:hidden relative inline-grid place-items-center w-11 h-11 rounded-lg
-       bg-white/[0.04] border border-white/[0.10]
-       backdrop-blur-sm
-       transition-colors transition-transform duration-200 ease-out
-       active:scale-[0.97]
-       focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                title="Open menu">
-          <span class="sr-only">Open menu</span>
-          <!-- square hamburger lines that morph to X -->
-          <svg class="w-6 h-6 transform transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path class="pf-line-1" d="M4 7h16"></path>
-            <path class="pf-line-2" d="M4 12h16"></path>
-            <path class="pf-line-3" d="M4 17h16"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
+<header id="pf-header" data-header-version="pfh-home-colors-v4" data-pfh-admin="{{ 'true' if is_admin else 'false' }}">
+  <div class="pfh-bar">
+    <a class="pfh-brand" href="{{ url_for('home') }}" aria-label="PersonFinder home">
+      <img src="{{ url_for('static', filename='images/elderly.jpeg') }}" alt="" width="44" height="44">
+      <span class="pfh-brand-copy"><strong>PersonFinder</strong><span>Reunite Loved Ones</span></span>
+    </a>
+    {{ navigation() }}
+    <details class="pfh-account" id="pfh-account">
+      <summary id="pf-admin-desktop" class="pfh-account-trigger" aria-label="Account options">
+        {{ icon('user') }}
+        <span id="pf-admin-label" class="pfh-account-name">{% if current_user.is_authenticated %}{{ current_user.username }}{% else %}Admin{% endif %}</span>
+        {% if is_admin %}<span id="pf-admin-badge" class="pfh-badge hidden" aria-live="polite" aria-label="Unread alerts">0</span>{% endif %}
+        <span class="pfh-chevron">{{ icon('chevron') }}</span>
+      </summary>
+      <div class="pfh-account-panel">{{ account_actions() }}</div>
+    </details>
+    <button type="button" id="pf-menu-btn" aria-label="Open menu" aria-controls="pf-mobile-drawer" aria-expanded="false" aria-haspopup="dialog">
+      {{ icon('menu') }}
+      {% if is_admin %}<span id="pfh-menu-badge" class="pfh-badge hidden" aria-label="Unread alerts">0</span>{% endif %}
+    </button>
   </div>
 </header>
 
-<!-- OVERLAY -->
-<div id="pf-overlay" class="fixed inset-0 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300 z-[1200]" aria-hidden="true"></div>
-
-<!-- MOBILE DRAWER -->
-<aside id="pf-mobile-drawer"
-       role="dialog" aria-modal="true" aria-labelledby="pf-mobile-title" tabindex="-1"
-       class="fixed left-0 right-0 top-[64px] z-[1250] transform -translate-y-2 opacity-0 pointer-events-none
-              rounded-b-2xl shadow-2xl overflow-hidden transition-all duration-300 md:hidden">
-
-  <!-- drawer background (glass) -->
-  <div class="absolute inset-0 bg-gradient-to-b from-indigo-800/88 to-indigo-900/98 backdrop-blur-md"></div>
-
-  <div class="relative px-4 pt-4 pb-6">
-    <!-- drawer top bar (admin only, no title/brand) -->
-    <div class="flex items-center justify-end mb-3">
-      <a id="pf-admin-mobile"
-         href="{% if current_user.is_authenticated and (current_user.role|default('')|lower) == 'admin' %}{{ url_for('admin_dashboard') }}{% else %}{{ url_for('login') }}{% endif %}"
-         class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-white/8 border border-white/15 font-semibold shadow-none">
-        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <path d="M12 12c2.5 0 4-2 4-4s-1.5-4-4-4-4 2-4 4 1.5 4 4 4z"/>
-          <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/>
-        </svg>
-        <span id="pf-admin-mobile-label">
-          {% if current_user.is_authenticated %}
-            {{ current_user.username|default('User')|truncate(18) }}
-          {% else %}
-            Admin
-          {% endif %}
-        </span>
-      </a>
-    </div>
-
-
-    <nav class="space-y-2" aria-label="Mobile primary">
-      <a href="{{ url_for('home') }}" class="block pf-mobile-link {% if ep=='home' %}is-active{% endif %}">Home</a>
-      <a href="{{ url_for('register') }}" class="block pf-mobile-link {% if ep=='register' %}is-active{% endif %}">Register</a>
-      <a href="{{ url_for('search') }}" class="block pf-mobile-link {% if ep=='search' %}is-active{% endif %}">Search</a>
-      <a href="{{ url_for('donate_page') }}" class="block pf-mobile-link {% if ep=='donate_page' %}is-active{% endif %}">Donate</a>
-      <a href="{{ url_for('about') }}" class="block pf-mobile-link {% if ep=='about' %}is-active{% endif %}">About</a>
-      <a href="{{ url_for('developers') }}" class="block pf-mobile-link {% if ep=='developers' %}is-active{% endif %}">Developers</a>
-    </nav>
-
-    <!-- admin quick actions / footer inside drawer -->
-    <div class="mt-5 pt-4 border-t border-white/6">
-      {% if current_user.is_authenticated %}
-      <div class="mt-3 grid gap-2">
-        {% if (current_user.role|default('')|lower) == 'admin' %}
-        <a href="{{ url_for('admin_dashboard') }}" class="block text-center px-3 py-2 rounded-lg bg-white/4">Go to Dashboard</a>
-        {% endif %}
-        <a href="{{ url_for('logout') }}" class="block text-center px-3 py-2 rounded-lg bg-white/4">Logout</a>
-      </div>
-      {% else %}
-      <p class="mt-3 text-xs text-white/70">Admin access enables real-time alerts and dashboard controls.</p>
-      {% endif %}
-    </div>
+<!-- Native modal provides focus containment and makes background controls inert. -->
+<dialog id="pf-mobile-drawer" aria-labelledby="pf-mobile-title">
+  <div class="pfh-drawer-head">
+    <div><span class="pfh-eyebrow">PersonFinder</span><h2 id="pf-mobile-title">Menu</h2></div>
+    <button type="button" id="pfh-close-menu" aria-label="Close menu" autofocus>{{ icon('close') }}</button>
   </div>
-</aside>
+  {{ navigation(true) }}
+  <section class="pfh-mobile-account" aria-label="Account options">
+    <div id="pf-admin-mobile" class="pfh-mobile-account-title">
+      {{ icon('user') }}<span id="pf-admin-mobile-label">{% if current_user.is_authenticated %}{{ current_user.username }}{% else %}Admin{% endif %}</span>
+      {% if is_admin %}<span id="pf-admin-badge-mobile" class="pfh-badge hidden" aria-live="polite" aria-label="Unread alerts">0</span>{% endif %}
+    </div>
+    {{ account_actions() }}
+  </section>
+</dialog>
+<div id="pf-toasts" aria-live="polite" aria-atomic="false"></div>
 
-<!-- TOASTS (small notification) -->
-<div id="pf-toasts" aria-live="polite" class="fixed bottom-6 right-6 z-[1400] space-y-2"></div>
-
-<!-- ================= STYLES: header + drawer + controls (mobile dropdown optimized) ================= -->
 <style>
-  :root {
-    --pf-badge-bg: #ef4444;
-    --pf-glass: rgba(255,255,255,0.05);
-    --pf-glass-strong: rgba(255,255,255,0.08);
-  }
-
-  /* ---------- Brand gradient ---------- */
-  @keyframes gradientMove {
-    0% { background-position:0% 50% }
-    50% { background-position:100% 50% }
-    100% { background-position:0% 50% }
-  }
-  .animate-gradient {
-    background-size:200% 200%;
-    animation:gradientMove 6s ease infinite;
-  }
-
-  /* ---------- Desktop nav links ---------- */
-  .pf-link{
-    display:inline-flex;
-    align-items:center;
-    gap:.5rem;
-    padding:.5rem .9rem;
-    border-radius:.65rem;
-    color:rgba(255,255,255,.95);
-    font-weight:600;
-    text-decoration:none;
-    transition:
-      transform .18s ease,
-      background .18s ease,
-      color .18s ease;
-  }
-  .pf-link:hover{
-    transform: translateY(-1.5px);
-    background: rgba(255,255,255,0.06);
-    color:#fff;
-  }
-  .pf-link.is-active{
-    background: rgba(255,255,255,0.05);
-  }
-  .pf-link.is-active::after{
-    content:"";
-    display:block;
-    width:6px;
-    height:6px;
-    margin-top:4px;
-    background:#fff;
-    border-radius:9999px;
-  }
-
-  /* ---------- Admin CTA ---------- */
-  .pf-admin-cta{
-    background: var(--pf-glass);
-    border:1px solid rgba(255,255,255,0.12);
-    padding:.45rem .7rem;
-    border-radius:.75rem;
-    color:#fff;
-    text-decoration:none;
-    transition: background .18s ease, transform .12s ease;
-  }
-  .pf-admin-cta:hover{
-    background: var(--pf-glass-strong);
-    transform: translateY(-1px);
-  }
-  .pf-admin-cta:focus{
-    outline:none;
-    box-shadow:
-      0 8px 28px rgba(2,6,23,0.6),
-      0 0 0 3px rgba(99,102,241,0.14);
-  }
-
-  /* ---------- Badge ---------- */
-  .pf-badge{
-    min-width:18px;
-    height:18px;
-    padding:0 6px;
-    border-radius:9999px;
-    background:var(--pf-badge-bg);
-    font-size:11px;
-    font-weight:700;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    color:white;
-    box-shadow: 0 4px 12px rgba(14,28,38,0.35);
-  }
-  .pf-badge.hidden{ display:none !important; }
-
-  /* ---------- Mobile drawer (optimized) ---------- */
-  #pf-mobile-drawer{
-    width:100%;
-    left:0;
-    right:0;
-  }
-  /* Mobile links: remove separation shadows, make compact and clean */
-  #pf-mobile-drawer .pf-mobile-link{
-    display:block;
-    padding:.85rem .95rem;
-    border-radius:12px;
-    background: transparent; /* remove shadow/backplate */
-    color:#fff;
-    font-weight:700;
-    text-decoration:none;
-    transition: transform .14s ease, background .14s ease;
-    box-shadow: none; /* explicit removal */
-    border: 1px solid transparent;
-  }
-  #pf-mobile-drawer .pf-mobile-link:hover{
-    transform: translateY(-2px);
-    background: rgba(255,255,255,0.03);
-  }
-
-  /* Only the active mobile link gets the premium animation / gradient */
-  #pf-mobile-drawer .pf-mobile-link.is-active{
-    background: linear-gradient(90deg, rgba(99,102,241,0.12), rgba(124,58,237,0.12));
-    border: 1px solid rgba(124,58,237,0.18);
-    color: #fff;
-    box-shadow: 0 8px 30px rgba(99,102,241,0.08);
-    position: relative;
-    overflow: hidden;
-    border-radius:12px;
-    animation: premiumFloat 2200ms ease-in-out infinite;
-  }
-
-  /* subtle float for "premium" active state */
-  @keyframes premiumFloat {
-    0% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
-    100% { transform: translateY(0); }
-  }
-
-  /* make the active link show the gradient shimmer on its text */
-  #pf-mobile-drawer .pf-mobile-link.is-active {
-    background-image: linear-gradient(90deg, #7c3aed 0%, #06b6d4 50%, #f472b6 100%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent; /* fallback */
-    animation: mobileActiveGradient 3.5s linear infinite;
-  }
-  @keyframes mobileActiveGradient{
-    0%{ background-position:0% 50%; }
-    50%{ background-position:100% 50%; }
-    100%{ background-position:0% 50%; }
-  }
-
-  /* ensure readability for the active link when gradient is applied */
-  #pf-mobile-drawer .pf-mobile-link.is-active::after{
-    content: attr(data-label);
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: transparent;
-  }
-
-  #pf-overlay.open{
-    opacity:1;
-    pointer-events:auto;
-  }
-  #pf-mobile-drawer.open{
-    transform:none;
-    opacity:1;
-    pointer-events:auto;
-    top:64px;
-  }
-
-  /* ---------- Hamburger (calm & smooth) ---------- */
-  #pf-menu-btn{
-    background: rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.10);
-    box-shadow: 0 6px 20px rgba(2,6,23,0.35);
-    transition:
-      background .18s ease,
-      transform .12s ease,
-      box-shadow .18s ease;
-  }
-  #pf-menu-btn:hover{
-    background: rgba(255,255,255,0.07);
-  }
-  #pf-menu-btn:active{
-    transform: scale(0.97);
-  }
-  #pf-menu-btn.open{
-    background: rgba(255,255,255,0.09);
-    transform: translateY(-1px);
-  }
-
-  #pf-menu-btn svg{
-    transition:
-      transform 280ms cubic-bezier(.2,.7,.3,1),
-      opacity 200ms ease;
-  }
-  #pf-menu-btn .pf-line-1,
-  #pf-menu-btn .pf-line-2,
-  #pf-menu-btn .pf-line-3{
-    stroke: rgba(255,255,255,0.85);
-    transition:
-      transform 260ms cubic-bezier(.2,.8,.3,1),
-      opacity 180ms ease;
-  }
-
-  /* Morph to X (gentle) */
-  #pf-menu-btn.open .pf-line-1{
-    transform: translateY(4px) rotate(40deg);
-  }
-  #pf-menu-btn.open .pf-line-2{
-    opacity:0;
-  }
-  #pf-menu-btn.open .pf-line-3{
-    transform: translateY(-4px) rotate(-40deg);
-  }
-
-  /* ---------- Toast ---------- */
-  .pf-toast{
-    min-width:240px;
-    max-width:380px;
-    background: linear-gradient(
-      180deg,
-      rgba(255,255,255,0.06),
-      rgba(255,255,255,0.04)
-    );
-    border:1px solid rgba(255,255,255,0.08);
-    color:#fff;
-    padding:12px 14px;
-    border-radius:14px;
-    box-shadow: 0 10px 30px rgba(2,6,23,0.6);
-    display:flex;
-    gap:8px;
-    align-items:flex-start;
-    transform: translateY(12px);
-    opacity:0;
-    transition: transform .28s ease, opacity .28s ease;
-  }
-  .pf-toast.show{
-    transform: translateY(0);
-    opacity:1;
-  }
-  .pf-toast .pf-toast-title{
-    font-weight:700;
-    font-size:.95rem;
-  }
-  .pf-toast .pf-toast-body{
-    font-size:.87rem;
-    color: rgba(255,255,255,0.88);
-  }
-
-  /* ---------- Reduced motion ---------- */
-  @media (prefers-reduced-motion: reduce){
-    *{
-      transition:none !important;
-      animation:none !important;
-    }
-  }
+/* Header-only styles; no global animation or typography overrides. */
+:root { --pfh-bar-height: 64px; }
+@media (min-width: 768px) { :root { --pfh-bar-height: 80px; } }
+#pf-header, #pf-mobile-drawer, #pf-toasts {
+  --pfh-bg: #312e81; --pfh-bg-end: #1d4ed8; --pfh-panel: #283b91; --pfh-text: #f8f9ff;
+  --pfh-muted: #e0e7ff; --pfh-accent: #a9e3ff; --pfh-line: rgba(169,227,255,.20);
+  color: var(--pfh-text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px; line-height: 1.45; text-align: left;
+}
+#pf-header *, #pf-mobile-drawer *, #pf-toasts * { box-sizing: border-box; }
+#pf-header { position: fixed; inset: 0 0 auto; z-index: 1300; background: var(--pfh-bg); background: linear-gradient(110deg, var(--pfh-bg), #293b99 55%, var(--pfh-bg-end)); border-bottom: 1px solid var(--pfh-line); box-shadow: 0 4px 18px rgba(15,23,74,.14); }
+.pfh-bar { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(14px, 3vw, 44px); min-height: calc(var(--pfh-bar-height) - 1px); display: flex; align-items: center; justify-content: space-between; gap: clamp(12px, 2vw, 30px); }
+.pfh-brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 0 1 auto; color: inherit; text-decoration: none; }
+.pfh-brand img { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.pfh-brand-copy { display: grid; min-width: 0; line-height: 1.15; gap: 3px; }
+.pfh-brand-copy strong { font-size: clamp(18px, 2vw, 24px); font-weight: 780; letter-spacing: -.04em; color: var(--pfh-accent); }
+.pfh-brand-copy > span { color: var(--pfh-muted); font-size: 11px; white-space: nowrap; }
+.pfh-icon { width: 19px; height: 19px; flex: none; display: block; }
+#pf-header a, #pf-mobile-drawer a { text-decoration: none; }
+#pf-header :is(a, button, summary):focus-visible, #pf-mobile-drawer :is(a, button):focus-visible, #pf-toasts button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#pf-desktop-nav, .pfh-account { display: none; }
+/* Every route shares one visual treatment, including Search. */
+.pfh-nav { align-items: center; gap: 3px; }
+.pfh-link {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 13px; border-radius: 8px;
+  color: var(--pfh-muted); font-size: 14px; font-weight: 650; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: color .2s ease, background-color .2s ease, transform .22s cubic-bezier(.2,.75,.25,1);
+}
+.pfh-link::after {
+  content: ''; position: absolute; bottom: 5px; left: 13px; right: 13px;
+  height: 2px; border-radius: 2px; background: var(--pfh-accent);
+  transform: scaleX(0); transform-origin: center; opacity: 0;
+  transition: transform .25s cubic-bezier(.2,.75,.25,1), opacity .2s ease;
+  pointer-events: none;
+}
+.pfh-link.is-active { color: #fff; }
+.pfh-link.is-active::after, .pfh-link:focus-visible::after { transform: scaleX(1); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .pfh-link:hover { color: #fff; background: rgba(169,227,255,.085); transform: translateY(-1px); }
+  .pfh-link:hover::after { transform: scaleX(1); opacity: 1; }
+  .pfh-nav-arrow { transition: transform .22s ease, opacity .22s ease; }
+  .pfh-nav-mobile .pfh-link:hover .pfh-nav-arrow { transform: translateX(3px); opacity: 1; }
+}
+/* Immediate press feedback on touch and mouse, without delaying navigation. */
+.pfh-link:active { color: #fff; background: rgba(169,227,255,.18); transform: scale(.96); transition-duration: .09s; }
+.pfh-link:active::after { transform: scaleX(1); opacity: 1; }
+.pfh-account { position: relative; flex: none; }
+.pfh-account-trigger, #pf-menu-btn, #pfh-close-menu { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pfh-line); border-radius: 9px; color: var(--pfh-text); background: rgba(255,255,255,.045); cursor: pointer; font: inherit; font-weight: 650; transition: background-color .18s ease; }
+.pfh-account-trigger:hover, #pf-menu-btn:hover, #pfh-close-menu:hover { background: rgba(255,255,255,.11); }
+.pfh-account-trigger { list-style: none; }
+.pfh-account-trigger::-webkit-details-marker { display: none; }
+.pfh-account-name { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfh-chevron .pfh-icon { width: 14px; height: 14px; transition: transform .2s ease; }
+.pfh-account[open] .pfh-chevron .pfh-icon { transform: rotate(180deg); }
+.pfh-account-panel { position: absolute; right: 0; top: calc(100% + 12px); width: 260px; max-width: 90vw; padding: 10px; background: var(--pfh-panel); border: 1px solid var(--pfh-line); border-radius: 12px; box-shadow: 0 14px 40px rgba(8,12,42,.32); animation: pfh-pop .18s ease-out; }
+@keyframes pfh-pop { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.pfh-account-info { display: grid; gap: 4px; padding: 9px 10px 13px; margin-bottom: 4px; border-bottom: 1px solid var(--pfh-line); overflow-wrap: anywhere; }
+.pfh-account-info strong { font-size: 14px; font-weight: 700; }
+.pfh-account-info > span { color: var(--pfh-muted); font-size: 12px; }
+.pfh-account-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 8px; padding: 9px 10px; color: var(--pfh-text); border-radius: 7px; font-weight: 600; }
+.pfh-account-link:hover { background: rgba(255,255,255,.09); }
+.pfh-account-link .pfh-icon { width: 16px; }
+#pf-menu-btn, #pfh-close-menu { position: relative; flex: none; width: 44px; height: 44px; padding: 0; }
+#pf-menu-btn .pfh-icon, #pfh-close-menu .pfh-icon { width: 23px; height: 23px; }
+.pfh-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #b91c1c; color: #fff; font-size: 11px; font-weight: 750; }
+.pfh-badge.hidden { display: none !important; }
+#pfh-menu-badge { position: absolute; top: -5px; right: -5px; }
+/* Native drawer: modal, scrollable, with no fixed 64px positioning assumption. */
+#pf-mobile-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(100%, 390px); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; padding: 22px clamp(16px, 5vw, 26px) max(22px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-left: 1px solid var(--pfh-line); background: var(--pfh-panel); box-shadow: -15px 0 45px rgba(9,12,35,.25); }
+#pf-mobile-drawer:not([open]) { display: none; }
+#pf-mobile-drawer[open] { animation: pfh-drawer-in .28s cubic-bezier(.2,.75,.25,1) both; }
+#pf-mobile-drawer::backdrop { background: rgba(8,12,38,.62); animation: pfh-backdrop-in .28s ease both; }
+#pf-mobile-drawer.pfh-closing { animation: pfh-drawer-out .2s ease-in both; }
+#pf-mobile-drawer.pfh-closing::backdrop { animation: pfh-backdrop-out .2s ease both; }
+@keyframes pfh-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes pfh-drawer-out { to { transform: translateX(100%); } }
+@keyframes pfh-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pfh-backdrop-out { to { opacity: 0; } }
+.pfh-drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--pfh-line); }
+.pfh-eyebrow { color: var(--pfh-accent); font-size: 12px; font-weight: 700; }
+.pfh-drawer-head h2 { margin: 2px 0 0; font-size: 27px; font-weight: 750; letter-spacing: -.035em; }
+.pfh-nav-mobile { display: grid; gap: 5px; padding-block: 18px; }
+.pfh-nav-mobile .pfh-link { justify-content: flex-start; min-height: 48px; padding: 10px 12px; font-size: 15px; }
+.pfh-nav-mobile .pfh-link { color: var(--pfh-muted); }
+.pfh-nav-mobile .pfh-link.is-active { color: #fff; background: rgba(169,227,255,.075); }
+.pfh-nav-mobile .pfh-link::after { inset: 11px auto 11px 0; width: 3px; height: auto; transform: scaleY(0); }
+.pfh-nav-mobile .pfh-link:is(.is-active, :focus-visible, :active)::after { transform: scaleY(1); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .pfh-nav-mobile .pfh-link:hover::after { transform: scaleY(1); opacity: 1; }
+}
+.pfh-nav-mobile .pfh-link:active { color: #fff; background: rgba(169,227,255,.18); }
+.pfh-nav-arrow { margin-left: auto; opacity: .65; }
+.pfh-mobile-account { border-top: 1px solid var(--pfh-line); padding-top: 18px; }
+.pfh-mobile-account-title { display: flex; align-items: center; gap: 9px; padding: 0 10px 4px; color: var(--pfh-accent); font-weight: 700; overflow-wrap: anywhere; }
+.pfh-mobile-account-title > span:not(.pfh-badge) { min-width: 0; }
+#pf-toasts { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1400; display: grid; gap: 8px; width: min(360px, calc(100% - 32px)); pointer-events: none; }
+.pfh-toast { pointer-events: auto; display: flex; align-items: start; gap: 12px; padding: 14px; background: var(--pfh-panel); border: 1px solid var(--pfh-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(8,12,42,.3); animation: pfh-pop .2s ease-out; overflow-wrap: anywhere; }
+.pfh-toast > div { flex: 1; min-width: 0; }
+.pfh-toast strong { display: block; }
+.pfh-toast p { margin: 4px 0 0; color: var(--pfh-muted); font-size: 13px; }
+.pfh-toast button { background: none; color: inherit; border: 0; cursor: pointer; font-size: 20px; padding: 0 8px; }
+@media (min-width: 1100px) {
+  #pf-desktop-nav { display: flex; margin-inline: auto; }
+  .pfh-account { display: block; }
+  #pf-menu-btn { display: none; }
+  .pfh-brand img { width: 44px; height: 44px; }
+  .pfh-brand-copy > span { font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .pfh-bar { gap: 8px; padding-inline: 12px; }
+  .pfh-brand { gap: 8px; }
+  .pfh-brand img { width: 36px; height: 36px; }
+  .pfh-brand-copy strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pf-header *, #pf-header *::after, #pf-mobile-drawer, #pf-mobile-drawer *, #pf-mobile-drawer *::after, #pf-mobile-drawer::backdrop, #pf-toasts * { animation: none !important; transition: none !important; }
+  .pfh-link:hover, .pfh-link:active { transform: none; }
+}
 </style>
 
-<!-- ================= SCRIPTS: drawer, badge, Socket.IO hookup and toasts (minor mobile focus improvements) ================= -->
 <script>
-document.addEventListener('DOMContentLoaded', function(){
-  const btn = document.getElementById('pf-menu-btn');
+(function () {
+  'use strict';
+  const header = document.getElementById('pf-header');
+  if (!header || header.dataset.pfhReady) return;
+  header.dataset.pfhReady = 'true';
+  const trigger = document.getElementById('pf-menu-btn');
   const drawer = document.getElementById('pf-mobile-drawer');
-  const overlay = document.getElementById('pf-overlay');
-  const adminBadge = document.getElementById('pf-admin-badge');
-  const adminBadgeMobile = document.getElementById('pf-admin-badge-mobile');
-  const adminLabel = document.getElementById('pf-admin-label');
-  const adminLabelMobile = document.getElementById('pf-admin-mobile-label');
-  const toastsRoot = document.getElementById('pf-toasts');
+  const close = document.getElementById('pfh-close-menu');
+  const account = document.getElementById('pfh-account');
+  const desktop = matchMedia('(min-width: 1100px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let previousOverflow = '', closeTimer;
 
-  function openDrawer(){
-    if (!drawer || !overlay) return;
-    btn?.classList.add('open');
-    btn?.setAttribute('aria-expanded','true');
-    drawer.classList.add('open');
-    overlay.classList.add('open');
+  function syncHeight() {
+    document.documentElement.style.setProperty('--pf-header-h', header.getBoundingClientRect().height + 'px');
+  }
+  syncHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(syncHeight).observe(header);
+  window.addEventListener('resize', syncHeight, { passive: true });
+
+  function openDrawer() {
+    if (drawer.open || desktop.matches) return;
+    account.open = false;
+    drawer.classList.remove('pfh-closing');
+    previousOverflow = document.documentElement.style.overflow;
+    drawer.showModal();
     document.documentElement.style.overflow = 'hidden';
-    // focus the active mobile link if present, else first link
-    const active = drawer.querySelector('.pf-mobile-link.is-active');
-    const first = active || drawer.querySelector('a.pf-mobile-link') || drawer;
-    first && first.focus();
+    trigger.setAttribute('aria-expanded', 'true');
+    close.focus();
   }
-  function closeDrawer(){
-    if (!drawer || !overlay) return;
-    btn?.classList.remove('open');
-    btn?.setAttribute('aria-expanded','false');
-    drawer.classList.remove('open');
-    overlay.classList.remove('open');
-    document.documentElement.style.overflow = '';
+  function closeDrawer(immediate = false) {
+    if (!drawer.open) return;
+    clearTimeout(closeTimer);
+    if (immediate || reduced.matches) { drawer.close(); return; }
+    drawer.classList.add('pfh-closing');
+    closeTimer = setTimeout(() => drawer.close(), 210);
   }
-
-  btn?.addEventListener('click', function(e){
-    e.preventDefault();
-    (btn.classList.contains('open')) ? closeDrawer() : openDrawer();
+  trigger.addEventListener('click', openDrawer);
+  close.addEventListener('click', () => closeDrawer());
+  drawer.addEventListener('cancel', event => { event.preventDefault(); closeDrawer(); });
+  drawer.addEventListener('click', event => {
+    if (event.target !== drawer) return;
+    const rect = drawer.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDrawer();
   });
-  overlay?.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') closeDrawer();
+  drawer.addEventListener('close', () => {
+    clearTimeout(closeTimer);
+    drawer.classList.remove('pfh-closing');
+    document.documentElement.style.overflow = previousOverflow;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (!desktop.matches) trigger.focus({ preventScroll: true });
+  });
+  desktop.addEventListener('change', () => {
+    if (desktop.matches) closeDrawer(true);
+    else account.open = false;
+  });
+  document.addEventListener('click', event => {
+    if (account.open && !account.contains(event.target)) account.open = false;
+  });
+  account.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && account.open) {
+      account.open = false;
+      account.querySelector('summary').focus();
+    }
   });
 
-  function setBadge(n){
-    const val = Number(n) || 0;
-    if (val > 0){
-      adminBadge?.classList.remove('hidden');
-      adminBadgeMobile?.classList.remove('hidden');
-      adminBadge && (adminBadge.textContent = String(val));
-      adminBadgeMobile && (adminBadgeMobile.textContent = String(val));
-    }else{
-      adminBadge && adminBadge.classList.add('hidden');
-      adminBadgeMobile && adminBadgeMobile.classList.add('hidden');
-    }
+  // Keep existing alert API, Socket.IO events, badge IDs and public increment hook.
+  // Read the server-rendered role flag without embedding Jinja in JavaScript.
+  if (header.dataset.pfhAdmin !== 'true') {
+    window.incrementAdminBadge = function () {};
+    return;
   }
-  function incBadge(delta=1){
-    const cur = Number((adminBadge && adminBadge.textContent) || (adminBadgeMobile && adminBadgeMobile.textContent) || 0) || 0;
-    setBadge(cur + delta);
+  const badges = ['pf-admin-badge', 'pf-admin-badge-mobile', 'pfh-menu-badge'].map(id => document.getElementById(id)).filter(Boolean);
+  let unread = 0;
+  function setBadge(value) {
+    unread = Math.max(0, Math.floor(Number(value) || 0));
+    badges.forEach(badge => {
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.setAttribute('aria-label', unread + ' unread alerts');
+      badge.classList.toggle('hidden', unread === 0);
+    });
   }
-  window.incrementAdminBadge = function(n=1){ incBadge(n); };
+  window.incrementAdminBadge = (n = 1) => setBadge(unread + (Number(n) || 0));
+  fetch('/api/admin/alerts/unread-count', { credentials: 'same-origin' })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => { if (data && typeof data.unread === 'number') setBadge(data.unread); })
+    .catch(() => {});
 
-  // initial poll — hits admin-protected endpoint; fails silently if unauthorized
-  (function initUnreadCount(){
-    fetch('/api/admin/alerts/unread-count', { credentials: 'same-origin' })
-      .then(r => {
-        if (!r.ok) throw r;
-        return r.json();
-      })
-      .then(js => {
-        if (js && typeof js.unread === 'number') setBadge(js.unread);
-      })
-      .catch(()=>{ /* ignore — endpoint protected or missing */ });
-  })();
-
-  // small toast helper
-  function showToast(title, body, ttl = 6000){
-    const el = document.createElement('div');
-    el.className = 'pf-toast';
-    el.setAttribute('role','status');
-    el.innerHTML = `
-      <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(90deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;color:white">🔔</div>
-      <div style="flex:1;min-width:0">
-        <div class="pf-toast-title">${title}</div>
-        <div class="pf-toast-body">${body || ''}</div>
-      </div>
-      <button aria-label="dismiss" style="background:transparent;border:0;color:rgba(255,255,255,.7);font-weight:700">✕</button>
-    `;
-    const btnDismiss = el.querySelector('button');
-    btnDismiss?.addEventListener('click', ()=> { hide(el); });
-
-    toastsRoot.appendChild(el);
-    // show
-    requestAnimationFrame(()=> el.classList.add('show'));
-    const timer = setTimeout(()=> hide(el), ttl);
-    function hide(node){
-      clearTimeout(timer);
-      node.classList.remove('show');
-      setTimeout(()=> node.remove(), 300);
+  const toasts = document.getElementById('pf-toasts');
+  function showToast(title, body, ttl = 6000) {
+    const toast = document.createElement('div');
+    toast.className = 'pfh-toast';
+    const copy = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    copy.append(heading);
+    if (body) {
+      const text = document.createElement('p');
+      text.textContent = body;
+      copy.append(text);
     }
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.setAttribute('aria-label', 'Dismiss notification');
+    dismiss.textContent = '×';
+    toast.append(copy, dismiss);
+    toasts.append(toast);
+    const timer = setTimeout(() => toast.remove(), ttl);
+    dismiss.addEventListener('click', () => { clearTimeout(timer); toast.remove(); });
   }
-
-  // ----- Socket.IO real-time hookup -----
-  (function initSocketIO(){
-    if (typeof io === 'undefined') {
-      const s = document.createElement('script'); s.src = '/socket.io/socket.io.js'; s.async = true;
-      s.onload = connectSocket;
-      s.onerror = ()=>{/* no socket.io */};
-      document.head.appendChild(s);
-    } else {
-      connectSocket();
-    }
-
-    function connectSocket(){
-      try {
-        const socket = io({ transports: ['websocket'], upgrade: true });
-
-        socket.on('connect', () => console.debug('[socketio] connected', socket.id));
-        socket.on('disconnect', (reason) => console.debug('[socketio] disconnected', reason));
-
-        // server emits admin_alert payloads
-        socket.on('admin_alert', (payload) => {
-          try {
-            if (payload && typeof payload.count === 'number') {
-              setBadge(payload.count);
-            } else {
-              incBadge(1);
-            }
-
-            // show a toast for incoming alerts (if payload includes message/title)
-            const title = (payload && payload.event) ? String(payload.event) : 'New alert';
-            const body = (payload && payload.payload && payload.payload.rating) ? `Rating: ${payload.payload.rating}` :
-                         (payload && payload.payload && payload.payload.name) ? `Name: ${payload.payload.name}` :
-                         (payload && payload.message) ? payload.message : '';
-            showToast(title, body, 6000);
-          } catch (e){ console.error(e); }
-        });
-
-        socket.on('admin_alert_cleared', (payload) => { setBadge(0); showToast('Alerts cleared', 'All admin alerts marked read', 4000); });
-
-      } catch (err) {
-        console.debug('[socketio] not available', err);
-      }
-    }
-  })();
-
-  // ensure labels
-  if (adminLabel && !adminLabel.textContent.trim()) adminLabel.textContent = 'Admin';
-  if (adminLabelMobile && !adminLabelMobile.textContent.trim()) adminLabelMobile.textContent = 'Admin';
-});
+  function connectSocket() {
+    if (typeof window.io !== 'function') return;
+    try {
+      const socket = window.io();
+      socket.on('admin_alert', payload => {
+        if (payload && typeof payload.count === 'number') setBadge(payload.count);
+        else window.incrementAdminBadge();
+        const detail = payload && payload.payload;
+        const body = detail && detail.rating != null ? 'Rating: ' + detail.rating : detail && detail.name ? 'Name: ' + detail.name : payload && payload.message || '';
+        showToast(payload && payload.event || 'New alert', body);
+      });
+      socket.on('admin_alert_cleared', () => { setBadge(0); showToast('Alerts cleared', 'All admin alerts marked read', 4000); });
+    } catch (error) { console.debug('Admin alerts unavailable', error); }
+  }
+  if (typeof window.io === 'function') connectSocket();
+  else {
+    const script = document.createElement('script');
+    script.src = '/socket.io/socket.io.js';
+    script.async = true;
+    script.addEventListener('load', connectSocket, { once: true });
+    document.head.append(script);
+  }
+})();
 </script>

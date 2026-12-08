@@ -2,245 +2,142 @@
 {% block title %}Admin Login - PersonFinder{% endblock %}
 
 {% block content %}
-<div class="flex flex-col min-h-screen items-center px-4 sm:px-6 lg:px-8 space-y-12">
-
-  <!-- Heading Card -->
-  <div class="w-full flex justify-center mt-[3cm] sm:mt-[8rem]">
-    <div
-      class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center"
-      role="banner" aria-label="Admin Login heading card"
-    >
-      <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-           style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-      <div class="relative z-10">
-        <h2 class="text-4xl sm:text-5xl font-extrabold text-white mb-3">
-          Admin Login Portal
-        </h2>
-        <p class="mx-auto text-[clamp(0.9rem,2.8vw,1.15rem)] leading-relaxed max-w-2xl px-2 text-center text-blue-100/90">
-          <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-            Secure access
-          </span>
-          <span class="bg-gradient-to-r from-green-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent animate-gradient">
-            for
-          </span>
-          <span class="bg-gradient-to-r from-pink-500 via-red-500 to-yellow-400 bg-clip-text text-transparent animate-gradient">
-            administrators only
-          </span>
-        </p>
+{# Header clearance and flash messages are managed by base.html. #}
+<div id="pf-login" data-login-version="corporate-v1">
+  <div class="pfl-layout">
+    <section class="pfl-intro" aria-labelledby="pfl-title">
+      <span class="pfl-kicker">PERSONFINDER / ADMINISTRATION</span>
+      <h1 id="pfl-title">Admin Login <span>Portal</span></h1>
+      <p class="pfl-lead">Access the PersonFinder Command Centre to manage the platform, review reports and carry out administrative tasks.</p>
+      <div class="pfl-access">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><h2>Authorized administrators only</h2><p>Regular users do not need to sign in to use PersonFinder.</p></div>
       </div>
-    </div>
-  </div>
+      <a class="pfl-return" href="{{ url_for('home') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg> Return to homepage</a>
+    </section>
 
-  <style>
-    .animate-gradient {
-      background-size: 200% 200%;
-      animation: gradientShift 6s ease infinite;
-    }
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .card-float { animation: floaty 6.5s ease-in-out infinite; }
-    @keyframes floaty {
-      0% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-      100% { transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .card-float { animation: none !important; }
-    }
-
-    @keyframes slideFadeIn {
-      0% { opacity: 0; transform: translateY(30px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .animate-slideFadeIn { animation: slideFadeIn 0.8s ease-out forwards; }
-
-    @keyframes pulseSlow {
-      0%,100% { transform: scale(1); }
-      50%     { transform: scale(1.03); }
-    }
-    .animate-pulse-slow { animation: pulseSlow 2.5s ease-in-out infinite; }
-
-    .login-gradient-btn::after {
-      content:"";
-      position:absolute;
-      left:-60%;
-      top:0;
-      width:60%;
-      height:100%;
-      background:linear-gradient(120deg,
-        rgba(255,255,255,0.2),
-        rgba(255,255,255,0.05),
-        rgba(255,255,255,0.2)
-      );
-      transform:skewX(-20deg);
-      transition:left 0.9s ease;
-    }
-    .login-gradient-btn:hover::after { left:150%; }
-  </style>
-
-  <!-- Login Card -->
-  <div class="w-full max-w-md md:max-w-lg bg-white/10 backdrop-blur-md shadow-xl rounded-2xl p-8 border border-gray-700
-              transition-transform duration-300 transform hover:scale-105 animate-slideFadeIn mt-[2cm]">
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="space-y-2 mb-4">
-          {% for category, message in messages %}
-            <div class="text-sm px-3 py-2 rounded-lg
-                        {% if category == 'error' %} bg-red-500/20 text-red-300 border border-red-500/40
-                        {% elif category == 'success' %} bg-green-500/20 text-green-300 border border-green-500/40
-                        {% else %} bg-gray-500/20 text-gray-200 border border-gray-500/40 {% endif %}">
-              {{ message }}
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-
-    <form method="POST" action="{{ url_for('login', next=next_page) }}" class="space-y-5">
-      <input type="hidden" name="next" value="{{ next_page }}">
-
-      <!-- Username -->
-      <div>
-        <label class="block text-sm font-medium text-gray-200">Username</label>
-        <input name="username" type="text" required
-               class="mt-1 block w-full px-4 py-2 rounded-xl bg-gray-800/60 border border-gray-600 text-gray-100 focus:ring-2 focus:ring-blue-500"
-               placeholder="admin" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off">
+    <section class="pfl-panel" aria-labelledby="pfl-form-title">
+      <div class="pfl-panel-heading">
+        <div class="pfl-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></div>
+        <div><h2 id="pfl-form-title">Administrator sign in</h2><p>Enter your account credentials.</p></div>
       </div>
-
-      <!-- Password -->
-      <div>
-        <label class="block text-sm font-medium text-gray-200">Password</label>
-
-        <div class="relative mt-1">
-          <input id="password" name="password" type="password" required
-                 class="block w-full px-4 py-2 pr-12 rounded-xl bg-gray-800/60 border border-gray-600 text-gray-100 focus:ring-2 focus:ring-purple-500"
-                 placeholder="••••••••" autocomplete="current-password" spellcheck="false" autocapitalize="none" autocorrect="off">
-
-          <button type="button" id="togglePassword"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
-                  aria-label="Show password" aria-pressed="false">
-            <!-- Eye open (default icon when password is hidden) -->
-            <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                 stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
-            <!-- Eye closed (shows when password is visible) -->
-            <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24"
-                 stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.956 9.956 0 012.042-3.36m3.56-2.318
-                       A9.958 9.958 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.955 9.955 0 01-4.155 5.362M3 3l18 18"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- CapsLock hint -->
-        <div class="min-h-[1.25rem] mt-2">
-          <div id="capsHint"
-               class="flex items-center gap-1 text-yellow-300 text-xs font-semibold invisible transition-opacity duration-150">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3l9 9h-6v6H9v-6H3l9-9z"/>
-            </svg>
-            <span>Caps Lock is ON</span>
+      <form id="pfl-form" method="POST" action="{{ url_for('login', next=next_page) }}">
+        <input type="hidden" name="next" value="{{ next_page }}">
+        <div class="pfl-field">
+          <label for="username">Username</label>
+          <div class="pfl-control">
+            <svg class="pfl-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+            <input id="username" name="username" type="text" required placeholder="Enter your username" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off">
           </div>
         </div>
-
-        <p class="mt-2 text-right">
-          <a href="{{ url_for('forgot_password') }}" class="text-blue-400 hover:text-blue-300 text-sm font-semibold">
-            Forgot Password?
-          </a>
-        </p>
-      </div>
-
-      <!-- Submit -->
-      <div>
-        <button type="submit"
-                class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:opacity-90 transition relative overflow-hidden login-gradient-btn">
-          Login
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Divider -->
-  <div class="relative w-full flex justify-center mt-[2cm] mb-[2cm]">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Note
-    </span>
-  </div>
-
-  <!-- Info Box -->
-  <div class="info-box bg-indigo-900/40 border border-indigo-500/30 rounded-xl p-5 shadow-lg 
-              max-w-2xl mx-auto text-center mb-16 animate-slide-in animate-pulse-slow">
-
-    <div class="flex justify-center mb-3">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400 animate-bounce"
-           fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-    </div>
-
-    <p class="max-w-md text-center text-gray-400 text-sm sm:text-base px-2 sm:px-0">
-      This portal is exclusively for authorized administrators of 
-      <span class="gradient-text font-semibold">PersonFinder</span>.
-      Admins can log in here to manage the system, view reports, and perform critical administrative tasks.
-      <span class="text-red-300 font-medium">Regular users do not need to log in</span> to use the application.
-    </p>
+        <div class="pfl-field">
+          <label for="password">Password</label>
+          <div class="pfl-control">
+            <svg class="pfl-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+            <input id="password" name="password" type="password" required placeholder="Enter your password" autocomplete="current-password" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="capsHint">
+            <button type="button" id="togglePassword" aria-label="Show password" aria-controls="password" hidden>
+              <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M6.7 6.7C3.6 8.6 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.2M10 5.2c.7-.1 1.3-.2 2-.2 6.5 0 10 7 10 7s-.9 1.8-2.8 3.6"/></svg>
+            </button>
+          </div>
+          <div class="pfl-options">
+            <span id="capsHint" role="status" aria-live="polite"></span>
+            <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+          </div>
+        </div>
+        <button type="submit" class="pfl-submit"><span>Login</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
+      </form>
+      <p class="pfl-panel-note">Sign in with your authorized administrator account.</p>
+    </section>
   </div>
 </div>
+
+<style{% if csp_nonce is defined %} nonce="{{ csp_nonce() }}"{% endif %}>
+  #pf-login { --pfl-cyan:#a9e3ff; --pfl-muted:#e0e7ff; --pfl-line:rgba(226,237,255,.23); width:100%; max-width:960px; min-width:0; margin:0 auto; padding:4px 0 24px; color:#fff; font:16px/1.6 Arial,Helvetica,sans-serif; text-align:left; color-scheme:dark; }
+  #pf-login *, #pf-login *::before, #pf-login *::after { box-sizing:border-box; }
+  #pf-login [hidden] { display:none !important; }
+  #pf-login :is(h1,h2,p) { margin:0; }
+  #pf-login svg { display:block; width:20px; height:20px; flex:none; }
+  #pf-login .pfl-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,440px); align-items:start; gap:clamp(24px,5vw,64px); }
+  #pf-login .pfl-intro { min-width:0; padding:8px 0; }
+  #pf-login .pfl-kicker { display:block; font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--pfl-cyan); }
+  #pf-login h1 { margin:10px 0 14px; font-size:clamp(32px,4.6vw,52px); line-height:1.12; font-weight:700; letter-spacing:-.025em; }
+  #pf-login h1 span { color:var(--pfl-cyan); }
+  #pf-login .pfl-lead { max-width:460px; color:var(--pfl-muted); font-size:clamp(15px,1.6vw,17px); }
+  #pf-login .pfl-access { display:flex; align-items:flex-start; gap:12px; border-top:1px solid var(--pfl-line); margin-top:28px; padding-top:22px; }
+  #pf-login .pfl-access svg { width:25px; height:25px; color:var(--pfl-cyan); margin-top:2px; }
+  #pf-login .pfl-access h2 { font-size:15px; font-weight:700; line-height:1.4; margin-bottom:4px; }
+  #pf-login .pfl-access p { font-size:14px; color:var(--pfl-muted); }
+  #pf-login a { color:var(--pfl-cyan); font-weight:600; text-decoration:none; text-underline-offset:4px; }
+  #pf-login .pfl-return { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:14px; font-size:14px; }
+  #pf-login .pfl-return svg { width:17px; height:17px; }
+  #pf-login .pfl-panel { min-width:0; border:1px solid var(--pfl-line); border-radius:16px; padding:clamp(18px,3.2vw,32px); background:rgba(14,31,87,.32); box-shadow:0 16px 40px rgba(10,20,65,.12); }
+  #pf-login .pfl-panel-heading { display:flex; align-items:center; gap:13px; padding-bottom:20px; border-bottom:1px solid var(--pfl-line); }
+  #pf-login .pfl-lock { width:48px; height:48px; flex:none; display:grid; place-items:center; border:1px solid rgba(169,227,255,.26); border-radius:11px; color:var(--pfl-cyan); background:rgba(169,227,255,.09); }
+  #pf-login .pfl-lock svg { width:24px; height:24px; }
+  #pf-login .pfl-panel-heading h2 { font-size:clamp(19px,2.3vw,23px); font-weight:700; line-height:1.25; }
+  #pf-login .pfl-panel-heading p, #pf-login .pfl-panel-note { font-size:13px; color:var(--pfl-muted); }
+  #pf-login form { display:grid; gap:19px; margin-top:22px; }
+  #pf-login .pfl-field { min-width:0; }
+  #pf-login label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+  #pf-login .pfl-control { position:relative; }
+  #pf-login .pfl-field-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--pfl-cyan); width:18px; height:18px; }
+  #pf-login :is(input,button) { font-family:inherit; }
+  #pf-login input:not([type=hidden]) { display:block; width:100%; min-width:0; height:50px; padding:0 13px 0 41px; border:1px solid rgba(226,237,255,.30); border-radius:9px; background:rgba(12,28,75,.35); color:#fff; font-size:16px; line-height:normal; transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease; }
+  #pf-login #password { padding-right:54px; }
+  #pf-login input::placeholder { color:#c7d2ee; opacity:1; }
+  #pf-login input:focus { outline:none; border-color:var(--pfl-cyan); background:rgba(12,28,75,.55); box-shadow:0 0 0 3px rgba(169,227,255,.15); }
+  #pf-login #togglePassword { display:grid; place-items:center; position:absolute; right:3px; top:3px; width:44px; height:44px; color:var(--pfl-cyan); background:transparent; border:0; border-radius:7px; cursor:pointer; transition:background-color .18s ease; }
+  #pf-login .pfl-options { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 8px; font-size:13px; }
+  #pf-login .pfl-options a { display:inline-flex; align-items:center; margin-left:auto; min-height:44px; }
+  #pf-login #capsHint { color:#fde68a; font-weight:600; }
+  #pf-login .pfl-submit { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:50px; padding:12px; border:1px solid #b9e8ff; border-radius:9px; background:#b9e8ff; color:#11264e; font-size:16px; font-weight:700; cursor:pointer; transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease; }
+  #pf-login .pfl-submit:active { transform:translateY(1px); }
+  #pf-login .pfl-panel-note { margin-top:16px; text-align:center; }
+  #pf-login :is(a,button):focus-visible { outline:2px solid var(--pfl-cyan); outline-offset:3px; }
+  @media (hover:hover) and (pointer:fine) {
+    #pf-login a:hover { text-decoration:underline; }
+    #pf-login #togglePassword:hover { background:rgba(169,227,255,.10); }
+    #pf-login .pfl-submit:hover { background:#d8f3ff; border-color:#d8f3ff; box-shadow:0 6px 18px rgba(91,184,255,.16); transform:translateY(-1px); }
+  }
+  @media (max-width:700px) {
+    #pf-login { max-width:480px; padding-bottom:8px; }
+    #pf-login .pfl-layout { grid-template-columns:minmax(0,1fr); gap:20px; }
+    #pf-login .pfl-intro { padding:0; }
+    #pf-login .pfl-access { margin-top:16px; padding-top:14px; }
+    #pf-login .pfl-return { margin-top:4px; }
+    #pf-login .pfl-panel { padding:18px; }
+  }
+  @media (max-width:340px) { #pf-login .pfl-panel { padding:12px; } #pf-login .pfl-lock { width:38px; height:38px; } #pf-login .pfl-panel-heading { gap:8px; } #pf-login .pfl-options { font-size:12px; } }
+  @media (prefers-reduced-motion:reduce) { #pf-login *, #pf-login *::before, #pf-login *::after { transition:none !important; animation:none !important; } }
+</style>
 {% endblock %}
 
 {% block scripts %}
-<script {% if csp_nonce is defined %}nonce="{{ csp_nonce() }}"{% endif %}>
-  document.addEventListener('DOMContentLoaded', function () {
-    const pass     = document.getElementById('password');
-    const capsHint = document.getElementById('capsHint');
-    const toggle   = document.getElementById('togglePassword');
-    const eyeOpen  = document.getElementById('eyeOpen');
-    const eyeClosed= document.getElementById('eyeClosed');
-
-    if (toggle && pass && eyeOpen && eyeClosed) {
-      toggle.addEventListener('click', () => {
-        // If currently password, we are ABOUT to show it
-        const willShow = pass.type === 'password';
-
-        // Toggle input type
-        pass.type = willShow ? 'text' : 'password';
-
-        // Update ARIA
-        toggle.setAttribute('aria-pressed', String(willShow));
-        toggle.setAttribute('aria-label', willShow ? 'Hide password' : 'Show password');
-
-        // When showing the password, show the "eye closed" icon
-        eyeOpen.classList.toggle('hidden',  willShow);
-        eyeClosed.classList.toggle('hidden', !willShow);
-      });
-    }
-
-    function updateCaps(e){
-      if (!capsHint) return;
-      if (e.getModifierState && e.getModifierState('CapsLock')) {
-        capsHint.classList.remove('invisible');
-      } else {
-        capsHint.classList.add('invisible');
-      }
-    }
-
-    if (pass && capsHint) {
-      pass.addEventListener('keydown', updateCaps);
-      pass.addEventListener('keyup', updateCaps);
-      pass.addEventListener('blur', () => capsHint.classList.add('invisible'));
-    }
+<script{% if csp_nonce is defined %} nonce="{{ csp_nonce() }}"{% endif %}>
+(function () {
+  const root = document.getElementById('pf-login');
+  if (!root) return;
+  const pass = root.querySelector('#password');
+  const toggle = root.querySelector('#togglePassword');
+  const eyeOpen = root.querySelector('#eyeOpen');
+  const eyeClosed = root.querySelector('#eyeClosed');
+  const capsHint = root.querySelector('#capsHint');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    const visible = pass.type === 'password';
+    pass.type = visible ? 'text' : 'password';
+    toggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    eyeOpen.toggleAttribute("hidden", visible);
+    eyeClosed.toggleAttribute("hidden", !visible);
   });
+  function updateCaps(event) {
+    const hint = event.getModifierState && event.getModifierState('CapsLock') ? 'Caps Lock is on' : '';
+    if (capsHint.textContent !== hint) capsHint.textContent = hint;
+  }
+  pass.addEventListener('keydown', updateCaps);
+  pass.addEventListener('keyup', updateCaps);
+  pass.addEventListener('blur', () => { capsHint.textContent = ''; });
+})();
 </script>
 {% endblock %}

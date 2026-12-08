@@ -1144,6 +1144,33 @@ def export_feedback_csv():
     )
 
 
+# ----------------- Feedback deletion safeguards -----------------
+def _feedback_delete_allowed():
+    """Re-check the primary administrator against the database on every POST."""
+    primary_email = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
+    actor = db.session.get(User, int(current_user.id))
+    return bool(actor and primary_email and (actor.email or "").strip().lower() == primary_email)
+
+
+def _feedback_delete_token():
+    owner = str(current_user.id)
+    if session.get("feedback_delete_owner") != owner or not session.get("feedback_delete_token"):
+        session["feedback_delete_owner"] = owner
+        session["feedback_delete_token"] = secrets.token_urlsafe(32)
+    return session["feedback_delete_token"]
+
+
+def _feedback_delete_confirmed(expected):
+    token = session.get("feedback_delete_token")
+    supplied = request.form.get("feedback_delete_token", "")
+    return bool(
+        session.get("feedback_delete_owner") == str(current_user.id)
+        and isinstance(token, str) and token
+        and secrets.compare_digest(token.encode("utf-8"), supplied.encode("utf-8"))
+        and request.form.get("confirmation") == expected
+    )
+
+
 @app.route(
     "/admin/feedback/<int:feedback_id>/delete",
     methods=["POST"],
@@ -1156,19 +1183,13 @@ def admin_delete_feedback(feedback_id):
     Delete a feedback entry.
     Only the primary admin (super admin) – the one matching ADMIN_EMAIL – may delete.
     """
-    # Who is super admin?
-    super_admin_email = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
-    current = User.query.get(int(current_user.id))
-
-    if not current:
-        flash("Current user not found.", "error")
-        return redirect(url_for("admin_feedback"))
-
-    if not super_admin_email or (current.email or "").strip().lower() != super_admin_email:
+    page = request.form.get("page", 1, type=int)
+    rating = request.form.get("rating", type=int)
+    if not _feedback_delete_allowed():
         flash("Only the primary (super) admin can delete feedback.", "error")
-        # Preserve pagination + rating filter if provided
-        page = request.form.get("page", 1)
-        rating = request.form.get("rating") or None
+        return redirect(url_for("admin_feedback", page=page, rating=rating))
+    if not _feedback_delete_confirmed("yes"):
+        flash("Deletion was not confirmed. Please reload and confirm the action.", "error")
         return redirect(url_for("admin_feedback", page=page, rating=rating))
 
     fb = Feedback.query.get_or_404(feedback_id)
@@ -1181,9 +1202,30 @@ def admin_delete_feedback(feedback_id):
         db.session.rollback()
         flash(f"Error deleting feedback: {e}", "error")
 
-    page = request.form.get("page", 1)
-    rating = request.form.get("rating") or None
     return redirect(url_for("admin_feedback", page=page, rating=rating))
+
+
+@app.route("/admin/feedback/delete-all", methods=["POST"])
+@login_required
+@require_role("admin")
+def admin_delete_all_feedback():
+    """Delete every feedback entry, regardless of the active rating filter."""
+    if not _feedback_delete_allowed():
+        flash("Only the primary (super) admin can delete all feedback.", "error")
+        return redirect(url_for("admin_feedback"))
+    if not _feedback_delete_confirmed("DELETE"):
+        flash("Delete All was not confirmed. Please reload and confirm the action.", "error")
+        return redirect(url_for("admin_feedback"))
+
+    try:
+        deleted = Feedback.query.delete(synchronize_session=False)
+        db.session.commit()
+        flash(f"All feedback deleted ({deleted} records).", "success")
+    except Exception:
+        db.session.rollback()
+        logger.exception("Error deleting all feedback")
+        flash("Could not delete feedback. Please try again.", "error")
+    return redirect(url_for("admin_feedback", page=1))
 
 
 # ----------------- Admin: Feedback Listing -----------------
@@ -1231,6 +1273,8 @@ def admin_feedback():
         stats=stats,
         rating_filter=rating_filter,
         is_super_admin=is_super_admin,
+        all_feedback_total=Feedback.query.count() if rating_filter and is_super_admin else pagination.total,
+        feedback_delete_token=_feedback_delete_token() if is_super_admin else "",
     )
 
 
@@ -2766,4 +2810,4 @@ if __name__ == "__main__":
         debug=False,
         use_reloader=False
     )
-# End of app.py
+

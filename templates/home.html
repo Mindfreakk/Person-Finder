@@ -1,778 +1,517 @@
 {% extends "base.html" %}
 {% block title %}Home - PersonFinder{% endblock %}
-
 {% block content %}
-<!-- ================= Hero Section ================= -->
-<div class="hero-container min-h-[35vh] flex flex-col justify-center items-center text-center px-4 pt-[3cm] lg:pt-[3cm] lg:mt-8">
+{% macro pf_icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'scan' %}<path d="M4 8V5h4m8 0h4v3m0 8v3h-4m-8 0H4v-3M9 10h.01M15 10h.01M9 15c1.5 2 4.5 2 6 0"/>
+  {% elif name == 'activity' %}<path d="M2 12h5l3-8 4 16 3-8h5"/>
+  {% elif name == 'shield' %}<path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6zM9 12l2 2 4-4"/>
+  {% elif name == 'zap' %}<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>
+  {% elif name == 'search' %}<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+  {% elif name == 'check' %}<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+  {% elif name == 'users' %}<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/>
+  {% elif name == 'globe' %}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
+  {% elif name == 'heart' %}<path d="M2 16h3l4 4h6l7-5a2 2 0 0 0-3-1l-4 2h-4m-6 0 3-3h5a2 2 0 0 1 0 4M12 10l-4-4a3 3 0 0 1 4-4 3 3 0 0 1 4 4z"/>
+  {% elif name == 'lock' %}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>
+  {% elif name == 'mission' %}<path d="M3 12a5 5 0 0 1 7-7l2 2 2-2a5 5 0 0 1 7 7l-9 9-9-9Zm9-5-4 4a2 2 0 0 0 3 3l2-2 5 4"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+{% macro pf_items(items) -%}
+  {% for icon, title, description in items %}
+  <article class="pf-item">
+    <span class="pf-item-icon">{{ pf_icon(icon) }}</span>
+    <div class="pf-item-copy"><h3>{{ title }}</h3><p>{{ description }}</p></div>
+  </article>
+  {% endfor %}
+{%- endmacro %}
 
-  <!-- Hero Image + Heading + Subheading -->
-<div class="flex flex-col items-center gap-3 sm:gap-4 mb-6">
-  <div class="flex justify-center opacity-0 animate-slide-up-delay-img">
-    <img src="{{ url_for('static', filename='Images/face_index.png') }}"
-         alt="Face Index"
-         class="hero-img mx-auto h-auto max-h-[80px] sm:max-h-[120px] lg:max-h-[150px]">
-  </div>
-</div>
-
-    <!-- Heading -->
-<h1 id="wave-heading"
-    class="font-extrabold leading-tight text-white whitespace-nowrap overflow-hidden
-           text-[clamp(1.6rem,5vw,2.5rem)] sm:text-[clamp(1.8rem,5vw,3rem)] max-w-[95vw] mt-6 text-center">
-  <span class="wave-word">Welcome</span>
-  <span class="wave-word">to</span>
-  <span class="wave-word bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-    PersonFinder
-  </span>
-</h1>
-
-<style>
-/* One-shot wave animation (no loop) */
-@keyframes waveOnce {
-  0%   { opacity: 0; transform: translateY(1.1em); }
-  40%  { opacity: 1; transform: translateY(-0.2em); }
-  70%  { transform: translateY(0.1em); }
-  100% { transform: translateY(0); }
-}
-
-/* Base: no animation until we "play" it */
-#wave-heading .wave-word {
-  display: inline-block;
-  margin: 0 0.1ch; /* tightened from 0.3ch to reduce spacing */
-  will-change: transform, opacity;
-  vertical-align: baseline;
-}
-
-/* When container gets .wave-play, run wave once with stagger (Welcome → to → PersonFinder) */
-#wave-heading.wave-play .wave-word {
-  animation: waveOnce 1s ease-out 1 both;
-}
-#wave-heading.wave-play .wave-word:nth-of-type(1) { animation-delay: 0s;    }
-#wave-heading.wave-play .wave-word:nth-of-type(2) { animation-delay: .25s;  }
-#wave-heading.wave-play .wave-word:nth-of-type(3) { animation-delay: .5s;   }
-
-/* Keep your existing gradient shimmer on "PersonFinder" */
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradientShift 6s ease infinite;
-}
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Reduced motion: show immediately, no wave */
-@media (prefers-reduced-motion: reduce) {
-  #wave-heading .wave-word { animation: none !important; opacity: 1 !important; transform: none !important; }
-}
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const heading = document.getElementById('wave-heading');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function playWave() {
-    if (prefersReduced) return;
-    heading.classList.remove('wave-play');
-    // Force reflow so the browser treats the next add as a fresh animation
-    // eslint-disable-next-line no-unused-expressions
-    heading.offsetWidth;
-    heading.classList.add('wave-play');
-  }
-
-  // Play once on initial load
-  playWave();
-
-  // Play again whenever the heading re-enters the viewport
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) playWave();
-    });
-  }, { threshold: 0.6 });
-
-  io.observe(heading);
-});
-</script>
-
-    <!-- Subheading -->
-<p id="wave-sub" hidden
-   class="mx-auto text-center text-[clamp(0.9rem,2.2vw,1.25rem)] sm:text-[clamp(1rem,2.2vw,1.35rem)]
-          lg:text-[clamp(0.9rem,1.8vw,1.1rem)]
-          text-gray-300 max-w-[90vw] sm:max-w-[70ch]
-          px-4 sm:px-2 mt-1 leading-relaxed sm:leading-snug tracking-wide">
-  <span class="wave-chunk">AI-powered platform to help</span>
-  <span class="wave-chunk">
-    <span class="text-green-400">locate missing persons</span>
-  </span>
-  <span class="wave-chunk">&nbsp;using&nbsp;</span>
-  <span class="wave-chunk">
-    <span class="text-pink-400">facial recognition</span>
-  </span>
-  <span class="wave-chunk">&nbsp;and predictive analytics.</span>
-</p>
-
-<!-- Subheading CSS -->
- <style>
-/* Subheading wave */
-@keyframes waveOnceSub {
-  0%   { opacity: 0; transform: translateY(1em); }
-  45%  { opacity: 1; transform: translateY(-0.15em); }
-  75%  { transform: translateY(0.06em); }
-  100% { transform: translateY(0); }
-}
-#wave-sub .wave-chunk { display: inline-block; will-change: transform, opacity; }
-
-/* When revealed, play staggered chunks */
-#wave-sub.wave-play-sub .wave-chunk { animation: waveOnceSub 0.85s ease-out 1 both; }
-#wave-sub.wave-play-sub .wave-chunk:nth-of-type(1){ animation-delay: 0s; }
-#wave-sub.wave-play-sub .wave-chunk:nth-of-type(2){ animation-delay: .12s; }
-#wave-sub.wave-play-sub .wave-chunk:nth-of-type(3){ animation-delay: .24s; }
-#wave-sub.wave-play-sub .wave-chunk:nth-of-type(4){ animation-delay: .36s; }
-#wave-sub.wave-play-sub .wave-chunk:nth-of-type(5){ animation-delay: .48s; }
-
-@media (prefers-reduced-motion: reduce){
-  #wave-sub[hidden] { display: none !important; }
-  #wave-sub .wave-chunk { animation: none !important; opacity: 1 !important; transform: none !important; }
-}
-</style>
-
-<!-- Subheading JS -->
- <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const heading = document.getElementById('wave-heading');
-  const sub = document.getElementById('wave-sub');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function playWave() {
-    if (prefersReduced) return;
-    heading.classList.remove('wave-play');
-    // Force reflow
-    // eslint-disable-next-line no-unused-expressions
-    heading.offsetWidth;
-    heading.classList.add('wave-play');
-  }
-
-  // Play heading on load
-  playWave();
-
-  // Trigger sub AFTER heading's last word completes
-  const words = heading.querySelectorAll('.wave-word');
-  const lastWord = words[words.length - 1];
-
-  function revealAndPlaySub(){
-    if (!sub) return;
-    // 1) Unhide (no flicker, no slide-up class)
-    sub.hidden = false;
-    // 2) Next frame: start wave animation on sub chunks
-    requestAnimationFrame(() => {
-      sub.classList.remove('wave-play-sub'); // reset if replaying
-      // Force reflow
-      // eslint-disable-next-line no-unused-expressions
-      sub.offsetWidth;
-      sub.classList.add('wave-play-sub');
-    });
-  }
-
-  if (lastWord && !prefersReduced) {
-    lastWord.addEventListener('animationend', revealAndPlaySub, { once: true });
-  } else {
-    // Fallback timing if structure changes or reduced motion
-    setTimeout(revealAndPlaySub, 900);
-  }
-
-  // Replay when heading re-enters viewport
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        playWave();
-        if (lastWord && !prefersReduced) {
-          // Hide sub again until heading finishes, then replay
-          sub.hidden = true;
-          lastWord.addEventListener('animationend', revealAndPlaySub, { once: true });
-        } else {
-          setTimeout(revealAndPlaySub, 900);
-        }
-      }
-    });
-  }, { threshold: 0.6 });
-
-  io.observe(heading);
-});
-</script>
-
-    <!-- Hero Divider -->
-    <div class="relative w-full flex justify-center my-6 sm:my-8">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Get Started
-      </span>
-    </div>
-
-    <!-- Hero Buttons -->
-    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-2">
-      <a href="{{ url_for('register') }}"
-         class="px-6 py-3 sm:px-7 sm:py-3.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-xl shadow-lg hover:scale-105 transition-transform text-[clamp(1rem,2vw,1.2rem)]">
-        Register a Person
-      </a>
-      <a href="{{ url_for('search') }}"
-         class="px-6 py-3 sm:px-7 sm:py-3.5 bg-gradient-to-r from-green-500 to-blue-500 text-white font-semibold rounded-xl shadow-lg hover:scale-105 transition-transform text-[clamp(1rem,2vw,1.2rem)]">
-        Search for a Person
-      </a>
-    </div>
-  </div>
-</div>
-
-<!-- ================= Hero Scaling CSS & Shimmer base ================= -->
-<style>
-.hero-container { transition: transform 0.3s ease; }
-@media (max-height: 650px), (max-width: 360px) { .hero-container { transform: scale(0.92); } }
-@media (max-height: 550px), (max-width: 320px) { .hero-container { transform: scale(0.88); } }
-.hero-img { max-height: clamp(120px, 18vh, 180px); }
-.hero-content h1 { font-size: clamp(1.8rem, 6vw, 3rem); }
-.hero-content p { font-size: clamp(1rem, 3vw, 1.25rem); }
-.hero-buttons a { font-size: clamp(1rem, 3.5vw, 1.15rem); padding: 0.9rem 1.25rem; }
-
-/* ================= Desktop-specific Hero offset ================= */
-@media (min-width: 1024px) {
-  .hero-container { padding-top: calc(3cm + 1cm); }
-}
-
-/* ================= Shimmer (shared) ================= */
-@keyframes shimmer { 0% { left: -150%; } 50% { left: 100%; } 100% { left: 100%; } }
-.shimmer { position: relative; overflow: hidden; }
-.shimmer::after {
-  content: ''; position: absolute; top: 0; left: -150%; width: 150%; height: 100%;
-  background: linear-gradient(90deg, transparent, var(--shimmer-colors, rgba(255,255,255,0.18)), transparent);
-  background-size: 200% auto; animation: shimmer var(--shimmer-speed, 1.8s) infinite; pointer-events: none;
-}
-.shimmer-pink::after   { --shimmer-colors: rgba(236,72,153,0.45), rgba(244,114,182,0.45), rgba(251,207,232,0.35); }
-.shimmer-blue::after   { --shimmer-colors: rgba(0,162,255,0.45), rgba(56,189,248,0.45), rgba(125,211,252,0.35); }
-.shimmer-green::after  { --shimmer-colors: rgba(34,197,94,0.45), rgba(132,204,22,0.45), rgba(187,247,208,0.35); }
-.shimmer-yellow::after { --shimmer-colors: rgba(249,115,22,0.45), rgba(251,146,60,0.45), rgba(254,215,170,0.35); }
-.shimmer-indigo::after { --shimmer-colors: rgba(139,92,246,0.45), rgba(167,139,250,0.45), rgba(221,214,254,0.35); }
-
-/* Slide-Up animations */
-@keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
-@keyframes slideUpDelay { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
-.animate-slide-up-delay-img { animation: slideUpDelay 0.8s ease forwards; }
-.animate-slide-up-delay-1 { animation: slideUpDelay 1s ease forwards; }
-.animate-slide-up-scale { animation: slideUpDelay 0.8s ease forwards; }
-
-/* rotating gradient */
-@keyframes gradientShift { 0% { background-position: 0%; } 100% { background-position: 100%; } }
-.animate-gradient { background-size: 200% auto; animation: gradientShift 3s linear infinite; }
-
-/* slide-in/out text */
-.slide-in-text { display: inline-block; animation: slideIn 0.6s ease-in-out forwards; }
-.slide-out-text { display: inline-block; animation: slideOut 0.6s ease-in-out forwards; position: absolute; }
-@keyframes slideIn { from { transform: translateX(-120%); opacity: 0; } to { transform: translateX(0%); opacity: 1; } }
-@keyframes slideOut { from { transform: translateX(0%); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
-
-/* icon bounce on update */
-@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.icon-bounce { animation: bounce 0.8s ease; }
-
-/* 3D Zoom-in & Tilt effect on hover for all cards */
-.stat-card, .slide-up-card {
-  transition: transform 0.32s cubic-bezier(.2,.9,.2,1), box-shadow 0.32s ease;
-  transform-style: preserve-3d; perspective: 1000px;
-}
-.stat-card:hover, .slide-up-card:hover {
-  transform: scale(1.05) rotateX(2deg) rotateY(2deg);
-  box-shadow: 0 18px 30px rgba(0,0,0,0.28);
-}
-
-/* ===== Floating animation — applied to WRAPPER to avoid conflicts with hover transforms ===== */
-@keyframes floaty {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0); }
-}
-.float-wrap {
-  animation: floaty 6.5s ease-in-out infinite;
-  will-change: transform;
-  animation-delay: var(--float-delay, 0s);
-}
-/* Stagger so groups don’t move in sync */
-.float-wrap:nth-child(3n+1) { --float-delay: .0s; }
-.float-wrap:nth-child(3n+2) { --float-delay: .35s; }
-.float-wrap:nth-child(3n+3) { --float-delay: .7s; }
-
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .float-wrap { animation: none !important; }
-}
-</style>
-
-<!-- ================= Stats Section ================= -->
-<div class="mt-[1.5cm] sm:mt-[2cm] md:mt-[2.5cm] lg:mt-[3cm]">
-
-  <!-- Stats Divider -->
-  <div class="relative w-full flex justify-center my-12 sm:my-16">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Live Stats
-    </span>
-  </div>
-
-  <!-- Stats Cards -->
-  <div class="stats-section p-6 sm:p-10 max-w-5xl mx-auto relative rounded-2xl">
-    <div class="stats-bg"></div>
-    <div id="stats-section" class="stats-content grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-
-      <!-- Registrations -->
-      <div class="float-wrap">
-        <div class="stat-card shimmer shimmer-pink relative group p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900
-                    shadow-lg overflow-hidden transform opacity-0 slide-up-card hover:from-pink-500 hover:via-pink-600 hover:to-pink-700">
-          <div class="relative z-10 flex flex-col items-center text-center">
-            <i data-lucide="user-plus" class="stat-icon w-10 h-10 text-pink-400 mb-2 group-hover:text-white transition-colors duration-300"></i>
-            <span id="registrations-count" class="text-4xl sm:text-5xl font-bold text-white"
-                  data-target="{{ stats.registrations|default(0) }}">0</span>
-            <p class="text-gray-300 mt-2 font-medium">Registrations Completed</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- All Searches Attempted -->
-      <div class="float-wrap">
-        <div class="stat-card shimmer shimmer-blue relative group p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900
-                    shadow-lg overflow-hidden transform opacity-0 slide-up-card hover:from-blue-500 hover:via-indigo-500 hover:to-purple-600">
-          <div class="relative z-10 flex flex-col items-center text-center">
-            <i data-lucide="search" class="stat-icon w-10 h-10 text-blue-400 mb-2 group-hover:text-white transition-colors duration-300"></i>
-            <span id="searches-attempted-count" class="text-4xl sm:text-5xl font-bold text-white"
-                  data-target="{{ stats.searches|default(0) }}">0</span>
-            <p class="text-gray-300 mt-2 font-medium">All Searches Attempted</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Searches Traced ≥90% -->
-      <div class="float-wrap">
-        <div class="stat-card shimmer shimmer-green relative group p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900
-                    shadow-lg overflow-hidden transform opacity-0 slide-up-card hover:from-green-400 hover:via-green-500 hover:to-green-600">
-          <div class="relative z-10 flex flex-col items-center text-center">
-            <i data-lucide="check-circle-2" class="stat-icon w-10 h-10 text-green-400 mb-2 group-hover:text-white transition-colors duration-300"></i>
-            <span id="traced-count" class="text-4xl sm:text-5xl font-bold text-white"
-                  data-target="{{ stats.searches_traced|default(0) }}">0</span>
-            <p class="text-gray-300 mt-2 font-medium">Searches Traced</p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ================= Features Section ================= -->
-  <!-- First Divider: Explore Features -->
-  <div class="relative w-full flex justify-center mt-16 sm:mt-20">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent rounded-full"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Explore Features
-    </span>
-  </div>
-
-  <!-- Features 1–4 -->
-  <div class="mt-10 sm:mt-14 max-w-6xl mx-auto text-center grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-4">
-    <!-- Feature 1 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-blue p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="user-search" class="w-10 h-10 text-blue-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Facial Recognition</h3>
-        <p class="text-gray-300 mt-2 text-sm">AI-powered matching system for locating missing persons quickly.</p>
-      </div>
-    </div>
-    <!-- Feature 2 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-green p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="activity" class="w-10 h-10 text-green-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Predictive Analytics</h3>
-        <p class="text-gray-300 mt-2 text-sm">Smart predictions to identify possible matches and trends.</p>
-      </div>
-    </div>
-    <!-- Feature 3 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-pink p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="shield-check" class="w-10 h-10 text-purple-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Secure Platform</h3>
-        <p class="text-gray-300 mt-2 text-sm">Your data is encrypted and privacy is ensured at all stages.</p>
-      </div>
-    </div>
-    <!-- Feature 4 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-yellow p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="zap" class="w-10 h-10 text-yellow-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Fast Processing</h3>
-        <p class="text-gray-300 mt-2 text-sm">Get instant results powered by AI models.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= Automation Section ================= -->
-  <!-- Divider: Intelligent Automation -->
-  <div class="relative w-full flex justify-center mt-16 sm:mt-20">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent rounded-full"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Intelligent Automation
-    </span>
-  </div>
-
-  <!-- Automation Cards -->
-  <div class="mt-10 sm:mt-14 max-w-6xl mx-auto text-center grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="scan-face" class="stat-icon w-12 h-12 text-pink-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">AI-Powered Recognition</h3>
-        <p class="text-gray-400 text-sm">Automated image matching reduces manual effort and improves identification speed.</p>
-      </div>
-    </div>
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="search" class="stat-icon w-12 h-12 text-blue-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">Search Monitoring</h3>
-        <p class="text-gray-400 text-sm">Every search is automatically recorded to maintain traceability and transparency.</p>
-      </div>
-    </div>
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="activity" class="stat-icon w-12 h-12 text-green-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">Real-Time Insights</h3>
-        <p class="text-gray-400 text-sm">Automated dashboards update continuously to reflect the latest activity.</p>
-      </div>
-    </div>
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="check-circle-2" class="stat-icon w-12 h-12 text-yellow-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">Confidence-Based Tracing</h3>
-        <p class="text-gray-400 text-sm">High-confidence matches are flagged automatically for faster resolution.</p>
-      </div>
-    </div>
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="users" class="stat-icon w-12 h-12 text-purple-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">Simplified Registration</h3>
-        <p class="text-gray-400 text-sm">The process is fully automated, enabling quick and user-friendly record creation.</p>
-      </div>
-    </div>
-
-    <div class="float-wrap">
-      <div class="stat-card shimmer slide-up-card p-6 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg">
-        <i data-lucide="globe" class="stat-icon w-12 h-12 text-orange-400 mx-auto mb-4"></i>
-        <h3 class="text-xl font-semibold text-white mb-2">Global Accessibility</h3>
-        <p class="text-gray-400 text-sm">Cloud-based infrastructure ensures availability and reliability worldwide.</p>
-      </div>
-    </div>
-  </div> <!-- END Automation Cards -->
-
-  <!-- Divider: Trust & Reach -->
-  <div class="relative w-full flex justify-center mt-16 sm:mt-20">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent rounded-full"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Trust & Reach
-    </span>
-  </div>
-
-  <!-- Features 5–8 -->
-  <div class="mt-10 sm:mt-14 max-w-6xl mx-auto text-center grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-4">
-    <!-- Feature 5 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-indigo p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="globe" class="w-10 h-10 text-blue-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Global Reach</h3>
-        <p class="text-gray-300 mt-2 text-sm">Connects databases across multiple regions.</p>
-      </div>
-    </div>
-    <!-- Feature 6 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-pink p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="users" class="w-10 h-10 text-pink-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Community Support</h3>
-        <p class="text-gray-300 mt-2 text-sm">Empowering communities to report and help.</p>
-      </div>
-    </div>
-    <!-- Feature 7 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-green p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="lock" class="w-10 h-10 text-green-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Data Privacy</h3>
-        <p class="text-gray-300 mt-2 text-sm">Strict policies for safety and confidentiality.</p>
-      </div>
-    </div>
-    <!-- Feature 8 -->
-    <div class="float-wrap">
-      <div class="group shimmer shimmer-indigo p-6 bg-gray-800 rounded-2xl shadow-lg hover:scale-105 transition transform opacity-0 slide-up-card">
-        <i data-lucide="star" class="w-10 h-10 text-purple-400 mb-4 group-hover:text-white transition-colors duration-300"></i>
-        <h3 class="text-lg font-semibold text-white">Trusted Platform</h3>
-        <p class="text-gray-300 mt-2 text-sm">Relied upon by families and organizations worldwide.</p>
-      </div>
-    </div>
-  </div>
-  <!-- END Features 5–8 -->
-
-  <!-- ================= Mission Section ================= -->
-
-  <!-- Mission / Tagline -->
-  <div class="relative w-full flex justify-center mt-16 sm:mt-20">
-    <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent rounded-full"></div>
-    <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-      Our Mission
-    </span>
-  </div>
-
-  <div class="float-wrap">
-    <div class="relative w-full py-14 sm:py-16 bg-gray-800 overflow-hidden mt-12 shimmer shimmer-indigo rounded-2xl transform transition hover:scale-105 opacity-0 slide-up-card">
-      <div class="relative z-10 max-w-4xl mx-auto text-center px-4">
-        <i data-lucide="sparkles" class="w-10 h-10 sm:w-12 sm:h-12 text-indigo-400 mx-auto mb-4 transition-colors duration-300 group-hover:text-white"></i>
-        <h2 class="text-[clamp(1.1rem,4vw,1.8rem)] sm:text-[clamp(1.3rem,3.5vw,2rem)] md:text-[clamp(1.5rem,3vw,2.25rem)] font-extrabold text-white relative">
-          Reuniting Families, Empowering Communities
-          <span class="absolute inset-0 bg-gradient-to-r from-white/40 via-white/15 to-white/40 opacity-0 glimmer-animation"></span>
-        </h2>
-        <p class="mt-4 text-[clamp(0.85rem,2.5vw,1.15rem)] sm:text-[clamp(1rem,2vw,1.25rem)] text-gray-300 font-semibold overflow-hidden relative h-7 sm:h-8 text-center">
-          <span class="rotating-text"></span>
+<div class="pf-home" id="personfinder-home" data-home-version="landing-fade-v17">
+  <!-- HERO -->
+  <section class="pf-hero" aria-labelledby="pf-hero-title">
+    <div class="pf-shell pf-hero-inner">
+      <div class="pf-hero-copy">
+        <p class="pf-hero-brand">PersonFinder</p>
+        <h1 id="pf-hero-title">Finding the missing.<span>Reuniting families.</span></h1>
+        <p class="pf-lead">
+          AI-assisted facial recognition and intelligent search to help locate missing persons and reconnect loved ones.
         </p>
+        <div class="pf-actions" aria-label="Get started">
+          <a href="{{ url_for('register') }}" class="pf-button pf-button-primary">
+            <span class="pf-button-label">Register a Person</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
+          <a href="{{ url_for('search') }}" class="pf-button pf-button-secondary">
+            <span class="pf-button-label">Search for a Person</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="pf-hero-visual">
+        <div class="pf-face-glow" aria-hidden="true"></div>
+        <div class="pf-face-frame">
+          <img src="{{ url_for('static', filename='Images/face_index.png') }}"
+               class="pf-center-face" alt="" width="478" height="421" fetchpriority="high" decoding="async">
+          <span class="pf-face-scan" aria-hidden="true"></span>
+          <!-- Decorative SVG overlays, aligned to the portrait and synchronized with the status. -->
+          <svg class="pf-ai-overlay" viewBox="0 0 478 421" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <g id="pf-ai-landmarks">
+                {% for x, y in [(167,211),(203,242),(246,221),(291,242),(329,211),(246,276),(178,296),(313,296),(246,337)] %}
+                <circle cx="{{ x }}" cy="{{ y }}" r="3.5"/>
+                {% endfor %}
+              </g>
+            </defs>
+            <!-- 1. Tracing: original scan beam and softly illuminated scan corners. -->
+            <g class="pf-ai-layer pf-phase-1">
+              <path class="pf-ai-outline" d="M104 125v-19h25 M349 106h25v19 M104 304v19h25 M349 323h25v-19"/>
+              <g class="pf-ai-points"><circle cx="104" cy="106" r="3"/><circle cx="374" cy="106" r="3"/><circle cx="104" cy="323" r="3"/><circle cx="374" cy="323" r="3"/></g>
+            </g>
+            <!-- 2. Facial landmarks: feature points and crosshairs. -->
+            <g class="pf-ai-layer pf-phase-2">
+              <g class="pf-ai-outline pf-ai-fine" stroke-dasharray="3 5">
+                <path d="M167 242h72 M203 217v49 M255 242h72 M291 217v49 M224 276h44 M246 252v48"/>
+              </g>
+              <use href="#pf-ai-landmarks" class="pf-ai-points pf-ai-breathe"/>
+            </g>
+            <!-- 3. Recognition: connected facial feature mesh. -->
+            <g class="pf-ai-layer pf-phase-3">
+              <g class="pf-ai-outline pf-ai-fine pf-ai-mesh">
+                <path d="M167 211 203 242 246 221 291 242 329 211 M167 211 178 296 203 242 246 276 291 242 313 296 329 211 M246 221 246 276 178 296 246 337 313 296 246 276 246 337 M203 242 291 242"/>
+              </g>
+              <use href="#pf-ai-landmarks" class="pf-ai-points"/>
+            </g>
+            <!-- 4. Record comparison: moving feature signatures, not real records. -->
+            <g class="pf-ai-layer pf-phase-4">
+              <path class="pf-ai-outline pf-ai-fine" stroke-dasharray="3 5" d="M112 160v118h27 M363 160v118h-27"/>
+              <g class="pf-ai-outline pf-ai-signatures">
+                <path d="M82 150h27m-27 9h15m-15 9h22 M82 184h19m-19 9h29m-29 9h12 M365 150h28m-28 9h16m-16 9h23 M365 184h18m-18 9h28m-28 9h13"/>
+                <path d="M151 303h176" stroke-dasharray="2 5"/>
+              </g>
+              <use href="#pf-ai-landmarks" class="pf-ai-points pf-ai-faint"/>
+            </g>
+            <!-- 5. Confidence analysis: contour and measured feature distances. -->
+            <g class="pf-ai-layer pf-phase-5">
+              <path class="pf-ai-outline pf-ai-confidence" stroke-dasharray="5 6" d="M145 205 Q132 272 178 316 Q246 371 313 316 Q357 272 347 205"/>
+              <g class="pf-ai-outline pf-ai-fine"><path d="M203 255v11 M291 255v11 M203 261h88 M236 276h20 M246 266v20"/></g>
+              <use href="#pf-ai-landmarks" class="pf-ai-points pf-ai-breathe"/>
+            </g>
+            <!-- 6. Completion: calm green confirmation corners. -->
+            <g class="pf-ai-layer pf-phase-6 pf-ai-success">
+              <path class="pf-ai-outline" d="M104 125v-19h25 M349 106h25v19 M104 304v19h25 M349 323h25v-19"/>
+              <path class="pf-ai-outline pf-ai-fine" d="M145 205 Q132 272 178 316 Q246 371 313 316 Q357 272 347 205" opacity=".5"/>
+            </g>
+          </svg>
+        </div>
+        {% set trace_stages = ['Tracing', 'Detecting facial landmarks', 'Performing facial recognition', 'Searching matching records', 'Analyzing match confidence', 'Potential match found'] %}
+        <div class="pf-trace-status" role="group" aria-label="Illustrative AI tracing workflow: tracing, detecting facial landmarks, performing facial recognition, searching matching records, analyzing match confidence and potential match found. No live search is running; candidate matches require human verification.">
+          <div class="pf-trace-stages" aria-hidden="true">
+            {% for stage in trace_stages %}
+            <span class="pf-stage pf-phase-{{ loop.index }}{% if loop.last %} pf-stage-final{% endif %}">{{ stage }}{% if loop.last %} <span class="pf-stage-check"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M5 12l4 4L19 6" pathLength="1" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% endif %}</span>
+            {% endfor %}
+          </div>
+          <div class="pf-trace-dots" aria-hidden="true">
+            {% for stage in trace_stages %}<span class="pf-phase-{{ loop.index }}"></span>{% endfor %}
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+    <a class="pf-hero-scroll" href="#features">Explore features <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+  </section>
 
-</div> <!-- /outer mt wrapper -->
+  <section class="pf-section pf-features" id="features" aria-labelledby="pf-features-title">
+    <div class="pf-section-divider" aria-hidden="true"></div>
+    <div class="pf-shell">
+      <header class="pf-section-heading">
+        <div><span class="pf-kicker">Explore features</span><h2 id="pf-features-title">Technology designed <span>to make a difference.</span></h2></div>
+      </header>
+      <div class="pf-feature-grid">
+        {{ pf_items([
+          ('scan', 'Facial Recognition', 'AI-assisted photo matching helps identify potential matches.'),
+          ('activity', 'Predictive Analytics', 'Intelligent analysis supports the identification of possible matches and trends.'),
+          ('shield', 'Secure Platform', 'Designed with privacy and responsible handling of personal information in mind.'),
+          ('zap', 'Fast Processing', 'AI-powered processing helps reduce the time spent on manual comparisons.')
+        ]) }}
+      </div>
+    </div>
+  </section>
 
-<!-- ================= Scripts ================= --> 
-<script src="https://unpkg.com/lucide@latest"></script>
-<script> lucide.createIcons(); </script>
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <section class="pf-section pf-automation" id="automation" aria-labelledby="pf-automation-title">
+    <div class="pf-section-divider" aria-hidden="true"></div>
+    <div class="pf-shell pf-split">
+      <header class="pf-section-heading">
+        <div><span class="pf-kicker">Intelligent automation</span><h2 id="pf-automation-title">Less manual effort.<br><span>More meaningful progress.</span></h2></div>
+      </header>
+      <div class="pf-automation-grid">
+        {{ pf_items([
+          ('scan', 'AI-Powered Recognition', 'Automated image matching helps reduce manual effort.'),
+          ('search', 'Search Monitoring', 'Search records help maintain traceability.'),
+          ('activity', 'Activity Insights', 'Dashboards provide a view of platform activity.'),
+          ('check', 'Confidence-Based Tracing', 'Match confidence helps prioritize candidates for human review.'),
+          ('users', 'Simplified Registration', 'A guided process makes it easier to create person records.'),
+          ('globe', 'Accessibility', 'A responsive platform designed for use across devices.')
+        ]) }}
+      </div>
+    </div>
+  </section>
 
-<!-- Animations & Stats JS -->
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Rotating tagline
-  const phrases = [
-    "AI-Powered Facial Recognition",
-    "Fast & Secure Searches",
-    "Connecting Communities Worldwide",
-    "Empowering Families",
-    "Global Reach"
-  ];
-  const container = document.querySelector(".rotating-text");
-  if (container) {
-    container.classList.add("rotating-wrap");
-    const IN_MS=400, HOLD_MS=1400, OUT_MS=400, CYCLE=IN_MS+HOLD_MS+OUT_MS;
-    let index = 0, current = null;
-    function cycle() {
-      const incoming = document.createElement("span");
-      incoming.className = "tagline";
-      incoming.textContent = phrases[index % phrases.length];
-      index++;
-      container.appendChild(incoming);
-      requestAnimationFrame(() => incoming.classList.add("enter"));
-      if (current) {
-        current.classList.remove("enter");
-        current.classList.add("exit");
-        current.addEventListener("animationend", () => current.remove(), { once: true });
-      }
-      current = incoming;
-      setTimeout(cycle, CYCLE);
-    }
-    const first = document.createElement("span");
-    first.className = "tagline enter";
-    first.textContent = phrases[0];
-    container.appendChild(first);
-    current = first;
-    index = 1;
-    setTimeout(cycle, CYCLE);
+  <section class="pf-section pf-trust" id="trust" aria-labelledby="pf-trust-title">
+    <div class="pf-section-divider" aria-hidden="true"></div>
+    <div class="pf-shell pf-split">
+      <header class="pf-section-heading">
+        <div><span class="pf-kicker">Trust &amp; reach</span><h2 id="pf-trust-title">Built around people.<br><span>Guided by responsibility.</span></h2></div>
+        <p>Technology should support people, with care for privacy and the dignity of families.</p>
+      </header>
+      <div class="pf-trust-grid">
+        {{ pf_items([
+          ('globe', 'Global Reach', 'An ambition to connect communities across regions.'),
+          ('heart', 'Community Support', 'Helping communities report information and contribute to searches.'),
+          ('lock', 'Data Privacy', 'Read our privacy policy to understand how information is handled.'),
+          ('shield', 'Responsible Search', 'Potential matches require human verification before identification.')
+        ]) }}
+        <a class="pf-policy-link" href="{{ url_for('privacy_policy') }}">Read our Privacy Policy <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-mission" aria-labelledby="pf-mission-title">
+    <div class="pf-section-divider" aria-hidden="true"></div>
+    <div class="pf-shell pf-mission-inner">
+      <span class="pf-mission-icon">{{ pf_icon('mission') }}</span>
+      <span class="pf-kicker">Our mission</span>
+      <h2 id="pf-mission-title">Reuniting Families,<br><span>Empowering Communities</span></h2>
+      <p class="pf-rotating-line" aria-label="AI-Powered Facial Recognition; Fast and Secure Searches; Connecting Communities Worldwide; Empowering Families; Global Reach">
+        {% for phrase in ['AI-Powered Facial Recognition', 'Fast & Secure Searches', 'Connecting Communities Worldwide', 'Empowering Families', 'Global Reach'] %}
+        <span class="pf-tagline pf-tagline-{{ loop.index }}" aria-hidden="true">{{ phrase }}</span>
+        {% endfor %}
+      </p>
+    </div>
+  </section>
+</div>
+
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  /* Only the home page escapes the shared container. Header clearance remains owned by base.html. */
+  #main-content:has(> div > #personfinder-home) { padding-inline: 0; padding-bottom: 16px; }
+  #main-content > div:has(> #personfinder-home) { width: 100%; max-width: none; padding-inline: 0; min-width: 0; }
+  #personfinder-home {
+    --pf-white: #f8fbff; --pf-cyan: #b9e8ff; --pf-muted: #e1e8ff;
+    --pf-gutter: clamp(16px, 3vw, 56px); --pf-scan-cycle: 15s;
+    --pf-section-space: clamp(36px, 5.2vw, 84px);
+    width: 100%; min-width: 0; color: var(--pf-white); font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.55; text-align: left; isolation: isolate;
+  }
+  #personfinder-home *, #personfinder-home *::before, #personfinder-home *::after { box-sizing: border-box; }
+  .pf-shell { width: 100%; margin-inline: auto; padding-inline: var(--pf-gutter); }
+  #personfinder-home h1, #personfinder-home h2, #personfinder-home h3 { font-weight: 700; color: var(--pf-white); text-align: inherit; }
+  #personfinder-home h1 span, #personfinder-home h2 span { color: var(--pf-cyan); }
+  #personfinder-home p { color: var(--pf-muted); }
+  #personfinder-home a:focus-visible, #personfinder-home button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .pf-home [id] { scroll-margin-top: calc(var(--pf-header-h, 86px) + 20px); }
+
+  /* One first-screen composition; content may grow naturally at extreme zoom/short heights. */
+  .pf-hero {
+    display: grid; align-items: center; position: relative; isolation: isolate;
+    min-height: max(0px, calc(100vh - var(--pf-header-h, 86px) - 16px));
+    min-height: max(0px, calc(100dvh - var(--pf-header-h, 86px) - 16px));
+    padding-block: clamp(16px, 3vh, 40px);
+  }
+  .pf-hero-inner { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: clamp(32px, 6vw, 100px); }
+  .pf-hero-copy { min-width: 0; }
+  #personfinder-home .pf-hero-brand { margin: 0 0 14px; color: var(--pf-cyan); font-size: .9rem; font-weight: 700; letter-spacing: .035em; }
+  .pf-hero-scroll { display: none; }
+  #personfinder-home .pf-hero h1 { margin: 0; font-size: clamp(2.25rem, 3.55vw, 3.55rem); line-height: 1.1; letter-spacing: -.035em; }
+  .pf-hero h1 span { display: block; }
+  .pf-lead { max-width: 56ch; margin: 20px 0 28px; font-size: clamp(.98rem, 1.15vw, 1.125rem); line-height: 1.65; }
+  .pf-lead strong { color: #fff; font-weight: 700; }
+  .pf-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 12px; }
+  .pf-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 9px 18px; border: 1px solid transparent; border-radius: 9px; font-size: .96rem; line-height: 1.25; font-weight: 700; text-decoration: none; transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+  .pf-button-label { white-space: nowrap; }
+  .pf-button svg { flex: 0 0 auto; width: 17px; height: 17px; }
+  #personfinder-home .pf-button-primary { background: var(--pf-cyan); color: #142b53; border-color: var(--pf-cyan); }
+  #personfinder-home .pf-button-secondary { color: #fff; background: rgba(255,255,255,.06); border-color: rgba(228,241,255,.5); }
+  #personfinder-home .pf-button-primary:hover { background: #e0f5ff; border-color: #e0f5ff; }
+  #personfinder-home .pf-button-secondary:hover { background: rgba(255,255,255,.13); border-color: var(--pf-cyan); }
+  .pf-button:active { transform: translateY(1px); }
+  .pf-hero-visual { position: relative; isolation: isolate; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.4vh, 24px); }
+  .pf-face-glow { position: absolute; z-index: -1; inset: -12% 0 0; pointer-events: none; background: radial-gradient(ellipse,rgba(121,204,255,.18),rgba(121,204,255,.06) 40%,transparent 72%); }
+  .pf-face-frame { position: relative; width: clamp(190px, min(27vw, 40vh), 330px); max-width: 100%; aspect-ratio: 478/421; flex: 0 0 auto; }
+  .pf-center-face { display: block; width: 100%; height: 100%; object-fit: contain; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
+  .pf-face-scan { position: absolute; z-index: 2; inset: 0; pointer-events: none; opacity: 0; animation: pf-face-scan var(--pf-scan-cycle) linear infinite; }
+  .pf-face-scan::before { content: ""; position: absolute; top: 0; left: 7%; width: 86%; height: 1.5px; border-radius: 999px; background: linear-gradient(90deg,transparent,#aceaff 16%,#e1faff 50%,#aceaff 84%,transparent); box-shadow: 0 0 6px rgba(162,231,255,.65); }
+
+
+
+
+
+
+
+  /* One 15-second CSS clock; matching phase classes synchronize text, dots and SVG. */
+  .pf-phase-1 { --pf-phase-delay: 0s; }
+  .pf-phase-2 { --pf-phase-delay: -12.5s; }
+  .pf-phase-3 { --pf-phase-delay: -10s; }
+  .pf-phase-4 { --pf-phase-delay: -7.5s; }
+  .pf-phase-5 { --pf-phase-delay: -5s; }
+  .pf-phase-6 { --pf-phase-delay: -2.5s; }
+  .pf-ai-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: hidden; }
+  .pf-ai-layer { opacity: 0; color: #c1f5ff; animation: pf-overlay-cycle var(--pf-scan-cycle) linear var(--pf-phase-delay) infinite; }
+  .pf-ai-outline { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-ai-fine { stroke-width: 1.5; opacity: .82; }
+  .pf-ai-points { fill: #edfcff; stroke: #49c8f4; stroke-width: 1.2; }
+  .pf-ai-faint { opacity: .6; }
+  .pf-ai-breathe { opacity: .9; }
+  .pf-ai-mesh { stroke-dasharray: 5 3; }
+  .pf-ai-signatures { opacity: .85; }
+
+  .pf-ai-success { color: #8af5be; }
+  @keyframes pf-overlay-cycle { 0%,16.6667%,100% { opacity: 0; } 1.5%,15% { opacity: 1; } 17% { opacity: 0; } }
+
+  /* Stable, compact status below the face, without a progress bar. */
+  .pf-trace-status { width: 100%; max-width: 390px; text-align: center; position: relative; z-index: 2; }
+  .pf-trace-stages { display: grid; align-items: center; min-height: 1.9rem; margin: 0 0 2px; overflow: hidden; }
+  .pf-stage { grid-area: 1 / 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4em; padding: 3px 0; font-size: clamp(.82rem,1vw,.98rem); font-weight: 600; line-height: 1.25; opacity: 0; animation: pf-stage-cycle var(--pf-scan-cycle) linear var(--pf-phase-delay) infinite; }
+  .pf-stage-final { color: #a3ffcf; }
+  .pf-stage-check { display: inline-grid; flex: 0 0 auto; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; color: #083b32; background: #8af5be; box-shadow: 0 0 12px rgba(138,245,190,.35); }
+  .pf-stage-check svg { display: block; width: 76%; height: 76%; }
+  .pf-stage-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pf-check-draw var(--pf-scan-cycle) linear infinite; }
+  .pf-trace-dots { display: flex; justify-content: center; align-items: center; gap: 8px; height: 10px; }
+  .pf-trace-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a9e3ff; opacity: .3; transform: scale(.9); animation: pf-stage-light var(--pf-scan-cycle) linear var(--pf-phase-delay) infinite; }
+  .pf-trace-dots span:last-child { background: #8af5be; }
+  @keyframes pf-stage-light {
+    0%,16.6667%,100% { opacity: .3; transform: scale(.9); }
+    1.5%,15% { opacity: 1; transform: scale(1.3); }
+    17% { opacity: .3; transform: scale(.9); }
+  }
+  @keyframes pf-stage-cycle {
+    0% { opacity: 0; transform: translateY(5px); }
+    1.5%,15% { opacity: 1; transform: translateY(0); }
+    16.6667% { opacity: 0; transform: translateY(-5px); }
+    17%,100% { opacity: 0; transform: translateY(5px); }
+  }
+  @keyframes pf-check-draw { 0%,83.3333% { stroke-dashoffset: 1; } 87%,100% { stroke-dashoffset: 0; } }
+
+
+  /* Continuous page background; one crisp separator per section. */
+  .pf-section, .pf-mission { position: relative; margin-top: clamp(24px, 3.5vw, 52px); }
+  .pf-section { padding-block: var(--pf-section-space); }
+  .pf-section-divider {
+    position: absolute; top: 0; inset-inline: var(--pf-gutter);
+    height: 1px; border: 0; border-radius: 0; background: rgba(225,239,255,.48);
+    transform-origin: center; pointer-events: none;
+  }
+  .pf-home[data-divider-ready] .pf-section-divider {
+    transform: scaleX(0); transition: transform .8s cubic-bezier(.22,1,.36,1);
+  }
+  .pf-home[data-divider-ready] .pf-section-divider[data-revealed] { transform: scaleX(1); }
+
+  .pf-section-heading { min-width: 0; margin: 0 0 clamp(26px, 4vw, 48px); }
+  .pf-kicker { display: block; color: var(--pf-cyan); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  #personfinder-home .pf-section-heading h2, #personfinder-home .pf-mission h2 { margin: 12px 0 0; font-size: clamp(1.75rem,2.4vw,2.55rem); line-height: 1.18; letter-spacing: -.025em; }
+  .pf-section-heading h2 span { display: block; }
+  .pf-section-heading > p { margin: 16px 0 0; max-width: 52ch; font-size: 1rem; line-height: 1.7; }
+  .pf-feature-grid, .pf-automation-grid, .pf-trust-grid { display: grid; min-width: 0; gap: clamp(24px,3.1vw,48px); }
+  .pf-feature-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .pf-automation-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pf-trust-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pf-item { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+  .pf-item-icon { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; color: var(--pf-cyan); background: rgba(185,232,255,.09); border-radius: 12px; }
+  .pf-item-icon svg { width: 25px; height: 25px; }
+  .pf-item-copy { min-width: 0; }
+  #personfinder-home .pf-item h3 { font-size: 1.05rem; line-height: 1.35; margin: 0 0 8px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .pf-item p { margin: 0; font-size: .94rem; line-height: 1.65; max-width: 44ch; overflow-wrap: anywhere; }
+  .pf-split { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); align-items: start; gap: clamp(30px,5vw,84px); }
+  .pf-split .pf-section-heading { margin-bottom: 0; }
+  .pf-automation .pf-item, .pf-trust .pf-item { flex-direction: row; align-items: flex-start; gap: 13px; }
+  .pf-automation .pf-item-icon, .pf-trust .pf-item-icon { width: 36px; height: 36px; border-radius: 9px; }
+  .pf-automation .pf-item-icon svg, .pf-trust .pf-item-icon svg { width: 21px; height: 21px; }
+  .pf-policy-link { grid-column: 1/-1; color: var(--pf-cyan); font-size: .91rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; justify-self: start; }
+  .pf-policy-link:hover { color: #fff; }
+  .pf-mission { padding-block: clamp(48px,6vw,96px); text-align: center; }
+  .pf-mission-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .pf-mission-icon { display: grid; place-items: center; color: var(--pf-cyan); width: 48px; height: 48px; margin-bottom: 2px; }
+  .pf-mission-icon svg { width: 34px; height: 34px; }
+  #personfinder-home .pf-mission h2 { margin: 0; max-width: 100%; }
+  .pf-rotating-line { display: grid; width: min(100%, 620px); min-height: 2.8em; margin: 4px 0 0; overflow: hidden; font-size: clamp(.9rem,1.1vw,1rem); font-weight: 600; line-height: 1.4; }
+  .pf-tagline { grid-area: 1/1; align-self: center; min-width: 0; overflow-wrap: anywhere; opacity: 0; animation: pf-tagline-cycle 11s ease-in-out infinite; }
+  .pf-tagline-1 { animation-delay: 0s; }
+  .pf-tagline-2 { animation-delay: -8.8s; }
+  .pf-tagline-3 { animation-delay: -6.6s; }
+  .pf-tagline-4 { animation-delay: -4.4s; }
+  .pf-tagline-5 { animation-delay: -2.2s; }
+  @keyframes pf-face-scan {
+    0% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    8.2% { transform: translateY(92%); opacity: .95; animation-timing-function: ease-in-out; }
+    16.4% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    24.6% { transform: translateY(92%); opacity: .95; animation-timing-function: ease-in-out; }
+    32.8% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    41% { transform: translateY(92%); opacity: .95; animation-timing-function: ease-in-out; }
+    49.2% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    57.4% { transform: translateY(92%); opacity: .95; animation-timing-function: ease-in-out; }
+    65.6% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    73.8% { transform: translateY(92%); opacity: .95; animation-timing-function: ease-in-out; }
+    82% { transform: translateY(6%); opacity: .95; animation-timing-function: ease-in-out; }
+    83.3333%,100% { transform: translateY(6%); opacity: 0; }
   }
 
-    // Slide-Up Cards Intersection Observer (per card, so Trust & Reach / Mission load correctly)
-  const allCards = document.querySelectorAll(".slide-up-card");
-
-  if (allCards.length) {
-    const slideObserver = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-
-          const card = entry.target;
-          const index = Number(card.dataset.slideIndex ?? 0);
-
-          // Trigger animation with slight stagger
-          card.style.animation = `slideUp 0.8s ease forwards ${index * 0.12}s`;
-
-          // Make sure opacity is released from Tailwind's opacity-0
-          card.classList.remove("opacity-0");
-
-          // Only animate once per card
-          obs.unobserve(card);
-        });
-      },
-      {
-        threshold: 0.2,
-        rootMargin: "0px 0px -10% 0px" // start a bit before fully in view
-      }
-    );
-
-    allCards.forEach((card, i) => {
-      card.dataset.slideIndex = i;
-      slideObserver.observe(card);
-    });
+  @keyframes pf-tagline-cycle {
+    0%,100% { opacity: 0; transform: translateY(100%); }
+    3%,16% { opacity: 1; transform: translateY(0); }
+    20% { opacity: 0; transform: translateY(-100%); }
+    21%,99% { opacity: 0; transform: translateY(100%); }
   }
 
-  // Stats Observer & Animate Count
-  const statsGrid = document.getElementById("stats-section");
-  const statCards = document.querySelectorAll(".stat-card");
-  const countEls = [
-    document.getElementById("registrations-count"),
-    document.getElementById("searches-attempted-count"),
-    document.getElementById("traced-count")
-  ];
-  const observerStats = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        statCards.forEach((card, i) => {
-          setTimeout(() => card.classList.add("opacity-100"), i * 150);
-          const el = countEls[i];
-          if (el) {
-            el.textContent = "0";
-            setTimeout(() => animateCountEl(el), i * 500 + 100);
-          }
-        });
-      } else {
-        statCards.forEach(card => card.classList.remove("opacity-100"));
-        countEls.forEach(el => el && (el.textContent = "0"));
-      }
-    });
-  }, { threshold: 0.3 });
-  if (statsGrid) observerStats.observe(statsGrid);
 
-  // Socket.IO Live Stats
-  let socket;
-  try {
-    socket = io();
-    socket.on("connect", () => console.log("✅ Connected to live stats"));
-    socket.on("stats_update", (data) => {
-      if (typeof data?.registrations === "number") animateCount("registrations-count", data.registrations);
-      if (typeof data?.searches === "number")      animateCount("searches-attempted-count", data.searches);
-      if (typeof data?.traced === "number")        animateCount("traced-count", data.traced);
-    });
-  } catch (err) {
-    console.warn("Socket.IO unavailable:", err);
+  /* Viewport-aware animation suspension. Only transform/opacity animate in the recurring sequence. */
+  .pf-home[data-motion-paused] .pf-stage, .pf-home[data-motion-paused] .pf-ai-layer,
+  .pf-home[data-motion-paused] .pf-face-scan, .pf-home[data-motion-paused] .pf-stage-check path,
+  .pf-home[data-motion-paused] .pf-trace-dots span, .pf-home[data-motion-paused] .pf-tagline,
+  .pf-hero[data-offscreen] .pf-stage, .pf-hero[data-offscreen] .pf-ai-layer,
+  .pf-hero[data-offscreen] .pf-face-scan, .pf-hero[data-offscreen] .pf-stage-check path,
+  .pf-hero[data-offscreen] .pf-trace-dots span, .pf-mission[data-offscreen] .pf-tagline { animation-play-state: paused; }
+
+  /* More confident desktop composition without adding unnecessary cards. */
+  @media (min-width: 1024px) {
+    .pf-hero-inner { grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); gap: clamp(40px,5vw,96px); }
+    #personfinder-home .pf-hero h1 { font-size: clamp(2.65rem,4.5vw,4.75rem); line-height: 1.075; letter-spacing: -.04em; }
+    .pf-hero h1 span { display: block; }
+    #personfinder-home .pf-hero-brand { font-size: clamp(.95rem,1.2vw,1.15rem); margin-bottom: 18px; }
+    .pf-lead { max-width: 50ch; margin: 24px 0 32px; font-size: clamp(1.05rem,1.35vw,1.25rem); }
+    .pf-actions { gap: 14px; }
+    .pf-button { min-height: 50px; padding-inline: 20px; }
+    .pf-face-frame { width: clamp(220px,min(32vw,53vh),430px); }
+    .pf-hero-visual { gap: 18px; }
   }
-
-  // Poll /api/stats every 5s
-  async function updateStats() {
-    try {
-      const res = await fetch("/api/stats");
-      if (!res.ok) return;
-      const data = await res.json();
-      if (typeof data?.registrations === "number") animateCount("registrations-count", data.registrations);
-      if (typeof data?.searches === "number")      animateCount("searches-attempted-count", data.searches);
-      if (typeof data?.searches_traced === "number") animateCount("traced-count", data.searches_traced);
-    } catch (err) { console.error("Failed to update stats:", err); }
+  @media (min-width: 1024px) and (min-height: 620px) {
+    .pf-hero { padding-bottom: 58px; }
+    .pf-hero-scroll { position: absolute; bottom: 13px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px; min-height: 40px; color: var(--pf-cyan); font-size: .85rem; text-decoration: none; }
+    .pf-hero-scroll svg { width: 17px; height: 17px; }
+    .pf-hero-scroll:hover { color: #fff; }
   }
-  updateStats();
-  setInterval(updateStats, 5000);
+  @media (min-width: 1500px) {
+    .pf-automation-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .pf-automation .pf-item { flex-direction: column; }
+  }
+  @media (max-width: 1000px) {
+    .pf-split { grid-template-columns: 1fr; gap: 28px; }
+    .pf-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .pf-hero-inner { gap: 30px; }
+    .pf-face-frame { width: clamp(170px, 28vw, 260px); }
+  }
+  /* Portrait tablets and phones place the illustration above the copy. */
+  @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+    .pf-hero-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4.5vh, 48px); }
+    .pf-hero-visual { order: -1; width: 100%; gap: 14px; }
+    .pf-face-glow { inset: -10% 0 0; }
+    .pf-face-frame { width: clamp(144px,min(43vw,29vh),290px); }
+    .pf-hero-copy { max-width: 660px; width: 100%; text-align: center; }
+    #personfinder-home .pf-hero h1 { font-size: clamp(1.95rem,5.3vw,3.05rem); }
+    .pf-hero h1 span { display: inline-block; }
+    .pf-lead { margin: 16px auto 24px; font-size: clamp(.92rem,2.3vw,1.06rem); line-height: 1.55; }
+    .pf-actions { justify-content: center; gap: 10px; }
+    .pf-button { min-height: 44px; padding-inline: 14px; }
+  }
+  @media (max-width: 600px) {
+    #personfinder-home { --pf-gutter: clamp(12px,4vw,22px); --pf-section-space: 34px; }
+    .pf-hero { padding-block: 14px 22px; }
+    .pf-stage { font-size: clamp(.6875rem, 2.9vw, .75rem); }
+    .pf-trace-stages { min-height: 1.5rem; }
+    .pf-trace-dots { gap: 7px; }
+    .pf-trace-dots span { width: 5px; height: 5px; }
+    .pf-hero h1 span { display: block; }
+    .pf-button { flex: 0 1 auto; min-width: max-content; padding-inline: 9px; gap: 6px; font-size: clamp(.8rem,3.4vw,.92rem); }
+    .pf-button svg { width: 14px; height: 14px; }
+    .pf-feature-grid, .pf-automation-grid, .pf-trust-grid { gap: 26px 20px; }
+    .pf-feature-grid .pf-item { gap: 12px; }
+    .pf-automation .pf-item, .pf-trust .pf-item { flex-direction: column; gap: 10px; }
+    .pf-item-icon { width: 39px; height: 39px; border-radius: 10px; }
+    .pf-item-icon svg { width: 22px; height: 22px; }
+    #personfinder-home .pf-item h3 { font-size: 1rem; margin-bottom: 6px; }
+    .pf-item p { font-size: .9rem; }
+    .pf-section-heading > p { font-size: .94rem; margin-top: 12px; }
+    #personfinder-home .pf-section-heading h2, #personfinder-home .pf-mission h2 { font-size: clamp(1.65rem,5.6vw,2rem); }
+    .pf-mission { padding-block: 44px; }
+  }
+  @media (max-width: 355px) {
+    .pf-feature-grid, .pf-automation-grid, .pf-trust-grid { grid-template-columns: 1fr; }
+    .pf-feature-grid .pf-item, .pf-automation .pf-item, .pf-trust .pf-item { flex-direction: row; gap: 12px; }
+    .pf-button { padding-inline: 7px; font-size: .8rem; }
+  }
+  @media (max-height: 650px) and (max-width: 680px) {
+    .pf-hero { padding-block: 10px 14px; }
+    .pf-hero-inner { gap: 18px; }
+    #personfinder-home .pf-hero-brand { margin-bottom: 6px; font-size: .8rem; }
+    .pf-hero-visual { gap: 9px; }
+    .pf-face-frame { width: clamp(100px, 22vh, 140px); }
+    #personfinder-home .pf-hero h1 { font-size: clamp(1.65rem,5.3vw,2rem); }
+    .pf-lead { margin: 10px auto 16px; font-size: .88rem; line-height: 1.45; }
 
-  // Shimmer Gradients & Speeds
-  const shimmerGradients = [
-    "rgba(0, 162, 255, 0.45), rgba(56, 189, 248, 0.35), rgba(125, 211, 252, 0.25)",
-    "rgba(34, 197, 94, 0.45), rgba(132, 204, 22, 0.35), rgba(187, 247, 208, 0.25)",
-    "rgba(236, 72, 153, 0.45), rgba(244, 114, 182, 0.35), rgba(251, 207, 232, 0.25)",
-    "rgba(139, 92, 246, 0.45), rgba(167, 139, 250, 0.35), rgba(221, 214, 254, 0.25)",
-    "rgba(249, 115, 22, 0.45), rgba(251, 146, 60, 0.35), rgba(254, 215, 170, 0.25)",
-    "rgba(250, 204, 21, 0.45), rgba(253, 224, 71, 0.35), rgba(254, 249, 195, 0.25)"
-  ];
-  document.querySelectorAll(".stat-card.shimmer").forEach((card, i) => {
-    const gradient = shimmerGradients[i % shimmerGradients.length];
-    card.style.setProperty("--shimmer-colors", gradient);
-    const randomSpeed = (Math.random() * 0.8 + 1.6).toFixed(2) + "s";
-    card.style.setProperty("--shimmer-speed", randomSpeed);
-  });
-  document.querySelectorAll(".shimmer").forEach((card, i) => {
-    if (!card.classList.contains("stat-card")) {
-      const randomSpeed = (Math.random() * 0.8 + 1.6).toFixed(2) + "s";
-      card.style.setProperty("--shimmer-speed", randomSpeed);
-    }
-  });
-}); // DOMContentLoaded end
 
-// Count Animations (Indian numbering)
-function animateCountEl(el, maxValue = null) {
-  if (!el) return;
-  const target = parseInt(el.dataset.target || 0, 10) || 0;
-  const finalTarget = (maxValue !== null && target > maxValue) ? maxValue : target;
-  let current = parseInt((el.textContent || "0").replace(/,/g, ""), 10) || 0;
-  const steps = 80;
-  const increment = Math.max(1, Math.ceil(Math.abs(finalTarget - current) / steps));
-  const delay = 20;
-  if (el.countInterval) clearInterval(el.countInterval);
-  el.countInterval = setInterval(() => {
-    if (current < finalTarget) { current += increment; if (current > finalTarget) current = finalTarget; }
-    else if (current > finalTarget) { current -= increment; if (current < finalTarget) current = finalTarget; }
-    el.textContent = current.toLocaleString("en-IN");
-    if (current === finalTarget) {
-      clearInterval(el.countInterval);
-      const card = el.closest(".stat-card");
-      if (card) {
-        card.classList.add("stat-update");
-        setTimeout(() => card.classList.remove("stat-update"), 900);
-        const icon = card.querySelector(".stat-icon");
-        if (icon) { icon.classList.add("icon-bounce"); setTimeout(() => icon.classList.remove("icon-bounce"), 800); }
-      }
-    }
-  }, delay);
-}
-function animateCount(elementId, target) {
-  const el = document.getElementById(elementId);
-  if (!el || typeof target !== "number" || isNaN(target)) return;
-  let current = parseInt((el.textContent || "0").replace(/,/g, ""), 10) || 0;
-  if (current === target) return;
-  const diff = target - current;
-  const steps = 50;
-  const step = Math[diff > 0 ? "ceil" : "floor"](diff / steps);
-  if (el.countInterval) clearInterval(el.countInterval);
-  el.countInterval = setInterval(() => {
-    current += step;
-    if ((step > 0 && current >= target) || (step < 0 && current <= target)) {
-      current = target;
-      clearInterval(el.countInterval);
-      const card = el.closest(".stat-card");
-      if (card) {
-        card.classList.add("stat-update");
-        setTimeout(() => card.classList.remove("stat-update"), 900);
-        const icon = card.querySelector(".stat-icon");
-        if (icon) { icon.classList.add("icon-bounce"); setTimeout(() => icon.classList.remove("icon-bounce"), 800); }
-      }
-    }
-    el.textContent = current.toLocaleString("en-IN");
-  }, 30);
-}
-</script>
+  }
+  @media (max-height: 530px) and (min-width: 480px) and (orientation: landscape) {
+    .pf-hero { padding-block: 10px 14px; }
+    .pf-stage { font-size: .75rem; }
+    .pf-trace-stages { min-height: 1.5rem; }
+    .pf-hero-inner { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,.65fr); gap: 18px; }
+    .pf-hero-copy { order: 0; text-align: left; }
+    #personfinder-home .pf-hero-brand { margin-bottom: 5px; font-size: .8rem; }
+    .pf-hero-visual { order: 1; gap: 8px; }
+    .pf-face-frame { width: clamp(100px, 34vh, 174px); }
+    #personfinder-home .pf-hero h1 { font-size: clamp(1.55rem,3.6vw,2.3rem); }
+    .pf-hero h1 span { display: inline-block; }
+    .pf-lead { margin: 9px 0 14px; font-size: .88rem; line-height: 1.4; }
+    .pf-actions { justify-content: flex-start; gap: 8px; }
+    .pf-button { min-height: 44px; padding-inline: 9px; font-size: .83rem; }
 
-<!-- Rotating tagline CSS -->
-<style>
-.rotating-wrap {
-  position: relative; display: block; width: 100%;
-  height: 1.75rem; line-height: 1.75rem; overflow: hidden; white-space: nowrap;
-}
-@media (min-width: 640px) {
-  .rotating-wrap { height: 2rem; line-height: 2rem; }
-}
-.rotating-wrap .tagline {
-  position: absolute; top: 0; left: 0; width: 100%; text-align: center;
-  transform: translateY(100%); opacity: 0; will-change: transform, opacity;
-  text-overflow: ellipsis; padding: 0 .25rem;
-}
-.rotating-wrap .tagline.enter {
-  animation: tagline-in 400ms ease forwards,
-             tagline-hold 1400ms linear 400ms forwards,
-             tagline-out 400ms ease 1800ms forwards;
-}
-.rotating-wrap .tagline.exit { animation: tagline-out 400ms ease forwards; }
-@keyframes tagline-in { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0%); opacity: 1; } }
-@keyframes tagline-hold { from { transform: translateY(0%); opacity: 1; } to { transform: translateY(0%); opacity: 1; } }
-@keyframes tagline-out { from { transform: translateY(0%); opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+
+  }
+  @media (max-width: 355px) { .pf-button svg { display: none; } }
+  @media (max-height: 500px) and (max-width: 479px) {
+    .pf-hero-inner { gap: 10px; }
+    .pf-face-frame { width: 90px; }
+    .pf-hero-visual { gap: 4px; }
+    #personfinder-home .pf-hero h1 { font-size: 1.55rem; }
+    .pf-lead { margin: 7px auto 10px; font-size: .84rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* The shared landing animation also respects reduced motion on the homepage. */
+    #main-content:has(> div > #personfinder-home) { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .pf-home *, .pf-home *::before, .pf-home *::after { animation: none !important; transition: none !important; }
+    .pf-stage, .pf-ai-layer, .pf-tagline { opacity: 0; transform: none; }
+    .pf-stage.pf-phase-1, .pf-ai-layer.pf-phase-1, .pf-tagline:first-child { opacity: 1; }
+    .pf-face-scan { opacity: 0; }
+    .pf-trace-dots span:first-child { opacity: 1; }
+    .pf-home[data-divider-ready] .pf-section-divider { transform: none !important; }
+
+  }
 </style>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(() => {
+  const home = document.getElementById('personfinder-home');
+  if (!home) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = () => home.toggleAttribute('data-motion-paused', document.hidden || motion.matches);
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener?.('change', sync);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    });
+    for (const section of home.querySelectorAll('.pf-hero, .pf-mission')) observer.observe(section);
+
+    // Reveal each separator once. Without JS or with reduced motion, lines remain visible.
+    const dividers = home.querySelectorAll('.pf-section-divider');
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-revealed', '');
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: 0 });
+    home.setAttribute('data-divider-ready', '');
+    for (const divider of dividers) reveal.observe(divider);
+  }
+  sync();
+})();
+</script>
 {% endblock %}

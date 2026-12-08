@@ -1,489 +1,196 @@
 {% extends "base.html" %}
 {% block title %}Developers - PersonFinder{% endblock %}
-
 {% block content %}
+{# Shared background and fixed-header clearance belong to base.html. #}
+{% set team = [
+  ('Dr. Wajid Aalam', 'Concept & Supervision', 'AI Innovator', 'Guiding AI research and machine learning innovation, mentoring the team and shaping the vision behind PersonFinder.', 'https://www.linkedin.com/in/sdwjd51/', 'mentor'),
+  ('Amir Mushtaq', 'Development', 'Code Craftsman', 'Building scalable AI systems with precision, clean design and forward-thinking software solutions.', 'https://www.linkedin.com/in/idaretoshare', 'code'),
+  ('Abrar Ahmad', 'Development', 'Data Engineer', 'Shaping data into actionable insights, designing systems and contributing to AI performance.', 'https://www.linkedin.com/in/siyran-shafi/', 'data')
+] %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'mentor' %}<path d="m2 10 10-5 10 5-10 5-10-5Zm4 2v5c3 3 9 3 12 0v-5m4-2v7"/>
+  {% elif name == 'code' %}<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>
+  {% elif name == 'data' %}<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/>
+  {% elif name == 'heart' %}<path d="M12 21 3.8 12.8a5.5 5.5 0 0 1 7.8-7.8l.4.4.4-.4a5.5 5.5 0 0 1 7.8 7.8Z"/>
+  {% endif %}
+</svg>
+{% endmacro %}
 
-<!-- Hero Card -->
-<div class="w-full flex justify-center pt-32 sm:pt-36 lg:pt-40 px-4 sm:px-6 lg:px-8">
-  <div
-    class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-4xl text-center">
-    <!-- Decorative dots overlay -->
-    <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-         style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-    <!-- Heading -->
-    <div class="relative z-10 w-full">
-      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-4">
-        Meet the Team Behind
-        <span
-          class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-gradient">
-          PersonFinder
-        </span>
-      </h1>
-
-      <p class="mx-auto text-xs sm:text-sm md:text-base leading-relaxed mt-2 px-2 font-light text-gray-300 max-w-2xl">
-        A passionate group of innovators, engineers, and mentors dedicated to
-        <span class="text-blue-300 font-medium">AI research</span>,
-        <span class="text-green-300 font-medium">code craftsmanship</span>, and
-        <span class="text-pink-300 font-medium">data intelligence</span>,
-        working together to reunite families with loved ones.
-      </p>
+<div id="pf-developers" data-developers-version="home-editorial-v4">
+  <header class="pfd-shell pfd-hero">
+    <div class="pfd-hero-copy">
+    <span class="pfd-kicker">PERSONFINDER / DEVELOPERS</span>
+    <h1>Meet the team behind <span>PersonFinder</span></h1>
+    <p>A collaborative team of innovators, engineers and mentors bringing AI research, software development and data intelligence together to support families searching for loved ones.</p>
+      <a class="pfd-button pfd-primary" href="#pfd-team">Meet the team <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
     </div>
-  </div>
+    <div class="pfd-hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 280" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <circle cx="170" cy="140" r="123" stroke-opacity=".16"/>
+        <circle cx="170" cy="140" r="109" stroke-opacity=".4" stroke-dasharray="2 7"/>
+        <path d="M170 88 85 176h170L170 88Z" stroke-opacity=".38" stroke-dasharray="4 6" stroke-width="1.5"/>
+        <g fill="#273e96" stroke-width="1.5"><rect x="131" y="48" width="78" height="78" rx="20"/><rect x="46" y="137" width="78" height="78" rx="20"/><rect x="216" y="137" width="78" height="78" rx="20"/></g>
+        <g stroke-width="2.4"><path d="m143 80 27-13 27 13-27 13-27-13Zm9 5v14q18 12 36 0V85m9-5v20"/><path d="m77 160-17 16 17 16m16-32 17 16-17 16m-4-37-8 42"/><ellipse cx="255" cy="160" rx="20" ry="8"/><path d="M235 160v29c0 11 40 11 40 0v-29m-40 14c0 11 40 11 40 0"/></g>
+        <g fill="currentColor" stroke="none"><circle cx="170" cy="141" r="3"/><circle cx="127" cy="132" r="3"/><circle cx="213" cy="132" r="3"/><circle cx="170" cy="176" r="3"/></g>
+      </svg>
+    </div>
+  </header>
+
+  <section class="pfd-section" id="pfd-team" aria-labelledby="pfd-team-title">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <div class="pfd-shell">
+    <div class="pfd-heading">
+      <span class="pfd-kicker">OUR DEVELOPERS</span>
+      <h2 id="pfd-team-title">People behind <span>the purpose.</span></h2>
+      
+    </div>
+    <div class="pfd-team">
+      {% for name, role, specialty, bio, linkedin, symbol in team %}
+      <article class="pfd-member">
+        <div class="pfd-member-mark">{{ icon(symbol) }}</div>
+        <p class="pfd-role">{{ role }}</p>
+        <h3>{{ name }}</h3>
+        <p class="pfd-specialty">{{ specialty }}</p>
+        <p class="pfd-bio">{{ bio }}</p>
+        <a class="pfd-linkedin" href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }} on LinkedIn (opens in a new tab)">
+          <img src="{{ url_for('static', filename='Images/linkedin.png') }}" alt="" width="20" height="20" loading="lazy" decoding="async">
+          <span>LinkedIn</span>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    </div>
+  </section>
+
+  <section class="pfd-story pfd-section" aria-labelledby="pfd-story-title">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <div class="pfd-shell pfd-story-layout">
+    <div class="pfd-story-heading">
+      <span class="pfd-kicker">OUR STORY</span>
+      <h2 id="pfd-story-title">From an idea<br><span>to a human purpose.</span></h2>
+    </div>
+    <div class="pfd-story-copy">
+      <p>PersonFinder emerged from a collaborative effort to help families locate missing or elderly loved ones through AI, facial recognition and predictive analytics.</p>
+      <p>The concept was envisioned by <strong>Dr. Wajid Aalam</strong>, who sought to enable more focused searches while keeping privacy at the forefront. Under his supervision, <strong>Amir Mushtaq</strong> and <strong>Abrar Ahmad</strong> developed the application, bringing together machine learning, programming and software architecture.</p>
+      <h3>Building the technology</h3>
+      <p>The team developed a facial recognition pipeline and predictive analytics to assist identification and prioritize potential leads. Iterative improvements focused on usability, search speed and reliability. AI-generated matches require human verification.</p>
+      <h3>Putting people first</h3>
+      <p>Privacy, access controls, encrypted data handling and ethical safeguards were identified as important design requirements. Stakeholder feedback helped refine search filters, notifications and the user experience.</p>
+      <p>The result is a community-focused platform that brings AI innovation, empathy and responsibility together.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="pfd-section pfd-closing" aria-labelledby="pfd-closing-title">
+    <div class="pfd-divider" aria-hidden="true"></div>
+    <div class="pfd-shell pfd-closing-inner">
+      <span class="pfd-closing-icon">{{ icon('heart') }}</span>
+      <span class="pfd-kicker">Together for a purpose</span>
+      <h2 id="pfd-closing-title">Built with innovation.<br><span>Driven by compassion.</span></h2>
+    </div>
+  </section>
 </div>
 
-<style>
-  /* Gradient animation for highlighted text */
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradientShift 6s ease infinite;
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  /* The shared base handles the fixed header and fade-up entrance. */
+  #main-content:has(> div > #pf-developers) { padding-inline:0; padding-bottom:16px; }
+  #main-content > div:has(> #pf-developers) { width:100%; max-width:none; min-width:0; padding-inline:0; }
+  #pf-developers { --pfd-cyan:#b9e8ff; --pfd-muted:#e1e8ff; --pfd-gutter:clamp(16px,3vw,56px); --pfd-space:clamp(36px,5.2vw,84px); width:100%; min-width:0; color:#f8fbff; font:400 16px/1.55 Arial,Helvetica,sans-serif; text-align:left; }
+  #pf-developers *, #pf-developers *::before, #pf-developers *::after { box-sizing:border-box; }
+  #pf-developers :is(h1,h2,h3,p) { margin:0; }
+  #pf-developers :is(h1,h2,h3) { color:#f8fbff; font-weight:700; text-align:inherit; overflow-wrap:anywhere; }
+  #pf-developers :is(h1,h2) span { color:var(--pfd-cyan); }
+  #pf-developers p { color:var(--pfd-muted); overflow-wrap:anywhere; }
+  #pf-developers svg { display:block; width:24px; height:24px; flex:none; }
+  #pf-developers .pfd-shell { width:100%; min-width:0; padding-inline:var(--pfd-gutter); }
+  #pf-developers .pfd-kicker { display:block; color:var(--pfd-cyan); font-size:.75rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+  #pf-developers .pfd-hero { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:center; gap:clamp(28px,5vw,84px); padding-block:clamp(30px,5vw,76px); }
+  #pf-developers .pfd-hero-copy { min-width:0; }
+  #pf-developers h1 { margin:14px 0 20px; font-size:clamp(2.25rem,4.5vw,4.75rem); line-height:1.075; letter-spacing:-.04em; }
+  #pf-developers h1 span { display:block; }
+  #pf-developers .pfd-hero-copy p { max-width:58ch; font-size:clamp(1rem,1.35vw,1.2rem); line-height:1.65; }
+  #pf-developers .pfd-hero-art { min-width:0; display:grid; place-items:center; color:var(--pfd-cyan); background:radial-gradient(ellipse,rgba(121,204,255,.12),transparent 70%); }
+  #pf-developers .pfd-hero-art svg { width:min(100%,340px); height:auto; }
+  #pf-developers .pfd-button, #pf-developers .pfd-linkedin { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; max-width:100%; padding:10px 18px; border:1px solid transparent; border-radius:9px; font-size:.94rem; font-weight:700; line-height:1.3; text-align:center; text-decoration:none; touch-action:manipulation; transition:background-color .18s,border-color .18s,transform .18s; }
+  #pf-developers .pfd-primary { margin-top:26px; background:var(--pfd-cyan); color:#142b53; }
+  #pf-developers .pfd-button svg { width:17px; height:17px; }
+  #pf-developers a:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+  #pf-developers :is(.pfd-button,.pfd-linkedin):active { transform:translateY(1px); }
+  #pf-developers .pfd-section { position:relative; margin-top:clamp(24px,3.5vw,52px); padding-block:var(--pfd-space); }
+  #pf-developers .pfd-divider { position:absolute; top:0; inset-inline:var(--pfd-gutter); height:1px; border:0; border-radius:0; background:rgba(225,239,255,.48); transform-origin:center; pointer-events:none; }
+  #pf-developers[data-divider-ready] .pfd-divider { transform:scaleX(0); transition:transform .8s cubic-bezier(.22,1,.36,1); }
+  #pf-developers[data-divider-ready] .pfd-divider[data-revealed] { transform:scaleX(1); }
+  #pf-developers #pfd-team { scroll-margin-top:calc(var(--pf-header-h,86px) + 20px); }
+  #pf-developers h2 { font-size:clamp(1.75rem,2.4vw,2.55rem); line-height:1.18; letter-spacing:-.025em; }
+  #pf-developers .pfd-heading { margin-bottom:clamp(26px,4vw,48px); }
+  #pf-developers .pfd-heading h2, #pf-developers .pfd-story h2 { margin-top:12px; }
+  #pf-developers .pfd-team { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(28px,4vw,64px); align-items:stretch; }
+  #pf-developers .pfd-member { display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+  #pf-developers .pfd-member-mark { display:grid; place-items:center; width:50px; height:50px; margin-bottom:20px; border-radius:12px; background:rgba(185,232,255,.09); color:var(--pfd-cyan); }
+  #pf-developers .pfd-member-mark svg { width:28px; height:28px; }
+  #pf-developers .pfd-role { color:var(--pfd-cyan); font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+  #pf-developers .pfd-member h3 { font-size:clamp(1.25rem,1.9vw,1.7rem); line-height:1.25; margin:8px 0; }
+  #pf-developers .pfd-specialty { font-size:.92rem; font-weight:700; }
+  #pf-developers .pfd-bio { max-width:45ch; font-size:.94rem; line-height:1.7; margin:12px 0 20px; }
+  #pf-developers .pfd-linkedin { margin-top:auto; color:#fff; border-color:rgba(228,241,255,.5); background:rgba(255,255,255,.06); }
+  #pf-developers .pfd-linkedin img { display:block; width:20px; height:20px; object-fit:contain; flex:none; }
+  #pf-developers .pfd-story-layout { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:start; gap:clamp(30px,5vw,84px); }
+  #pf-developers .pfd-story-heading, #pf-developers .pfd-story-copy { min-width:0; }
+  #pf-developers .pfd-story-copy p { max-width:76ch; font-size:clamp(.96rem,1.1vw,1.06rem); line-height:1.75; }
+  #pf-developers .pfd-story-copy p+p { margin-top:16px; }
+  #pf-developers .pfd-story-copy strong { color:#fff; }
+  #pf-developers .pfd-story-copy h3 { font-size:1.1rem; margin:26px 0 9px; line-height:1.35; }
+  #pf-developers .pfd-closing-inner { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+  #pf-developers .pfd-closing-icon { color:var(--pfd-cyan); margin-bottom:2px; }
+  #pf-developers .pfd-closing-icon svg { width:38px; height:38px; }
+  @media (max-width:1000px) {
+    #pf-developers .pfd-story-layout { grid-template-columns:minmax(0,1fr); gap:28px; }
   }
-
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  @media (max-width:760px) {
+    #pf-developers .pfd-hero { grid-template-columns:minmax(0,1fr); gap:24px; padding-block:24px 30px; }
+    #pf-developers .pfd-hero-art { grid-row:1; }
+    #pf-developers .pfd-hero-art svg { width:min(66%,210px); }
+    #pf-developers .pfd-hero-copy { text-align:center; }
+    #pf-developers .pfd-hero-copy p { margin-inline:auto; }
+    #pf-developers .pfd-team { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
-
-  /* Floating card effect */
-  .card-float {
-    animation: floaty 6.5s ease-in-out infinite;
+  @media (max-width:600px) {
+    #pf-developers { --pfd-gutter:clamp(12px,4vw,22px); --pfd-space:34px; }
+    #pf-developers h1 { font-size:clamp(1.95rem,7vw,2.5rem); }
+    #pf-developers h2 { font-size:clamp(1.65rem,5.6vw,2rem); }
+    #pf-developers .pfd-team { grid-template-columns:minmax(0,1fr); gap:32px; }
+    #pf-developers .pfd-member-mark { width:42px; height:42px; margin-bottom:14px; }
+    #pf-developers .pfd-member-mark svg { width:24px; height:24px; }
+    #pf-developers .pfd-linkedin, #pf-developers .pfd-button { min-height:44px; }
   }
-
-  @keyframes floaty {
-    0%   { transform: translateY(0); }
-    50%  { transform: translateY(-10px); }
-    100% { transform: translateY(0); }
+  @media (hover:hover) and (pointer:fine) {
+    #pf-developers .pfd-primary:hover { background:#e0f5ff; }
+    #pf-developers .pfd-linkedin:hover { background:rgba(255,255,255,.13); border-color:var(--pfd-cyan); }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card-float {
-      animation: none !important;
-    }
+  @media (prefers-reduced-motion:reduce) {
+    #main-content:has(> div > #pf-developers) { opacity:1!important; transform:none!important; transition:none!important; }
+    #pf-developers *, #pf-developers *::before, #pf-developers *::after { animation:none!important; transition:none!important; }
+    #pf-developers[data-divider-ready] .pfd-divider { transform:none!important; }
+    #pf-developers :is(.pfd-button,.pfd-linkedin):active { transform:none; }
   }
 </style>
-
-<!-- Modern Divider -->
-<div class="relative w-full flex justify-center my-12 sm:my-16 md:my-24">
-  <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-  <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md">
-    Our Developers
-  </span>
-</div>
-
-<!-- ================= Developers / Team Section ================= -->
-<section class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-16 text-center sm:text-left">
-
-  <!-- Card: Dr. Wajid -->
-  <div class="dev-card shimmer shimmer-blue tilt relative rounded-3xl overflow-hidden scroll-fade h-full">
-    <div
-      class="tilt-inner relative rounded-3xl p-6 flex flex-col bg-blue-600/40 backdrop-blur-md text-white shadow-lg border border-white/10 h-full transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-      <h2
-        class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 text-xl sm:text-2xl font-extrabold mb-2 tracking-wide">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-300" fill="none" viewBox="0 0 24 24"
-             stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        Dr. Wajid Aalam
-      </h2>
-      <p class="text-sm sm:text-base leading-relaxed mb-4 text-center sm:text-left">
-        Visionary mentor &amp; <span class="font-semibold text-blue-200">AI Innovator</span>, guiding breakthroughs in
-        machine learning and inspiring future researchers.
-      </p>
-
-      <a href="https://www.linkedin.com/in/sdwjd51/" target="_blank" rel="noopener noreferrer"
-         class="mt-auto inline-flex items-center justify-center gap-2 px-3 py-2 mx-auto sm:mx-0 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition">
-        <img src="{{ url_for('static', filename='Images/linkedin.png') }}" alt="LinkedIn profile"
-             class="w-5 h-5 object-contain" loading="lazy" decoding="async" />
-        <span class="text-blue-100">LinkedIn</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Card: Amir -->
-  <div class="dev-card shimmer shimmer-green tilt relative rounded-3xl overflow-hidden scroll-fade h-full">
-    <div
-      class="tilt-inner relative rounded-3xl p-6 flex flex-col bg-green-600/40 backdrop-blur-md text-white shadow-lg border border-white/10 h-full transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-      <h2
-        class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 text-xl sm:text-2xl font-extrabold mb-2 tracking-wide">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-300" fill="none" viewBox="0 0 24 24"
-             stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-        Amir Mushtaq
-      </h2>
-      <p class="text-sm sm:text-base leading-relaxed mb-4 text-center sm:text-left">
-        <span class="font-semibold text-green-200">Code Craftsman</span> building scalable AI systems with precision,
-        clean design, and forward-thinking solutions.
-      </p>
-
-      <a href="https://www.linkedin.com/in/idaretoshare" target="_blank" rel="noopener noreferrer"
-         class="mt-auto inline-flex items-center justify-center gap-2 px-3 py-2 mx-auto sm:mx-0 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition">
-        <img src="{{ url_for('static', filename='Images/linkedin.png') }}" alt="LinkedIn profile"
-             class="w-5 h-5 object-contain" loading="lazy" decoding="async" />
-        <span class="text-green-100">LinkedIn</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Card: Abrar -->
-  <div class="dev-card shimmer shimmer-pink tilt relative rounded-3xl overflow-hidden scroll-fade h-full">
-    <div
-      class="tilt-inner relative rounded-3xl p-6 flex flex-col bg-pink-600/40 backdrop-blur-md text-white shadow-lg border border-white/10 h-full transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-      <h2
-        class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 text-xl sm:text-2xl font-extrabold mb-2 tracking-wide">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-pink-300" fill="none" viewBox="0 0 24 24"
-             stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 6h16M4 12h16M4 18h16M4 6v12a2 2 0 002 2h12a2 2 0 002-2V6" />
-        </svg>
-        Abrar Ahmad
-      </h2>
-      <p class="text-sm sm:text-base leading-relaxed mb-4 text-center sm:text-left">
-        <span class="font-semibold text-pink-200">Data Engineer</span> shaping data into actionable insights,
-        architecting systems, and enhancing AI performance.
-      </p>
-
-      <a href="https://www.linkedin.com/in/siyran-shafi/" target="_blank" rel="noopener noreferrer"
-         class="mt-auto inline-flex items-center justify-center gap-2 px-3 py-2 mx-auto sm:mx-0 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition">
-        <img src="{{ url_for('static', filename='Images/linkedin.png') }}" alt="LinkedIn profile"
-             class="w-5 h-5 object-contain" loading="lazy" decoding="async" />
-        <span class="text-pink-100">LinkedIn</span>
-      </a>
-    </div>
-  </div>
-
-</section>
-
-<!-- Modern Divider -->
-<div class="relative w-full flex justify-center my-12 sm:my-16 md:my-24">
-  <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-  <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md">
-    Our Story
-  </span>
-</div>
-
-<!-- Narrative Section -->
-<section class="relative max-w-4xl mx-auto text-justify leading-relaxed space-y-5 
-                text-[0.75rem] sm:text-sm md:text-base lg:text-[0.95rem] 
-                scroll-fade animate-slide-up-delay-2 
-                rounded-[2rem] overflow-hidden 
-                shadow-lg transition-all duration-500 hover:shadow-2xl">
-
-  <!-- Outer Animated Gradient Border -->
-  <div class="absolute inset-0 rounded-[2rem] p-[2px] pointer-events-none z-0">
-    <div class="w-full h-full rounded-[2rem] bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 animate-border"></div>
-  </div>
-
-  <!-- Inner Content Wrapper -->
-  <div class="relative z-10 rounded-[2rem] bg-blue-900/30 backdrop-blur-xl p-6 sm:p-8 lg:p-10">
-    <div class="rounded-[1.8rem] bg-blue-900/40 p-4 sm:p-6 lg:p-8 border border-white/10">
-      <p>
-        The <span
-          class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">PersonFinder</span>
-        app is the result of a collaborative effort by a dedicated team from the
-        <em>Centre for Artificial Intelligence at the Islamic University of Science and Technology (IUST), Awantipora,
-          Jammu &amp; Kashmir</em>.
-        Designed to help families locate missing or elderly loved ones quickly and safely, the platform combines AI,
-        facial recognition, and predictive analytics.
-      </p>
-      <p>
-        The idea for <span
-          class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">PersonFinder</span>
-        was conceived by <strong>Dr. Wajid Aalam</strong>, who envisioned a platform that could leverage AI to enable
-        faster, more accurate searches while keeping privacy at the forefront.
-      </p>
-      <p>
-        Under his supervision, <strong>Amir Mushtaq</strong> and <strong>Abrar Ahmad</strong> developed the application,
-        contributing expertise in ML, programming, and software architecture—ensuring the system is reliable, scalable,
-        and intuitive.
-      </p>
-      <p>
-        A robust facial recognition pipeline was implemented, capable of matching individuals against verified records
-        with high accuracy. Predictive analytics further guide searches and prioritize leads. These features were
-        refined iteratively for speed and usability.
-      </p>
-      <p>
-        Privacy and security were treated as first-class requirements with encrypted data handling, access controls, and
-        ethical safeguards to protect user confidentiality.
-      </p>
-      <p>
-        The project also incorporated feedback from stakeholders, which led to improvements in usability, search
-        filters, and notifications. This ensured the platform remained practical and community-driven.
-      </p>
-      <p>
-        In summary, <span
-          class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">PersonFinder</span>
-        emerged as a vision by <strong>Dr. Wajid Aalam</strong> and was transformed into a working, community-focused
-        platform through the efforts of <strong>Amir Mushtaq</strong> and <strong>Abrar Ahmad</strong>.
-        Together, they delivered a solution that combines AI innovation with empathy and responsibility.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- Credits Divider -->
-<div class="relative w-full flex justify-center my-12 sm:my-16 md:my-24">
-  <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-  <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md">
-    Credits
-  </span>
-</div>
-
-<!-- Credits Card -->
-<div class="credits-card card-base card-float relative max-w-4xl mx-auto mb-16 shimmer scroll-fade tilt">
-  <div class="rounded-3xl overflow-hidden shadow-lg border border-blue-400/20
-              bg-blue-900/40 backdrop-blur supports-[backdrop-filter]:backdrop-blur
-              ring-1 ring-white/10 text-white tilt-inner page-slide relative">
-
-    <!-- Decorative dots overlay -->
-    <div class="absolute inset-0 pointer-events-none opacity-[.08]"
-         style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-    <!-- Top bar -->
-    <div class="relative z-10 px-6 pt-6 text-center">
-      <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/10">
-        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400/90"></span>
-        <span class="text-[10px] uppercase tracking-wider text-white/80">Project Credits</span>
-      </div>
-    </div>
-
-    <!-- Body -->
-    <div class="relative z-10 px-6 pb-6 mt-4">
-      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Concept & Supervision -->
-        <div
-          class="group flex flex-col items-center text-center gap-3 rounded-2xl bg-white/5 p-5 border border-white/10 scroll-fade focus-within:ring-2 focus-within:ring-emerald-300/40 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-xl"
-          role="group" aria-labelledby="credit-concept-title" tabindex="0">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 ring-1 ring-emerald-300/30">
-            <svg class="h-5 w-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 aria-hidden="true">
-              <path stroke-width="1.5" d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="12" cy="12" r="9" stroke-width="1.5" />
-            </svg>
-          </div>
-          <dt id="credit-concept-title" class="text-sm font-medium text-white/90">Concept &amp; Supervision</dt>
-          <dd class="text-sm text-white/80">Dr. Wajid Aalam</dd>
-        </div>
-
-        <!-- Development -->
-        <div
-          class="group flex flex-col items-center text-center gap-3 rounded-2xl bg-white/5 p-5 border border-white/10 scroll-fade focus-within:ring-2 focus-within:ring-sky-300/40 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-xl"
-          role="group" aria-labelledby="credit-dev-title" tabindex="0">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/10 ring-1 ring-sky-300/30">
-            <svg class="h-5 w-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-              <path stroke-width="1.5" d="M8 7l-5 5 5 5M16 7l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <dt id="credit-dev-title" class="text-sm font-medium text-white/90">Development</dt>
-          <dd class="text-sm text-white/80">Amir Mushtaq &amp; Abrar Ahmad</dd>
-        </div>
-
-        <!-- Institution -->
-        <div
-          class="group flex flex-col items-center text-center gap-3 rounded-2xl bg-white/5 p-5 border border-white/10 sm:col-span-1 scroll-fade focus-within:ring-2 focus-within:ring-violet-300/40 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-xl"
-          role="group" aria-labelledby="credit-inst-title" tabindex="0">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-400/10 ring-1 ring-violet-300/30">
-            <svg class="h-5 w-5 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 aria-hidden="true">
-              <path stroke-width="1.5" d="M3 10l9-6 9 6M4 10v8h16v-8M8 18v-6h8v6" stroke-linecap="round"
-                    stroke-linejoin="round" />
-            </svg>
-          </div>
-          <dt id="credit-inst-title" class="text-sm font-medium text-white/90">Institution</dt>
-          <dd class="text-sm text-white/80">
-            Islamic University of Science &amp; Technology, Awantipora, J&amp;K
-          </dd>
-        </div>
-      </dl>
-    </div>
-  </div>
-</div>
-
-<!-- Credits Card Style -->
-<style>
-  .shimmer {
-    position: relative;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-
-  .shimmer::before {
-    content: "";
-    position: absolute;
-    top: 25%;
-    left: -150%;
-    width: 250%;
-    height: 60%;
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
-    animation: shimmer-diagonal 4s linear infinite;
-    opacity: .28;
-  }
-
-  .shimmer-blue::before {
-    background: linear-gradient(120deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.35), rgba(59, 130, 246, 0.15));
-  }
-
-  .shimmer-green::before {
-    background: linear-gradient(120deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.35), rgba(34, 197, 94, 0.15));
-  }
-
-  .shimmer-pink::before {
-    background: linear-gradient(120deg, rgba(236, 72, 153, 0.15), rgba(236, 72, 153, 0.35), rgba(236, 72, 153, 0.15));
-  }
-
-  @keyframes shimmer-diagonal {
-    0%   { transform: translateX(-150%) rotate(25deg); }
-    100% { transform: translateX(150%)  rotate(25deg); }
-  }
-
-  .credits-card dl > div {
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-
-  .credits-card dl > div:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-  }
-
-  .page-slide {
-    animation: pageSlideIn 0.9s ease-out forwards;
-    opacity: 0;
-    transform: translateY(40px);
-  }
-
-  @keyframes pageSlideIn {
-    to {
-      opacity: 1;
-      transform: translateY(0);
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(() => {
+  const root = document.getElementById('pf-developers');
+  if (!root || root.hasAttribute('data-divider-ready') || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.setAttribute('data-revealed', '');
+      observer.unobserve(entry.target);
     }
-  }
-
-  .scroll-fade {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.7s ease-out;
-  }
-
-  .scroll-fade.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .tilt {
-    perspective: 1000px;
-    transform-style: preserve-3d;
-  }
-
-  .tilt-inner {
-    transition: transform 0.2s ease-out;
-    will-change: transform;
-  }
-
-  /* Floating animation shared with cards */
-  @keyframes floaty {
-    0%   { transform: translateY(0); }
-    50%  { transform: translateY(-10px); }
-    100% { transform: translateY(0); }
-  }
-
-  .dev-card,
-  .credits-card {
-    animation: floaty 6s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  section .dev-card:nth-of-type(1) {
-    animation-duration: 6.5s;
-    animation-delay: .1s;
-  }
-
-  section .dev-card:nth-of-type(2) {
-    animation-duration: 6.2s;
-    animation-delay: .4s;
-  }
-
-  section .dev-card:nth-of-type(3) {
-    animation-duration: 6.8s;
-    animation-delay: .25s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dev-card,
-    .credits-card {
-      animation: none !important;
-    }
-
-    .shimmer::before {
-      animation: none !important;
-    }
-  }
-
-  .dev-card .tilt-inner:hover,
-  .credits-card .tilt-inner:hover {
-    transform: translateZ(0);
-    will-change: transform;
-  }
-
-  @keyframes borderShift {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  .animate-border {
-    background-size: 300% 300%;
-    animation: borderShift 8s ease infinite;
-  }
-</style>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Scroll fade-in
-    const faders = document.querySelectorAll(".scroll-fade");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("show");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.2 });
-
-    faders.forEach(fader => observer.observe(fader));
-
-    // Tilt interaction (respect reduced motion)
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tiltCards = document.querySelectorAll(".tilt");
-
-    if (!prefersReduced) {
-      tiltCards.forEach(card => {
-        const inner = card.querySelector(".tilt-inner") || card;
-
-        card.addEventListener("mousemove", e => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const midX = rect.width / 2;
-          const midY = rect.height / 2;
-
-          const rotateX = ((y - midY) / midY) * 6;
-          const rotateY = ((x - midX) / midX) * 6;
-
-          inner.style.transform = `rotateX(${-rotateX}deg) rotateY(${rotateY}deg)`;
-        });
-
-        card.addEventListener("mouseleave", () => {
-          inner.style.transform = "rotateX(0deg) rotateY(0deg)";
-        });
-
-        card.addEventListener("focusin", () => card.classList.add("ring-2", "ring-white/20"));
-        card.addEventListener("focusout", () => card.classList.remove("ring-2", "ring-white/20"));
-      });
-    }
-  });
+  }, { threshold:0 });
+  root.setAttribute('data-divider-ready', '');
+  root.querySelectorAll('.pfd-divider').forEach(divider => observer.observe(divider));
+})();
 </script>
-
 {% endblock %}

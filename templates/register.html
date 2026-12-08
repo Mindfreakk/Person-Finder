@@ -1,1506 +1,398 @@
 {% extends "base.html" %}
-
 {% block title %}Register - PersonFinder{% endblock %}
-
 {% block content %}
-<div class="w-full overflow-x-hidden">
-  {# protect against horizontal scroll #}
-  <div class="flex flex-col items-center w-full px-4 sm:px-6 lg:px-8 py-10 animate-page-enter mt-12 md:mt-20">
-    
-    <!-- Heading Card -->
-    <div class="w-full flex justify-center mt-16">
-      <div class="card-base card-float rounded-2xl border border-blue-400/20 bg-blue-900/40 backdrop-blur p-5 sm:p-6 shadow-xl relative overflow-hidden max-w-3xl text-center">
-        <!-- Decorative dots overlay -->
-        <div
-          class="absolute inset-0 pointer-events-none opacity-[.08]"
-          style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 20px 20px;"
-        ></div>
-
-        <!-- Heading -->
-        <div class="relative z-10 max-w-2xl mx-auto mb-2">
-          <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-3">
-            Register a Missing Person
-          </h2>
-          <p class="mx-auto text-xs sm:text-sm md:text-base text-center font-semibold leading-relaxed text-blue-100/90">
-            <span class="text-blue-400">Fill in the details</span>
-            <span class="text-purple-400">and upload a photo</span>
-            <span class="text-pink-400">to add a person to the database.</span>
-            <br>
-            <span class="bg-gradient-to-r from-green-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent font-semibold animate-gradient">
-              Ensure all information
-            </span>
-            <span class="bg-gradient-to-r from-green-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent font-semibold animate-gradient">
-              provided is accurate
-            </span>
-            <span class="bg-gradient-to-r from-green-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent font-semibold animate-gradient">
-              to assist with proper identification.
-            </span>
-          </p>
-        </div>
-      </div>
+{# The base template owns fixed-header clearance and outer page padding. #}
+{% macro field(id, label, placeholder, error='', type='text', options=none, wide=false) %}
+  <div class="pfr-field{% if wide %} pfr-wide{% endif %}">
+    <label for="{{ id }}">{{ label }}{% if error %} <span class="pfr-required" aria-hidden="true">*</span>{% endif %}</label>
+    <div class="pfr-control">
+      {% if options %}
+        <select id="{{ id }}" name="{{ id }}" class="pfr-input"{% if error %} required aria-describedby="{{ id }}_error"{% endif %}>
+          <option value="">Select</option>
+          {% for option in options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}
+        </select>
+      {% else %}
+        <input id="{{ id }}" name="{{ id }}" type="{{ type }}" placeholder="{{ placeholder }}" class="pfr-input"{% if error %} required aria-describedby="{{ id }}_error"{% endif %}>
+      {% endif %}
+      <span id="{{ id }}_check" class="pfr-check" hidden aria-hidden="true">✓</span>
     </div>
+    {% if error %}<p id="{{ id }}_error" class="pfr-error" hidden>{{ error }}</p>{% endif %}
+  </div>
+{% endmacro %}
 
-    <style>
-    /* Match About page styles */
-    .animate-gradient {
-      background-size: 200% 200%;
-      animation: gradientShift 6s ease infinite;
-    }
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
+<div id="pf-register" class="pfr" data-register-version="architect-v2">
+  <header class="pfr-intro">
+    <span class="pfr-eyebrow">PERSONFINDER / REGISTRATION</span>
+    <h1>Register a <span>Missing Person</span></h1>
+    <p>Provide accurate details and a clear photograph to support the search and identification of a missing person.</p>
+  </header>
 
-    /* Floating card effect */
-    .card-float {
-      animation: floaty 6.5s ease-in-out infinite;
-    }
-    @keyframes floaty {
-      0% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-      100% { transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .card-float { animation: none !important; }
-    }
-    </style>
-
-    <!-- Divider: Form -->
-    <div class="relative w-full flex justify-center my-8 sm:my-10">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Register Now
-      </span>
-    </div>
-
-    <!-- Registration Form -->
-    <form method="POST" enctype="multipart/form-data" class="w-full max-w-2xl space-y-6" id="register_form" novalidate>
-      <!-- Section Heading -->
-      <h3 class="text-2xl sm:text-3xl font-extrabold text-center mb-2 flex items-center justify-center gap-2 text-gray-200">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-indigo-400 drop-shadow-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87
-               M16 11a4 4 0 10-8 0 4 4 0 008 0z"
-          />
-        </svg>
-        Missing Person Details
-      </h3>
-
-      <div class="w-full border-t border-white/20 my-2"></div>
-
-      <!-- Photo Upload -->
-      <div class="flex flex-col items-center">
-        <!-- file input + hidden base64 input -->
-        <input
-          type="file"
-          id="photo"
-          name="photo"
-          accept="image/jpeg,image/png,image/webp,image/*"
-          class="hidden"
-          aria-label="Upload photo of the missing person"
-        >
+  <form id="register_form" method="POST" enctype="multipart/form-data" data-recaptcha-site-key="{{ RECAPTCHA_SITE_KEY|default('')|e }}" novalidate>
+    <section class="pfr-section" aria-labelledby="pfr-person-title">
+      <div class="pfr-section-heading"><span class="pfr-step" aria-hidden="true">01</span><div><h2 id="pfr-person-title">Missing Person Details</h2><p class="pfr-muted pfr-small">Add a photograph and the person’s identifying details.</p></div></div>
+      <div class="pfr-person-layout">
+      <div class="pfr-photo">
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/*" class="sr-only" aria-label="Upload photo of the missing person" aria-describedby="pfr-photo-hint photo_error" aria-required="true">
         <input type="hidden" id="photo_input" name="photo_input">
-
-        <!-- Upload + Tooltip (no webcam) -->
-        <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center relative">
-          <div class="flex flex-col items-center gap-2">
-            <!-- Upload -->
-            <label
-              for="photo"
-              id="upload_label"
-              class="cursor-pointer w-full sm:w-48 text-center px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500
-                     hover:from-teal-500 hover:via-cyan-500 hover:to-blue-500 text-white font-medium shadow-md
-                     transition transform hover:scale-105"
-            >
-              Upload Photo <span class="text-red-400">*</span>
-            </label>
-
-            <!-- Tooltip trigger (mobile) -->
-            <div class="relative flex justify-center sm:hidden">
-              <button
-                type="button"
-                id="search_info_btn_mobile"
-                aria-label="Upload Info"
-                class="h-5 w-5 text-gray-400 hover:text-blue-400 focus:outline-none relative"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                  />
-                </svg>
-              </button>
-              <!-- Tooltip (will be floated via JS) -->
-              <span id="search_info_tip_mobile" role="tooltip" class="tooltip theme-dark">
-                For optimal results, please upload a high-quality, front-facing photo.
-              </span>
-            </div>
-          </div>
-
-          <!-- Tooltip trigger (desktop) -->
-          <div class="relative hidden sm:flex justify-center">
-            <button
-              type="button"
-              id="search_info_btn"
-              aria-label="Upload Info"
-              class="h-5 w-5 text-gray-400 hover:text-blue-400 focus:outline-none relative"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                />
-              </svg>
-            </button>
-            <span id="search_info_tip" role="tooltip" class="tooltip theme-dark">
-              For optimal results, please upload a high-quality, front-facing photo.
-            </span>
-          </div>
+        <div class="pfr-photo-guide">
+          <div class="pfr-photo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-1a6 6 0 0 1 12 0v1"/></svg></div>
+          <div><h3>Person’s photograph</h3><p id="pfr-photo-hint" class="pfr-muted pfr-small">Use a clear, front-facing photo in JPG, PNG or WebP format.</p></div>
         </div>
-
-        <!-- Photo Preview -->
-        <div id="photo_preview_container" class="hidden w-full flex justify-center mt-4 relative">
-          <img
-            id="photo_preview"
-            alt="Photo Preview"
-            class="max-h-56 rounded-xl shadow-md border border-gray-500/30 object-contain"
-          />
-          <button
-            type="button"
-            onclick="clearPhoto()"
-            class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-md shadow-md"
-          >
-            ✕
-          </button>
-          <span
-            id="photo_check"
-            class="hidden absolute top-2 left-2 text-green-500 text-2xl font-bold"
-          >✔</span>
+        <div class="pfr-photo-action">
+        <label for="photo" id="upload_label" class="pfr-button pfr-upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+          <span id="pfr-upload-text">Upload Photo</span><span class="pfr-required" aria-hidden="true">*</span>
+        </label>
+        <p id="pfr-photo-status" class="pfr-small" role="status" aria-live="polite"></p>
         </div>
-
-        <!-- Error Message -->
-        <p id="photo_error" class="text-red-400 text-sm mt-2 hidden" role="alert">
-          Photo is required. Please upload a file.
-        </p>
+        <div id="photo_preview_container" class="pfr-preview" hidden>
+          <img id="photo_preview" alt="Selected photo preview">
+          <div class="pfr-preview-tools"><span id="photo_check" class="pfr-preview-check">✓ Selected</span><button id="pfr-clear-photo" class="pfr-remove" type="button" aria-label="Remove selected photo">Remove</button></div>
+        </div>
+        <p id="photo_error" class="pfr-error" role="alert" hidden></p>
       </div>
-
-      <div class="w-full border-t border-white/20 my-2"></div>
-
-      <!-- Person Details -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Full Name -->
-        <div class="relative">
-          <label for="full_name" class="block font-medium mb-1 text-gray-200">Full Name</label>
-          <input
-            type="text"
-            id="full_name"
-            name="full_name"
-            placeholder="e.g. John Doe"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="full_name_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="full_name_error" class="text-red-400 text-xs mt-1 hidden">Full name is required.</p>
-        </div>
-
-        <!-- Age -->
-        <div class="relative">
-          <label for="age" class="block font-medium mb-1 text-gray-200">Age</label>
-          <input
-            type="number"
-            id="age"
-            name="age"
-            placeholder="e.g. 30"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="age_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="age_error" class="text-red-400 text-xs mt-1 hidden">Age is required.</p>
-        </div>
-
-        <!-- Gender -->
-        <div class="relative">
-          <label for="gender" class="block font-medium mb-1 text-gray-200">Gender</label>
-          <div class="relative">
-            <select
-              id="gender"
-              name="gender"
-              required
-              class="w-full appearance-none px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                     focus:ring-2 focus:ring-purple-500 focus:outline-none"
-            >
-              <option value="">Select</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">▼</span>
-          </div>
-          <span
-            id="gender_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="gender_error" class="text-red-400 text-xs mt-1 hidden">Please select a gender.</p>
-        </div>
-
-        <!-- Guardian Name -->
-        <div class="relative">
-          <label for="guardian_name" class="block font-medium mb-1 text-gray-200">Guardian Name</label>
-          <input
-            type="text"
-            id="guardian_name"
-            name="guardian_name"
-            placeholder="e.g. Jane Doe"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="guardian_name_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="guardian_name_error" class="text-red-400 text-xs mt-1 hidden">Guardian name is required.</p>
-        </div>
-
-        <!-- Guardian Phone -->
-        <div class="relative">
-          <label for="phone_number" class="block font-medium mb-1 text-gray-200">Guardian Phone</label>
-          <input
-            type="text"
-            id="phone_number"
-            name="phone_number"
-            placeholder="e.g. +1234567890"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="phone_number_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="phone_number_error" class="text-red-400 text-xs mt-1 hidden">Phone number is required.</p>
-        </div>
-
-        <!-- Address -->
-        <div class="relative">
-          <label for="address" class="block font-medium mb-1 text-gray-200">Address</label>
-          <input
-            type="text"
-            id="address"
-            name="address"
-            placeholder="e.g. City, Country"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="address_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="address_error" class="text-red-400 text-xs mt-1 hidden">Address is required.</p>
-        </div>
-
-        <!-- Last Seen (optional) -->
-        <div class="relative md:col-span-2">
-          <label for="last_seen" class="block font-medium mb-1 text-gray-200">Last Seen (optional)</label>
-          <input
-            type="text"
-            id="last_seen"
-            name="last_seen"
-            placeholder="e.g. Street, City, DD-MM-YYYY"
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="last_seen_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-        </div>
+      <div class="pfr-fields pfr-person-fields">
+        {{ field('full_name', 'Full Name', 'e.g. John Doe', 'Full name is required.', wide=true) }}
+        {{ field('age', 'Age', 'e.g. 30', 'Enter a valid age.', type='number') }}
+        {{ field('gender', 'Gender', '', 'Please select a gender.', options=['Male','Female','Other']) }}
+        {{ field('guardian_name', 'Guardian Name', 'e.g. Jane Doe', 'Guardian name is required.') }}
+        {{ field('phone_number', 'Guardian Phone', 'e.g. +1234567890', 'Phone number is required.', type='tel') }}
+        {{ field('address', 'Address', 'e.g. City, Country', 'Address is required.', wide=true) }}
+        {{ field('last_seen', 'Last Seen (optional)', 'e.g. Street, City, DD-MM-YYYY', wide=true) }}
       </div>
+      </div>
+    </section>
 
-      <!-- Divider before Registered By -->
-      <div class="w-full border-t border-white/20 my-6"></div>
+    <section class="pfr-section" aria-labelledby="pfr-registrant-title">
+      <div class="pfr-section-heading"><span class="pfr-step" aria-hidden="true">02</span><div><h2 id="pfr-registrant-title">Registered By</h2><p class="pfr-muted pfr-small">Provide the contact details of the person registering this case.</p></div></div>
+      <div class="pfr-guardian">
+        <label class="pfr-choice"><input type="checkbox" id="same_as_guardian" aria-describedby="pfr-guardian-hint"><span>Same as Guardian</span></label>
+        <p id="pfr-guardian-hint" class="pfr-muted pfr-small">Automatically fill and lock the guardian's name, phone number and relation.</p>
+      </div>
+      <div class="pfr-fields pfr-registrant">
+        {{ field('registered_by_name', 'Name', 'Full Name', 'Your name is required.') }}
+        {{ field('registered_by_phone', 'Phone Number', 'e.g. 9876543210', 'Your phone number is required.', type='tel') }}
+        {{ field('registered_by_relation', 'Relation', 'e.g. Parent, Sibling', 'Relation is required.') }}
+      </div>
+    </section>
 
-      <!-- Registered By Heading + Checkbox with Tooltip -->
-      <div class="flex items-center justify-between gap-4 mb-2">
-        <h3 class="text-lg font-bold text-gray-200 flex items-center gap-2">
-          👤 Registered By
-        </h3>
-
-        <!-- Checkbox + Info -->
-        <label class="flex items-center gap-2 text-sm font-normal cursor-pointer relative">
-          <input
-            type="checkbox"
-            id="same_as_guardian"
-            class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-          >
-          <span class="text-gray-200">Same as Guardian</span>
-
-          <!-- Info button + tooltip -->
-          <span class="relative ml-3 inline-flex items-center justify-center">
-            <button
-              type="button"
-              id="info-btn"
-              aria-label="Info about Same as Guardian"
-              class="h-5 w-5 text-gray-400 hover:text-blue-400 focus:outline-none"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                />
-              </svg>
-            </button>
-
-            <span id="info-tooltip" role="tooltip" class="tooltip theme-dark">
-              If selected, the Guardian's Name and Phone Number will be automatically filled and locked.
-            </span>
-          </span>
+    <section class="pfr-section" aria-labelledby="pfr-consent-title">
+      <div class="pfr-section-heading"><span class="pfr-step" aria-hidden="true">03</span><div><h2 id="pfr-consent-title">Review &amp; Consent</h2><p class="pfr-muted pfr-small">Review the information and confirm your agreement before submitting.</p></div></div>
+      <div class="pfr-consent">
+        <div class="pfr-consent-copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div><h3>Consent for registration</h3><p id="pfr-agreement-description">I confirm that the information and photo provided are accurate and may be used for identification and registration purposes, in accordance with the <a href="{{ url_for('privacy_policy') }}">Privacy Policy</a> and <a href="{{ url_for('terms') }}">Terms of Service</a> of PersonFinder.</p></div>
+        </div>
+        <label for="agreement" class="pfr-agree-label">
+          <input type="checkbox" id="agreement" name="agreement" required aria-describedby="pfr-agreement-description agreement_error">
+          <span>I agree to the terms above.</span>
+          <svg class="pfr-consent-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
         </label>
       </div>
-
-      <!-- Registered By Fields -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="relative">
-          <label for="registered_by_name" class="block font-medium mb-1 text-gray-200">Name</label>
-          <input
-            type="text"
-            id="registered_by_name"
-            name="registered_by_name"
-            placeholder="Full Name"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="registered_by_name_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="registered_by_name_error" class="text-red-400 text-xs mt-1 hidden">Your name is required.</p>
-        </div>
-
-        <div class="relative">
-          <label for="registered_by_phone" class="block font-medium mb-1 text-gray-200">Phone Number</label>
-          <input
-            type="text"
-            id="registered_by_phone"
-            name="registered_by_phone"
-            placeholder="e.g., 9876543210"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="registered_by_phone_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="registered_by_phone_error" class="text-red-400 text-xs mt-1 hidden">Your phone number is required.</p>
-        </div>
-
-        <div class="relative">
-          <label for="registered_by_relation" class="block font-medium mb-1 text-gray-200">Relation</label>
-          <input
-            type="text"
-            id="registered_by_relation"
-            name="registered_by_relation"
-            placeholder="e.g. Parent, Sibling"
-            required
-            class="w-full px-4 py-2 rounded-xl bg-white/10 text-white border border-gray-500/30
-                   focus:ring-2 focus:ring-purple-500 focus:outline-none"
-          />
-          <span
-            id="registered_by_relation_check"
-            class="hidden absolute right-3 top-[46px] -translate-y-1/2 text-green-500 text-xl font-bold"
-          >✔</span>
-          <p id="registered_by_relation_error" class="text-red-400 text-xs mt-1 hidden">Relation is required.</p>
-        </div>
-      </div>
-
-      <!-- Divider before Agreement -->
-      <div class="w-full border-t border-white/20 my-6"></div>
-
-      <!-- Agreement Block -->
-      <div class="mt-2 relative">
-        <div class="flex items-start gap-3">
-          <input
-            type="checkbox"
-            id="agreement"
-            name="agreement"
-            class="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 shrink-0"
-          >
-          <label for="agreement" class="flex-1">
-            <span class="block text-[0.78rem] sm:text-[0.86rem] md:text-sm leading-6 text-gray-200 font-sans">
-              I confirm that the information and photo provided are accurate and may be used for identification and registration purposes,
-              in accordance with the
-              <a
-                href="{{ url_for('privacy_policy') }}"
-                class="text-blue-300 hover:text-blue-200 underline underline-offset-2"
-              >Privacy Policy</a>
-              and
-              <a
-                href="{{ url_for('terms') }}"
-                class="text-blue-300 hover:text-blue-200 underline underline-offset-2"
-              >Terms of Service</a>
-              of
-              <span class="font-extrabold tracking-wider bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-                PersonFinder
-              </span>.
-            </span>
-          </label>
-
-          <!-- Agreement info button + tooltip -->
-          <span class="relative inline-flex items-center">
-            <button
-              type="button"
-              id="agreement_info_btn"
-              class="ml-1 flex items-center justify-center h-5 w-5 text-gray-400 hover:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/40 rounded"
-              aria-label="Agreement info"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                <path
-                  fill-rule="evenodd"
-                  d="M18 10c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8 8 3.582 8 8zm-8-4a1 1 0 100 2 1 1 0
-                     000-2zm-1 4a1 1 0 012 0v4a1 1 0 11-2
-                     0v-4z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </button>
-
-            <span id="agreement_tooltip" role="tooltip" class="tooltip theme-dark">
-              Please review and accept the terms before submitting the form.
-            </span>
-          </span>
-        </div>
-
-        <!-- Inline agreement error -->
-        <p
-          id="agreement_error"
-          class="text-red-400 text-xs mt-2 hidden"
-          role="alert"
-        >
-          Please review and accept the terms before submitting the form.
-        </p>
-      </div>
-
-      <!-- Divider before Submit -->
-      <div class="w-full border-t border-white/20 my-6"></div>
-
-      <!-- reCAPTCHA v3 response input -->
+      <p id="agreement_error" class="pfr-error" role="alert" hidden>Please review and accept the terms before submitting the form.</p>
       <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-
-      <!-- Submit Button (wrapped in a container card) -->
-      <div class="flex justify-center mt-4">
-        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3 shadow-xl">
-          <button
-            type="button"
-            id="register_btn"
-            class="px-14 py-3 rounded-xl text-white font-semibold text-lg shadow-lg
-                   transform transition hover:scale-105 bg-gradient-to-r from-green-500 to-blue-500
-                   relative overflow-hidden flex items-center justify-center gap-2
-                   w-auto min-w-[220px] max-w-[420px]"
-          >
-            <svg
-              id="register_spinner"
-              class="hidden w-5 h-5 animate-spin spinner-pulse text-white mr-2"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              ></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-              ></path>
-            </svg>
-            <span id="register_text">Register</span>
-            <span class="absolute inset-0 rounded-xl shimmer pointer-events-none"></span>
-          </button>
-        </div>
+      <div class="pfr-submit-area">
+        <button type="submit" id="register_btn" class="pfr-button pfr-submit"><span id="register_spinner" class="pfr-spinner" hidden aria-hidden="true"></span><span id="register_text">Register</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <p id="review_note" class="pfr-muted pfr-small">Please review details before submitting.</p>
+        <p id="pfr-submit-status" class="pfr-error" role="alert" hidden></p>
+        {% if errors|default({}) and errors.get('recaptcha') %}<p class="pfr-error" role="alert">{{ errors['recaptcha'] }}</p>{% endif %}
       </div>
+    </section>
+  </form>
 
-      {% if errors.get("recaptcha") %}
-        <p class="text-red-500 text-xs mt-2 text-center">
-          {{ errors["recaptcha"] }}
-        </p>
-      {% endif %}
+  <aside class="pfr-note" aria-label="Important information">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+    <div><h2>Important information</h2><p>Provide information you are authorized to share. Accurate details and a clear photograph support search and identification. See our <a href="{{ url_for('privacy_policy') }}">Privacy Policy</a> for information about data handling.</p></div>
+  </aside>
+</div>
 
-      <p
-        id="review_note"
-        class="text-xs flex items-center justify-center gap-2 mt-2 opacity-0 transform translate-y-6 transition-all duration-500"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-4 w-4 text-yellow-500"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9
-               4.03-9 9-9 9 4.03 9 9z"
-          />
-        </svg>
-        Please review details before submitting.
-      </p>
+<style{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+/* Registration workspace: responsive to its actual available width, not just the viewport. */
+#pf-register {
+  --pfr-accent:#a9e3ff; --pfr-muted:#dce8ff; --pfr-ink:#162747;
+  --pfr-body:#43536c; --pfr-line:#d4deec; --pfr-blue:#2548a8;
+  width:100%; max-width:65rem; min-width:0; margin:0 auto;
+  font-family:Arial,Helvetica,sans-serif; text-align:left; color:#fff;
+  container-type:inline-size;
+}
+#pf-register *, #pf-register *::before, #pf-register *::after { box-sizing:border-box; }
+#pf-register [hidden] { display:none!important; }
+#pf-register :is(h1,h2,h3,p,label,span,a) { overflow-wrap:anywhere; }
+#pf-register .pfr-intro { padding:4px 0 clamp(20px,3vw,32px); }
+#pf-register .pfr-eyebrow { display:block; margin-bottom:10px; color:var(--pfr-accent); font-size:.72rem; font-weight:700; letter-spacing:.09em; }
+#pf-register h1 { margin:0; font-size:clamp(1.65rem,3.7vw,2.65rem); line-height:1.14; font-weight:700; letter-spacing:-.025em; color:#fff; }
+#pf-register h1 span { color:var(--pfr-accent); }
+#pf-register .pfr-intro p { max-width:42rem; margin:12px 0 0; color:var(--pfr-muted); font-size:clamp(.9rem,1.5vw,1rem); line-height:1.65; }
+#pf-register form { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(16px,2.4vw,26px); margin:0; }
+#pf-register .pfr-section { min-width:0; padding:clamp(14px,2.6vw,28px); border:1px solid #e2e8f0; border-radius:14px; background:#f9fbff; color:var(--pfr-ink); box-shadow:0 8px 24px rgba(12,22,60,.12); }
+#pf-register .pfr-section-heading { display:grid; grid-template-columns:38px minmax(0,1fr); align-items:start; gap:12px; margin:0 0 22px; padding-bottom:16px; border-bottom:1px solid var(--pfr-line); }
+#pf-register h2 { margin:0; color:var(--pfr-ink); font-size:clamp(1.06rem,2.2vw,1.3rem); line-height:1.3; font-weight:700; }
+#pf-register h3 { margin:0 0 5px; color:var(--pfr-ink); font-size:.96rem; line-height:1.4; font-weight:700; }
+#pf-register .pfr-step { display:grid; place-items:center; width:38px; height:38px; border-radius:9px; background:#e3ecff; color:#2348a1; font-size:.84rem; font-weight:700; }
+#pf-register .pfr-small { margin:0; font-size:.84rem; line-height:1.55; }
+#pf-register .pfr-muted { color:var(--pfr-body); }
+#pf-register .pfr-section-heading p { margin-top:5px; }
+#pf-register .pfr-required { color:#b4233c; }
+#pf-register .pfr-person-layout, #pf-register .pfr-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; min-width:0; }
+#pf-register .pfr-field, #pf-register .pfr-control { min-width:0; }
+#pf-register .pfr-field>label { display:block; margin:0 0 7px; color:var(--pfr-ink); font-size:.89rem; font-weight:600; line-height:1.4; }
+/* Validation ticks occupy a dedicated column, never the input text or native select arrow. */
+#pf-register .pfr-control { display:grid; grid-template-columns:minmax(0,1fr) 20px; align-items:center; gap:2px; background:#fff; border:1px solid #bccadd; border-radius:8px; padding-right:7px; transition:border-color .18s,box-shadow .18s; }
+#pf-register .pfr-input { display:block; width:100%; min-width:0; min-height:46px; margin:0; border:0; border-radius:8px; padding:10px 11px; background:transparent; color:#142540; -webkit-text-fill-color:#142540; font:inherit; font-size:16px; line-height:1.4; color-scheme:light; }
+#pf-register .pfr-input::placeholder { color:#65758c; -webkit-text-fill-color:#65758c; opacity:1; }
+#pf-register select option { background:#fff; color:#142540; }
+#pf-register .pfr-input:focus { outline:none; }
+#pf-register .pfr-control:focus-within { border-color:#315ac7; box-shadow:0 0 0 3px #315ac71c; }
+#pf-register .pfr-control:has(.pfr-input[readonly]) { background:#eaf1fc; }
+#pf-register .pfr-control:has(.pfr-input[aria-invalid=true]) { border-color:#c02d46; }
+#pf-register .pfr-check { grid-column:2; grid-row:1; color:#167749; font-weight:700; text-align:center; pointer-events:none; }
+#pf-register .pfr-error { margin:6px 0 0; color:#a61b36; font-size:.84rem; line-height:1.5; }
+#pf-register :is(button,a,input[type=checkbox]):focus-visible, #pf-register #photo:focus-visible~.pfr-photo-action #upload_label { outline:3px solid #3b64d1; outline-offset:3px; }
+#pf-register .pfr-photo { position:relative; display:grid; gap:16px; min-width:0; padding:clamp(12px,2vw,20px); border:1px dashed #93acd4; border-radius:11px; background:#eef4ff; }
+#pf-register #photo { position:absolute; width:1px; height:1px; padding:0; margin:-1px; clip:rect(0,0,0,0); clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+#pf-register .pfr-photo-guide { display:flex; align-items:center; gap:12px; min-width:0; }
+#pf-register .pfr-photo-guide>div:last-child, #pf-register .pfr-consent-copy>div, #pf-register .pfr-note>div { min-width:0; }
+#pf-register .pfr-photo-icon { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:11px; color:#2852ad; background:#dce8ff; }
+#pf-register .pfr-photo-icon svg { width:26px; height:26px; }
+#pf-register .pfr-photo-action { display:grid; gap:7px; min-width:0; text-align:center; }
+#pf-register #pfr-photo-status { color:#23489d; }
+#pf-register #pfr-photo-status:empty { display:none; }
+#pf-register .pfr-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; max-width:100%; padding:11px 14px; border:1px solid transparent; border-radius:8px; background:#2548a8; color:#fff; font:inherit; font-size:.92rem; font-weight:700; line-height:1.35; cursor:pointer; text-align:center; touch-action:manipulation; transition:background-color .18s,box-shadow .18s; }
+#pf-register .pfr-button svg { width:18px; height:18px; flex:none; }
+#pf-register .pfr-upload .pfr-required { color:#ffd6dc; }
+#pf-register .pfr-button:active:not(:disabled) { background:#183a8f; }
+#pf-register .pfr-button:disabled { opacity:.7; cursor:wait; }
+#pf-register .pfr-preview { grid-column:1/-1; min-width:0; width:100%; }
+#pf-register .pfr-preview img { display:block; width:100%; height:clamp(120px,24vw,200px); object-fit:contain; border-radius:8px; background:#dfe9f8; }
+#pf-register .pfr-preview-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+#pf-register .pfr-preview-check { color:#14643e; font-size:.78rem; font-weight:700; }
+#pf-register .pfr-remove { min-height:44px; padding:7px 10px; border:1px solid #e7b8c3; border-radius:7px; background:#fff1f3; color:#9f1239; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+#pf-register .pfr-guardian { display:grid; gap:3px; margin:0 0 18px; padding:10px 14px; border:1px solid #cad9f0; border-radius:9px; background:#eef4ff; }
+#pf-register .pfr-choice, #pf-register .pfr-agree-label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; color:var(--pfr-ink); font-size:.92rem; font-weight:600; line-height:1.5; }
+#pf-register .pfr-choice { width:fit-content; max-width:100%; }
+#pf-register input[type=checkbox] { width:20px; height:20px; flex:none; margin:0; accent-color:#2548a8; cursor:pointer; }
+#pf-register .pfr-consent { min-width:0; border:1px solid var(--pfr-line); border-radius:10px; color:var(--pfr-body); font-size:.9rem; line-height:1.65; }
+#pf-register .pfr-consent-copy { display:flex; align-items:flex-start; gap:12px; padding:16px; }
+#pf-register .pfr-consent-copy>svg { flex:none; width:23px; height:23px; color:#2852ad; }
+#pf-register .pfr-consent p { margin:0; }
+#pf-register .pfr-consent a { color:#224ba6; text-decoration:underline; text-underline-offset:3px; }
+#pf-register .pfr-agree-label { padding:12px 16px; border-top:1px solid var(--pfr-line); border-radius:0 0 9px 9px; background:#eef4ff; }
+#pf-register .pfr-agree-label:has(input:checked) { background:#e7f6ee; }
+#pf-register .pfr-agree-label:has(input[aria-invalid=true]) { box-shadow:inset 0 0 0 1px #c02d46; }
+#pf-register .pfr-consent-check { width:18px; height:18px; flex:none; margin-left:auto; color:#167749; opacity:0; }
+#pf-register .pfr-agree-label:has(input:checked) .pfr-consent-check { opacity:1; }
+#pf-register .pfr-submit-area { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-top:20px; text-align:center; }
+#pf-register .pfr-submit { width:100%; min-height:50px; }
+#pf-register .pfr-spinner { width:18px; height:18px; flex:none; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:pfr-spin .65s linear infinite; }
+#pf-register .pfr-note { margin-top:24px; display:flex; align-items:flex-start; gap:12px; padding:4px 2px; color:#fff; }
+#pf-register .pfr-note svg { width:22px; height:22px; flex:none; color:var(--pfr-accent); }
+#pf-register .pfr-note h2 { color:#fff; font-size:.95rem; }
+#pf-register .pfr-note p { margin:5px 0 0; color:var(--pfr-muted); font-size:.85rem; line-height:1.65; }
+#pf-register .pfr-note a { color:var(--pfr-accent); text-decoration:underline; }
+@keyframes pfr-spin { to { transform:rotate(360deg); } }
+@container (min-width:540px) {
+  #pf-register .pfr-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #pf-register .pfr-wide { grid-column:1/-1; }
+  #pf-register .pfr-submit-area { align-items:flex-start; text-align:left; }
+  #pf-register .pfr-submit { width:min(100%,280px); }
+}
+@container (min-width:760px) {
+  #pf-register .pfr-person-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.7fr); gap:24px; }
+  #pf-register .pfr-photo-guide { flex-direction:column; align-items:center; text-align:center; }
+  #pf-register .pfr-photo-icon { width:64px; height:64px; }
+  #pf-register .pfr-photo-icon svg { width:34px; height:34px; }
+  #pf-register .pfr-registrant { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container (max-width:300px) {
+  #pf-register .pfr-section { padding:12px; }
+  #pf-register .pfr-section-heading { grid-template-columns:32px minmax(0,1fr); gap:8px; }
+  #pf-register .pfr-step { width:32px; height:32px; }
+  #pf-register .pfr-photo-guide { flex-direction:column; align-items:flex-start; }
+  #pf-register .pfr-consent-copy { padding:12px; gap:8px; }
+  #pf-register .pfr-agree-label { padding:12px; gap:8px; }
+}
+@media (hover:hover) and (pointer:fine) {
+  #pf-register .pfr-button:hover:not(:disabled) { background:#193b92; box-shadow:0 5px 12px #193b9222; }
+  #pf-register .pfr-agree-label:hover { background:#dfeaff; }
+}
+@media (prefers-reduced-motion:reduce) { #pf-register, #pf-register * { animation:none!important; transition:none!important; } }
+</style>
 
-      <!-- Load reCAPTCHA v3 (only once, with render param) -->
-      <script src="https://www.google.com/recaptcha/api.js?render={{ RECAPTCHA_SITE_KEY }}" async defer></script>
-    </form>
+<script src="https://www.google.com/recaptcha/api.js?render={{ RECAPTCHA_SITE_KEY }}" async defer></script>
+<script{% if csp_nonce is defined and csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+(() => {
+  'use strict';
+  const form = document.getElementById('register_form');
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = 'true';
+  const $ = id => document.getElementById(id);
+  const photo = $('photo'), encoded = $('photo_input'), preview = $('photo_preview');
+  const photoError = $('photo_error'), photoStatus = $('pfr-photo-status');
+  const same = $('same_as_guardian'), agreement = $('agreement'), button = $('register_btn');
+  const fields = [...form.querySelectorAll('.pfr-input')];
+  const guardianFields = ['registered_by_name','registered_by_phone','registered_by_relation'].map($);
+  const siteKey = form.dataset.recaptchaSiteKey || '';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const targetBytes = 400 * 1024;
+  let showErrors = false, processing = false, submitting = false, photoVersion = 0;
 
-    <!-- Note Divider -->
-    <div class="relative w-full flex justify-center my-16 sm:my-20">
-      <div class="h-px w-3/4 sm:w-2/3 lg:w-1/2 bg-gradient-to-r from-transparent via-gray-400/40 to-transparent"></div>
-      <span class="absolute -top-3 bg-blue-900 text-gray-200 text-xs sm:text-sm px-3 py-1 rounded-full shadow-md tracking-wide">
-        Note
-      </span>
-    </div>
-
-    <!-- Info Box with Floating Icon + Pulse Card -->
-    <div
-      class="info-box bg-indigo-900/40 border border-indigo-500/30 rounded-xl p-6 shadow-lg
-             max-w-2xl mx-auto text-center mb-20 relative animate-slide-in animate-pulse-slow"
-    >
-      <!-- Centering wrapper (handles -translate-x-1/2) -->
-      <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
-        <!-- Inner animated chip (only translateY so X-centering is preserved) -->
-        <div
-          class="pf-float-chip bg-indigo-800 border border-indigo-400/50 text-yellow-300
-                 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md"
-          aria-hidden="true"
-        >
-          ⚠️
-        </div>
-      </div>
-
-      <p class="mt-7 sm:mt-6 text-xs sm:text-sm leading-relaxed text-gray-200">
-        All information provided will only be used for search and identification purposes within
-        <span class="font-semibold bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-          PersonFinder
-        </span>.
-        Your data is stored securely and not shared with third parties.
-        Providing accurate details helps us
-        <span class="text-green-300 font-semibold">reunite families faster</span>.
-      </p>
-    </div>
-
-    <!-- Animations -->
-    <style>
-    /* Slide-in from bottom */
-    @keyframes slideInUp {
-      0%   { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(2px); }
-      60%  { opacity: 1; transform: translateY(-6px) scale(1.01); filter: none; }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+  function setError(element, message) { element.textContent = message; element.hidden = !message; }
+  function validateField(field) {
+    const filled = !!field.value.trim();
+    const valid = (!field.required || filled) && field.validity.valid;
+    const error = $(field.id + '_error'), check = $(field.id + '_check');
+    if (error) error.hidden = valid || !showErrors;
+    if (check) check.hidden = !filled || !valid;
+    field.setAttribute('aria-invalid', String(showErrors && !valid));
+    return valid;
+  }
+  function updatePhotoValidity() {
+    const valid = !processing && !!encoded.value;
+    photo.setAttribute('aria-invalid', String(showErrors && !valid));
+    if (valid) setError(photoError, '');
+    else if (showErrors && !processing && photoError.hidden) setError(photoError, 'Photo is required. Please upload a file.');
+    return valid;
+  }
+  function updateRegisterButtonState() {
+    const validFields = fields.map(validateField).every(Boolean);
+    const validPhoto = updatePhotoValidity();
+    const valid = validFields && validPhoto && agreement.checked;
+    $('agreement_error').hidden = !showErrors || agreement.checked;
+    agreement.setAttribute('aria-invalid', String(showErrors && !agreement.checked));
+    // Keep the button actionable for validation; disable only during active work.
+    button.disabled = submitting || processing;
+    return valid;
+  }
+  function syncGuardian() {
+    if (same.checked) {
+      guardianFields[0].value = $('guardian_name').value;
+      guardianFields[1].value = $('phone_number').value;
+      guardianFields[2].value = 'Guardian';
     }
+    guardianFields.forEach(field => { field.readOnly = same.checked; });
+  }
+  same.addEventListener('change', () => {
+    if (!same.checked) guardianFields.forEach(field => { field.value = ''; });
+    syncGuardian(); updateRegisterButtonState();
+  });
+  form.addEventListener('input', event => {
+    if (event.target.id === 'guardian_name' || event.target.id === 'phone_number') syncGuardian();
+    if (event.target.matches('.pfr-input, #agreement')) updateRegisterButtonState();
+  });
+  form.addEventListener('change', event => {
+    if (event.target.matches('select, #agreement')) updateRegisterButtonState();
+  });
 
-    /* Gentle pulse for the card */
-    @keyframes pulseInOut {
-      0%   { transform: scale(0.985); opacity: 0.9; }
-      50%  { transform: scale(1.015); opacity: 1; }
-      100% { transform: scale(0.985); opacity: 0.9; }
-    }
-
-    /* Float only on Y (so it doesn't fight the -translate-x-1/2 centering) */
-    @keyframes pfTooltipFloatY {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-5px); }
-    }
-
-    /* Apply animations */
-    .animate-slide-in {
-      animation: slideInUp 700ms cubic-bezier(.22,.61,.36,1) both;
-      will-change: transform, opacity;
-    }
-    .animate-pulse-slow {
-      animation:
-        slideInUp 700ms cubic-bezier(.22,.61,.36,1) both,
-        pulseInOut 3s ease-in-out 700ms infinite;
-      transform-origin: center;
-      will-change: transform, opacity;
-    }
-    .pf-float-chip {
-      animation: pfTooltipFloatY 1.8s ease-in-out infinite;
-      will-change: transform;
-    }
-
-    /* Mobile polish */
-    @media (max-width: 480px) {
-      .pf-float-chip { box-shadow: 0 6px 14px rgba(0,0,0,.35); }
-    }
-
-    /* Reduce motion accessibility */
-    @media (prefers-reduced-motion: reduce) {
-      .animate-slide-in,
-      .animate-pulse-slow,
-      .pf-float-chip {
-        animation: none !important;
+  // Decode every image, preserve small valid originals, compress larger uploads before submission.
+  const dataURL = blob => new Promise((resolve,reject) => {
+    const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Unable to read image')); reader.readAsDataURL(blob);
+  });
+  async function decodeImage(file) {
+    if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (_) {} }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url;
+      await new Promise((resolve,reject) => { if (img.complete) return img.naturalWidth ? resolve() : reject(new Error('Invalid image')); img.onload = resolve; img.onerror = () => reject(new Error('Invalid image')); });
+      return img;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function optimizePhoto(file) {
+    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) throw new Error('HEIC/HEIF is not supported. Please upload JPG, PNG or WebP.');
+    const image = await decodeImage(file);
+    try {
+      const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+      if (!width || !height) throw new Error('Invalid image');
+      if (file.size <= targetBytes) return await dataURL(file);
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {alpha:false});
+      if (!ctx) throw new Error('Image processing unavailable');
+      const scale = Math.min(1, 2400 / Math.max(width,height));
+      canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      let blob;
+      for (const quality of [.9,.8,.7,.6,.5]) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
+        if (!blob) throw new Error('Image compression failed');
+        if (blob.size <= targetBytes) break;
       }
-    }
-    </style>
+      return await dataURL(blob);
+    } finally { if (image.close) image.close(); }
+  }
+  function resetPhoto() {
+    encoded.value = ''; photo.value = ''; photo.name = 'photo';
+    preview.removeAttribute('src'); $('photo_preview_container').hidden = true;
+    $('pfr-upload-text').textContent = 'Upload Photo';
+  }
+  function clearPhoto() {
+    photoVersion++; processing = false; resetPhoto(); photoStatus.textContent = '';
+    setError(photoError,''); updateRegisterButtonState();
+  }
+  $('pfr-clear-photo').addEventListener('click', clearPhoto);
+  photo.addEventListener('change', async () => {
+    const file = photo.files[0];
+    const version = ++photoVersion;
+    resetPhoto(); setError(photoError,'');
+    if (!file) { clearPhoto(); return; }
+    processing = true; photoStatus.textContent = 'Preparing photo…'; updateRegisterButtonState();
+    try {
+      const result = await optimizePhoto(file);
+      if (version !== photoVersion) return;
+      encoded.value = result; preview.src = result; $('photo_preview_container').hidden = false;
+      photo.removeAttribute('name'); // Preserve existing base64-only upload contract.
+      $('pfr-upload-text').textContent = 'Change Photo'; photoStatus.textContent = 'Photo ready.';
+    } catch (error) {
+      if (version !== photoVersion) return;
+      resetPhoto(); photoStatus.textContent = '';
+      setError(photoError, String(error?.message || '').startsWith('HEIC') ? error.message : 'Could not process the selected image. Please try another photo.');
+    } finally { if (version === photoVersion) { processing = false; updateRegisterButtonState(); } }
+  });
 
-    <script>
-    /* Add the float class to your tooltip icons (run once after DOM is ready) */
-    (function () {
-      const ids = [
-        'agreement_info_btn',   // consent tooltip icon
-        'info-btn',             // "Same as Guardian" info icon
-        'search_info_btn',      // desktop photo/upload info
-        'search_info_btn_mobile'// mobile photo/upload info
-      ];
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('pf-tooltip-float');
-      });
-    })();
-    </script>
-
-    <!-- Floating Tooltip JS -->
-    <script>
-    (function ensureTooltipHiddenClass() {
-      if (!document.getElementById('pf-tooltip-style')) {
-        const s = document.createElement('style');
-        s.id = 'pf-tooltip-style';
-        s.textContent = '.tooltip-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}';
-        document.head.appendChild(s);
-      }
-    })();
-
-    /* A single fixed overlay that hosts all tooltips to avoid clipping/offset bugs */
-    function getTooltipLayer() {
-      let layer = document.getElementById('tooltip-layer');
-      if (!layer) {
-        layer = document.createElement('div');
-        layer.id = 'tooltip-layer';
-        layer.style.position = 'fixed';
-        layer.style.inset = '0';
-        layer.style.zIndex = '9999';
-        layer.style.pointerEvents = 'none';      // each tooltip enables its own pointer events when shown
-        layer.style.contain = 'layout style size';
-        document.body.appendChild(layer);
-      }
-      return layer;
-    }
-
-    function attachFloatingTooltip(trigger, tooltip, { hover = true, click = true, gap = 8 } = {}) {
-      if (!trigger || !tooltip) return;
-
-      const layer = getTooltipLayer();
-
-      // Prepare tooltip node
-      tooltip.classList.add('tooltip-hidden');
-      tooltip.style.position = 'absolute';       // inside fixed layer
-      tooltip.style.top = '-9999px';
-      tooltip.style.left = '-9999px';
-      tooltip.style.maxWidth = 'min(320px, calc(100vw - 16px))';
-      tooltip.style.pointerEvents = 'none';      // enabled when visible
-      tooltip.setAttribute('aria-hidden', 'true');
-
-      // Move into the layer to avoid clipping/transform issues from parents
-      if (!layer.contains(tooltip)) layer.appendChild(tooltip);
-
-      // Visual viewport offsets (iOS Safari / zoom / collapsing URL bar)
-      const vv = window.visualViewport || null;
-      const getVV = () => ({
-        ox: vv ? (vv.offsetLeft || 0) : 0,
-        oy: vv ? (vv.offsetTop  || 0) : 0
-      });
-
-      // Clamp horizontally inside viewport
-      const clampX = (left, width) => {
-        const vw = window.innerWidth;
-        const min = 8;
-        const max = Math.max(min, vw - width - 8);
-        return Math.max(min, Math.min(left, max));
-      };
-
-      const show = () => {
-        const rect = trigger.getBoundingClientRect();
-        const { ox, oy } = getVV();
-
-        // Make visible for measurement
-        tooltip.classList.remove('tooltip-hidden');
-        tooltip.setAttribute('aria-hidden', 'false');
-        tooltip.style.pointerEvents = 'auto';
-
-        // Park for measurement
-        tooltip.style.left = '0px';
-        tooltip.style.top  = '-9999px';
-
-        // First pass size
-        const maxW = Math.min(320, window.innerWidth - 16);
-        tooltip.style.maxWidth = maxW + 'px';
-        let tw = Math.min(tooltip.offsetWidth, maxW);
-        let th = tooltip.offsetHeight;
-
-        // Prefer above; fall back to below if not enough space
-        let top = rect.top - gap - th;
-        let placement = 'top';
-        if (top < 8) { top = rect.bottom + gap; placement = 'bottom'; }
-
-        // Center horizontally relative to trigger and clamp
-        let left = rect.left + (rect.width / 2) - (tw / 2);
-        left = clampX(left, tw);
-
-        // Apply visual viewport offsets so absolute-in-fixed aligns with trigger
-        tooltip.style.left = (left + ox) + 'px';
-        tooltip.style.top  = (top  + oy) + 'px';
-        tooltip.dataset.placement = placement;
-
-        // Re-measure in case of reflow after positioning (fonts/wrap)
-        tw = Math.min(tooltip.offsetWidth, maxW);
-        th = tooltip.offsetHeight;
-
-        left = rect.left + (rect.width / 2) - (tw / 2);
-        left = clampX(left, tw);
-        top  = placement === 'top' ? (rect.top - gap - th) : (rect.bottom + gap);
-
-        tooltip.style.left = (left + ox) + 'px';
-        tooltip.style.top  = (top  + oy) + 'px';
-      };
-
-      const hide = () => {
-        tooltip.classList.add('tooltip-hidden');
-        tooltip.setAttribute('aria-hidden', 'true');
-        tooltip.style.pointerEvents = 'none';
-      };
-
-      // Keep positioned while visible on layout/viewport changes
-      const onLayout = () => {
-        if (!tooltip.classList.contains('tooltip-hidden')) show();
-      };
-
-      // Hover handlers
-      const hoverHandlers = [];
-      if (hover) {
-        const onEnter = () => show();
-        const onLeave = (e) => {
-          // If moving into tooltip itself, don't hide yet (pointer events are on when visible)
-          if (e && tooltip.contains(e.relatedTarget)) return;
-          hide();
-        };
-        trigger.addEventListener('mouseenter', onEnter, { passive: true });
-        trigger.addEventListener('mouseleave', onLeave, { passive: true });
-        tooltip.addEventListener('mouseleave', hide, { passive: true });
-        hoverHandlers.push(['mouseenter', onEnter], ['mouseleave', onLeave]);
-      }
-
-      // Click / tap handlers
-      let clickHandler = null;
-      let outsideHandler = null;
-      let escHandler = null;
-      if (click) {
-        clickHandler = (e) => {
-          e.stopPropagation();
-          if (tooltip.classList.contains('tooltip-hidden')) show();
-          else hide();
-        };
-        trigger.addEventListener('click', clickHandler);
-
-        outsideHandler = (e) => {
-          if (e.target !== trigger && !tooltip.contains(e.target)) hide();
-        };
-        document.addEventListener('click', outsideHandler);
-
-        escHandler = (e) => {
-          if (e.key === 'Escape') hide();
-        };
-        document.addEventListener('keydown', escHandler);
-      }
-
-      // Reposition on scroll/resize and visualViewport changes
-      window.addEventListener('resize', onLayout, { passive: true });
-      window.addEventListener('scroll', onLayout, { passive: true });
-      if (vv) {
-        vv.addEventListener('scroll', onLayout, { passive: true });
-        vv.addEventListener('resize', onLayout, { passive: true });
-      }
-
-      return {
-        show,
-        hide,
-        destroy() {
-          hoverHandlers.forEach(([t, fn]) => trigger.removeEventListener(t, fn));
-          if (clickHandler) trigger.removeEventListener('click', clickHandler);
-          if (outsideHandler) document.removeEventListener('click', outsideHandler);
-          if (escHandler) document.removeEventListener('keydown', escHandler);
-          window.removeEventListener('resize', onLayout);
-          window.removeEventListener('scroll', onLayout);
-          if (vv) {
-            vv.removeEventListener('scroll', onLayout);
-            vv.removeEventListener('resize', onLayout);
-          }
-        }
-      };
-    }
-
-    /* ===== Perf helper ===== */
-    const runIdle = (fn) => ('requestIdleCallback' in window)
-      ? requestIdleCallback(fn, { timeout: 800 })
-      : setTimeout(fn, 0);
-
-    /* ===== Toast (generic, not the agreement one) ===== */
-    function showServerToast(message, type = 'success', opts = {}) {
-      let root = document.getElementById('server_toast_root');
-      if (!root) {
-        root = document.createElement('div');
-        root.id = 'server_toast_root';
-        root.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(root);
-      }
-      const toast = document.createElement('div');
-      toast.className = 'server-toast ' + (type === 'success' ? 'success' : 'error');
-      toast.setAttribute('role', 'status');
-      toast.innerHTML = `
-        <div class="msg">${String(message)}</div>
-        <button class="close-btn" title="Close" aria-label="Close">✕</button>
-      `;
-      root.appendChild(toast);
-      requestAnimationFrame(() => toast.classList.add('show'));
-
-      const close = () => {
-        toast.classList.remove('show');
-        setTimeout(() => {
-          try { toast.remove(); } catch (_) {}
-        }, 320);
-      };
-
-      toast.querySelector('.close-btn').addEventListener('click', close, { passive: true });
-
-      const timeout = (opts && typeof opts.timeout === 'number') ? opts.timeout : 4000;
-      if (timeout > 0) setTimeout(close, timeout);
-    }
-
-    /* ===== Image compression, validation, submission ===== */
-
-    const IMG_TARGET_MAX_BYTES = 400 * 1024;
-    const IMG_MIN_QUALITY = 0.5;
-    const IMG_START_QUALITY = 0.9;
-
-    function isHeicLike(type, name = '') {
-      const t = (type || '').toLowerCase();
-      const n = (name || '').toLowerCase();
-      return t.includes('heic') || t.includes('heif') || n.endsWith('.heic') || n.endsWith('.heif');
-    }
-
-    function blobToDataURL(blob) {
-      return new Promise((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result);
-        fr.onerror = rej;
-        fr.readAsDataURL(blob);
-      });
-    }
-
-    function fileToDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const fr = new FileReader();
-        fr.onload = () => resolve(fr.result);
-        fr.onerror = reject;
-        fr.readAsDataURL(file);
-      });
-    }
-
-    async function fileToOptimizedDataURL(file) {
-      if (!file) return null;
-      if (file.size <= IMG_TARGET_MAX_BYTES) return fileToDataURL(file);
-
-      if (isHeicLike(file.type, file.name)) {
-        showServerToast('HEIC/HEIF isn’t supported in browser. Please upload JPG/PNG/WebP.', 'error');
-        throw new Error('heic-not-supported');
-      }
-
-      const bitmap = await createImageBitmap(file).catch(async () => {
-        const dataUrl = await fileToDataURL(file);
-        const img = await new Promise((resolve, reject) => {
-          const i = new Image();
-          i.onload = () => resolve(i);
-          i.onerror = reject;
-          i.decoding = 'async';
-          i.src = dataUrl;
+  function focusInvalid(element) {
+    element.focus({preventScroll:true});
+    (element === photo ? $('upload_label') : element).scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'center'});
+  }
+  function recaptchaToken() {
+    return new Promise((resolve,reject) => {
+      const timer = setTimeout(() => reject(new Error('Security check timed out. Please try again.')), 15000);
+      const finish = (fn,value) => { clearTimeout(timer); fn(value); };
+      try {
+        if (!siteKey || !window.grecaptcha) throw new Error('Security check unavailable. Please try again.');
+        grecaptcha.ready(() => {
+          Promise.resolve().then(() => grecaptcha.execute(siteKey,{action:'register'}))
+            .then(token => token ? finish(resolve,token) : finish(reject,new Error('Security check failed. Please try again.')),
+              () => finish(reject,new Error('Security check failed. Please try again.')));
         });
-        return {
-          _fallbackImage: img,
-          width: img.naturalWidth || img.width,
-          height: img.naturalHeight || img.height
-        };
-      });
-
-      const drawSource = bitmap.close ? bitmap : bitmap._fallbackImage;
-      const w = bitmap.width;
-      const h = bitmap.height;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-
-      const ctx = canvas.getContext('2d', { alpha: false });
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(drawSource, 0, 0, w, h);
-
-      if (bitmap.close) {
-        try { bitmap.close(); } catch (_) {}
-      }
-
-      const toBlobQ = (q) => new Promise(res => canvas.toBlob(b => res(b), 'image/jpeg', q));
-      let q = IMG_START_QUALITY;
-      let blob = await toBlobQ(q);
-
-      while (blob && blob.size > IMG_TARGET_MAX_BYTES && q > IMG_MIN_QUALITY) {
-        q = Math.max(IMG_MIN_QUALITY, q - 0.1);
-        blob = await toBlobQ(q);
-      }
-
-      return blobToDataURL(blob);
-    }
-
-    /* Elements (no webcam) */
-    const photoFileInput = document.getElementById('photo'),
-          photoHiddenInput = document.getElementById('photo_input'),
-          photoPreviewContainer = document.getElementById('photo_preview_container'),
-          photoPreviewImg = document.getElementById('photo_preview'),
-          photoError = document.getElementById('photo_error'),
-          photoCheck = document.getElementById('photo_check'),
-          uploadLabel = document.getElementById('upload_label');
-
-    /* File suppress/restore */
-    const originalFileNameAttr = photoFileInput ? (photoFileInput.getAttribute('name') || 'photo') : 'photo';
-    function suppressFileField() {
-      if (!photoFileInput) return;
-      photoFileInput.value = '';
-      photoFileInput.setAttribute('data-suppressed', '1');
-      photoFileInput.removeAttribute('name');
-    }
-    function restoreFileField() {
-      if (!photoFileInput) return;
-      if (photoFileInput.getAttribute('data-suppressed') === '1') {
-        photoFileInput.setAttribute('name', originalFileNameAttr);
-        photoFileInput.removeAttribute('data-suppressed');
-      }
-    }
-
-    /* Preview & clear */
-    function setOptimizedPreview(dataUrl) {
-      if (!dataUrl) return;
-      if (photoHiddenInput) photoHiddenInput.value = dataUrl;
-      if (photoPreviewImg && photoPreviewContainer) {
-        photoPreviewImg.src = dataUrl;
-        photoPreviewContainer.classList.remove('hidden');
-        if (photoCheck) photoCheck.classList.remove('hidden');
-        if (photoError) photoError.classList.add('hidden');
-      }
-      updatePhotoValidity();
-      updateRegisterButtonState();
-    }
-    function clearPhoto() {
-      if (photoPreviewContainer) photoPreviewContainer.classList.add('hidden');
-      if (photoPreviewImg) photoPreviewImg.src = '';
-      if (photoHiddenInput) photoHiddenInput.value = '';
-      if (photoFileInput) photoFileInput.value = '';
-      restoreFileField();
-      if (photoCheck) photoCheck.classList.add('hidden');
-      updatePhotoValidity();
-      updateRegisterButtonState();
-    }
-    window.clearPhoto = clearPhoto;
-
-    /* File input → compress */
-    if (photoFileInput) {
-      photoFileInput.addEventListener('change', async (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) {
-          clearPhoto();
-          return;
-        }
-        try {
-          const dataUrl = await fileToOptimizedDataURL(f);
-          setOptimizedPreview(dataUrl);
-          suppressFileField();
-        } catch (err) {
-          if (String(err && err.message).includes('heic')) return;
-          showServerToast('Could not process the selected image.', 'error');
-        }
-      });
-    }
-
-    /* Validation */
-    let showErrors = false;
-    const fields = [
-      { id: 'full_name', errorId: 'full_name_error', checkId: 'full_name_check' },
-      { id: 'age', errorId: 'age_error', checkId: 'age_check' },
-      { id: 'gender', errorId: 'gender_error', checkId: 'gender_check' },
-      { id: 'guardian_name', errorId: 'guardian_name_error', checkId: 'guardian_name_check' },
-      { id: 'phone_number', errorId: 'phone_number_error', checkId: 'phone_number_check' },
-      { id: 'address', errorId: 'address_error', checkId: 'address_check' },
-      { id: 'last_seen', errorId: null, checkId: 'last_seen_check' },
-      { id: 'registered_by_name', errorId: 'registered_by_name_error', checkId: 'registered_by_name_check' },
-      { id: 'registered_by_phone', errorId: 'registered_by_phone_error', checkId: 'registered_by_phone_check' },
-      { id: 'registered_by_relation', errorId: 'registered_by_relation_error', checkId: 'registered_by_relation_check' }
-    ];
-
-    function showCheckById(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove('hidden');
-        el.classList.add('text-green-500');
-      }
-    }
-    function hideCheckById(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.add('hidden');
-        el.classList.remove('text-green-500');
-      }
-    }
-
-    function validateField(fieldId, errorId, checkId) {
-      const input = document.getElementById(fieldId);
-      if (!input) return true;
-
-      let valid = true;
-      const err = errorId && document.getElementById(errorId);
-
-      valid = !!(
-        input.value?.toString().trim() !== '' &&
-        !(input.tagName === 'SELECT' && input.value === '')
-      );
-
-      if (errorId) {
-        if (valid) {
-          if (err) err.classList.add('hidden');
-          showCheckById(checkId);
-        } else {
-          if (showErrors && err) err.classList.remove('hidden');
-          hideCheckById(checkId);
-        }
-      } else {
-        if (input.value?.toString().trim() !== '') showCheckById(checkId);
-        else hideCheckById(checkId);
-      }
-
-      return valid;
-    }
-
-    function updatePhotoValidity() {
-      const ok = !!(
-        (photoHiddenInput && photoHiddenInput.value.trim() !== '') ||
-        (photoFileInput && photoFileInput.files.length > 0)
-      );
-      if (photoError) photoError.classList.toggle('hidden', ok || !showErrors);
-      if (photoCheck) photoCheck.classList.toggle('hidden', !ok);
-      return ok;
-    }
-    window.updatePhotoValidity = updatePhotoValidity;
-
-    fields.forEach(f => {
-      const el = document.getElementById(f.id);
-      if (!el) return;
-      const handler = () => {
-        validateField(f.id, f.errorId, f.checkId);
-        updateRegisterButtonState();
-      };
-      if (el.tagName === 'SELECT') el.addEventListener('change', handler);
-      else el.addEventListener('input', handler);
-      setTimeout(() => validateField(f.id, f.errorId, f.checkId), 40);
+      } catch (error) { finish(reject,error); }
     });
-
-    /* Registered By sync */
-    const sameAsGuardianCheckbox = document.getElementById('same_as_guardian'),
-          guardianNameInput = document.getElementById('guardian_name'),
-          guardianPhoneInput = document.getElementById('phone_number'),
-          regNameInput = document.getElementById('registered_by_name'),
-          regPhoneInput = document.getElementById('registered_by_phone'),
-          regRelationInput = document.getElementById('registered_by_relation');
-
-    function setRegisteredByReadonly(disable) {
-      [regNameInput, regPhoneInput, regRelationInput].forEach(f => {
-        if (!f) return;
-        f.readOnly = !!disable;
-        if (disable) f.classList.add('bg-gray-100', 'text-gray-700');
-        else f.classList.remove('bg-gray-100', 'text-gray-700');
-      });
-    }
-
-    function syncGuardianToRegistered() {
-      if (regNameInput && guardianNameInput) regNameInput.value = guardianNameInput.value || '';
-      if (regPhoneInput && guardianPhoneInput) regPhoneInput.value = guardianPhoneInput.value || '';
-      if (regRelationInput) regRelationInput.value = 'Guardian';
-
-      ['registered_by_name', 'registered_by_phone', 'registered_by_relation'].forEach(id => {
-        const f = fields.find(x => x.id === id);
-        if (f) validateField(f.id, f.errorId, f.checkId);
-      });
-      updateRegisterButtonState();
-    }
-
-    if (sameAsGuardianCheckbox) {
-      sameAsGuardianCheckbox.addEventListener('change', () => {
-        if (sameAsGuardianCheckbox.checked) {
-          syncGuardianToRegistered();
-          setRegisteredByReadonly(true);
-          guardianNameInput?.addEventListener('input', syncGuardianToRegistered);
-          guardianPhoneInput?.addEventListener('input', syncGuardianToRegistered);
-        } else {
-          guardianNameInput?.removeEventListener('input', syncGuardianToRegistered);
-          guardianPhoneInput?.removeEventListener('input', syncGuardianToRegistered);
-          if (regNameInput) regNameInput.value = '';
-          if (regPhoneInput) regPhoneInput.value = '';
-          if (regRelationInput) regRelationInput.value = '';
-          setRegisteredByReadonly(false);
-
-          ['registered_by_name', 'registered_by_phone', 'registered_by_relation'].forEach(id => {
-            const f = fields.find(x => x.id === id);
-            if (f) {
-              validateField(f.id, f.errorId, f.checkId);
-              hideCheckById(id + '_check');
-            }
-          });
-          updateRegisterButtonState();
-        }
-      }, { passive: true });
-    }
-
-    /* ===== Tooltips: attach floating behavior ===== */
-    const tipBindings = [];
-    function bindTips() {
-      tipBindings.push(
-        attachFloatingTooltip(
-          document.getElementById('search_info_btn'),
-          document.getElementById('search_info_tip'),
-          { hover: true, click: true }
-        )
-      );
-      tipBindings.push(
-        attachFloatingTooltip(
-          document.getElementById('search_info_btn_mobile'),
-          document.getElementById('search_info_tip_mobile'),
-          { hover: true, click: true }
-        )
-      );
-      tipBindings.push(
-        attachFloatingTooltip(
-          document.getElementById('info-btn'),
-          document.getElementById('info-tooltip'),
-          { hover: true, click: true }
-        )
-      );
-      tipBindings.push(
-        attachFloatingTooltip(
-          document.getElementById('agreement_info_btn'),
-          document.getElementById('agreement_tooltip'),
-          { hover: true, click: true }
-        )
-      );
-    }
-    runIdle(bindTips);
-
-    /* ===== Agreement helpers ===== */
-    function showAgreementTooltipIfAvailable() {
-      const t = document.getElementById('agreement_tooltip');
-      if (!t) return;
-      t.classList.remove('tooltip-hidden');
-      t.setAttribute('aria-hidden', 'false');
-    }
-
-    /* ===== Submit control ===== */
-const registerForm = document.getElementById('register_form'),
-      registerBtn = document.getElementById('register_btn'),
-      registerSpinner = document.getElementById('register_spinner'),
-      registerText = document.getElementById('register_text');
-
-/**
- * Consider fields with `errorId === null` as OPTIONAL:
- * - We still run validateField() to keep check icons in sync,
- *   but they do NOT block overall validity.
- */
-function allFieldsValid() {
-  return fields.every(f => {
-    const isOptional = !f.errorId;   // e.g. last_seen
-    if (isOptional) {
-      // Update its UI state, but don't fail overall validity
-      validateField(f.id, f.errorId, f.checkId);
-      return true;
-    }
-    return validateField(f.id, f.errorId, f.checkId);
-  });
-}
-
-function updateRegisterButtonState() {
-  if (!registerBtn) return;
-  const agreement = document.getElementById('agreement');
-  const ok =
-    allFieldsValid() &&
-    updatePhotoValidity() &&
-    !!(agreement && agreement.checked);
-
-  if (ok) {
-    registerBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-    registerBtn.setAttribute('aria-disabled', 'false');
-  } else {
-    registerBtn.classList.add('opacity-60', 'cursor-not-allowed');
-    registerBtn.setAttribute('aria-disabled', 'true');
   }
-}
-window.updateRegisterButtonState = updateRegisterButtonState;
-
-function doSubmitWithRecaptcha() {
-  if (typeof grecaptcha === 'undefined') {
-    showServerToast('Security check failed. Please try again.', 'error');
-    return;
-  }
-  if (photoHiddenInput && photoHiddenInput.value.trim() !== '') {
-    suppressFileField();
-  }
-  if (registerSpinner) registerSpinner.classList.remove('hidden');
-  if (registerText) registerText.textContent = 'Checking...';
-
-  grecaptcha.ready(function () {
-    grecaptcha.execute('{{ RECAPTCHA_SITE_KEY }}', { action: 'register' })
-      .then(function (token) {
-        const recaptchaInput = document.getElementById('g-recaptcha-response');
-        if (recaptchaInput) recaptchaInput.value = token || '';
-
-        const realSubmit = document.createElement('button');
-        realSubmit.type = 'submit';
-        realSubmit.style.display = 'none';
-        registerForm.appendChild(realSubmit);
-        realSubmit.click();
-        realSubmit.remove();
-      })
-      .catch(() => {
-        showServerToast('reCAPTCHA failed. Try again.', 'error');
-        if (registerSpinner) registerSpinner.classList.add('hidden');
-        if (registerText) registerText.textContent = 'Register';
-      });
-  });
-}
-
-if (registerBtn) {
-  registerBtn.addEventListener('click', (ev) => {
-    ev.preventDefault();
-    showErrors = true;  // now show inline validation messages
-    let invalid = false;
-
-    if (!updatePhotoValidity()) {
-      invalid = true;
-      if (photoError) photoError.classList.remove('hidden');
-      if (uploadLabel) {
-        uploadLabel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        uploadLabel.classList.add('shake');
-        setTimeout(() => uploadLabel.classList.remove('shake'), 600);
-      }
-    }
-
-    if (!invalid) {
-      for (const f of fields) {
-        // skip optional fields in this “first invalid” scan too
-        if (!f.errorId) continue;
-
-        const el = document.getElementById(f.id);
-        if (
-          el &&
-          (!el.value || el.value.trim() === '' ||
-            (el.tagName === 'SELECT' && el.value === ''))
-        ) {
-          invalid = true;
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.focus({ preventScroll: true });
-          break;
-        }
-      }
-    }
-
-    const agreementEl = document.getElementById('agreement');
-    const agreementError = document.getElementById('agreement_error');
-
-    if (!invalid && agreementEl && !agreementEl.checked) {
-      invalid = true;
-
-      agreementEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      agreementEl.focus({ preventScroll: true });
-
-      showAgreementTooltipIfAvailable();
-      if (agreementError) {
-        agreementError.classList.remove('hidden');
-      }
-
-      agreementEl.classList.add('border-red-500', 'ring-red-300', 'ring-1');
-
-      const clearWarning = () => {
-        agreementEl.classList.remove('border-red-500', 'ring-red-300', 'ring-1');
-        if (agreementError) {
-          agreementError.classList.add('hidden');
-        }
-        agreementEl.removeEventListener('change', clearWarning);
-      };
-      agreementEl.addEventListener('change', clearWarning, { passive: true });
-    }
-
-    if (invalid) {
-      if (registerSpinner) registerSpinner.classList.add('hidden');
-      if (registerText) registerText.textContent = 'Register';
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submitting || processing) return;
+    showErrors = true; setError($('pfr-submit-status'),'');
+    if (!updateRegisterButtonState()) {
+      focusInvalid(!encoded.value ? photo : fields.find(field => !validateField(field)) || agreement);
       return;
     }
-
-    doSubmitWithRecaptcha();
+    submitting = true; button.disabled = true; form.setAttribute('aria-busy','true');
+    $('register_spinner').hidden = false; $('register_text').textContent = 'Checking…';
+    try {
+      const token = await recaptchaToken();
+      // Revalidate after the asynchronous check before the single native POST.
+      if (!updateRegisterButtonState()) throw new Error('Please review the registration details and try again.');
+      $('g-recaptcha-response').value = token; photo.removeAttribute('name');
+      $('register_text').textContent = 'Registering…';
+      HTMLFormElement.prototype.submit.call(form);
+    } catch (error) {
+      setError($('pfr-submit-status'),error.message); submitting = false;
+      form.removeAttribute('aria-busy'); $('register_spinner').hidden = true; $('register_text').textContent = 'Register';
+      updateRegisterButtonState();
+    }
   });
-}
-
-/* Keep button in sync with agreement checkbox */
-const agreementControl = document.getElementById('agreement');
-if (agreementControl) {
-  agreementControl.addEventListener('change', () => {
-    const agreementError = document.getElementById('agreement_error');
-    if (agreementControl.checked && agreementError) {
-      agreementError.classList.add('hidden');
-    }
-    updateRegisterButtonState();
-  }, { passive: true });
-}
-
-runIdle(updateRegisterButtonState);
+  // Retain the original public helpers for existing integrations.
+  window.clearPhoto = clearPhoto;
+  window.updatePhotoValidity = updatePhotoValidity;
+  window.updateRegisterButtonState = updateRegisterButtonState;
+  syncGuardian(); updateRegisterButtonState();
+})();
 </script>
-
-
-    <!-- ================= CSS ================= -->
-    <style>
-    html, body { overflow-x: hidden; }
-
-    /* Reusable tooltip base (theme + hidden state) */
-    .tooltip {
-      position: fixed;
-      top: -9999px;
-      left: -9999px;
-      z-index: 9999;
-      padding: 0.5rem 0.625rem;
-      font-size: 0.75rem;
-      line-height: 1.2;
-      border-radius: 0.375rem;
-      max-width: min(320px, calc(100vw - 16px));
-      word-wrap: break-word;
-      white-space: normal;
-      pointer-events: auto;
-      transition: opacity 0.18s ease;
-    }
-    .tooltip.theme-dark {
-      background: #1f2937; /* gray-800 */
-      color: #fff;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    }
-    .tooltip-hidden {
-      opacity: 0;
-      pointer-events: none !important;
-    }
-
-    /* Animations & misc */
-    @keyframes pageFadeSlide {
-      0%   { opacity: 0; transform: translateY(14px) scale(0.98); filter: blur(2px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-    .animate-page-enter {
-      animation: pageFadeSlide 0.7s cubic-bezier(.22,.61,.36,1) both;
-    }
-
-    @keyframes shimmer {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-    .shimmer {
-      background: linear-gradient(
-        120deg,
-        rgba(255,255,255,0.30) 0%,
-        rgba(255,255,255,0.12) 40%,
-        transparent 100%
-      );
-      animation: shimmer 2.5s infinite linear;
-    }
-
-    @keyframes subtle-bounce {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-3px); }
-    }
-    .animate-subtle-bounce {
-      animation: subtle-bounce 1s infinite ease-in-out;
-    }
-
-    @keyframes shake {
-      0%   { transform: translateX(0); }
-      25%  { transform: translateX(-6px); }
-      50%  { transform: translateX(6px); }
-      75%  { transform: translateX(-6px); }
-      100% { transform: translateX(0); }
-    }
-    .shake {
-      animation: shake 0.42s ease;
-    }
-
-    .server-toast {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      max-width: min(92vw, 420px);
-      padding: 0.6rem 0.9rem;
-      border-radius: 0.6rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      z-index: 9999;
-      transform: translateY(12px);
-      opacity: 0;
-      transition: all 320ms ease;
-    }
-    .server-toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    .server-toast .msg {
-      flex: 1;
-      font-size: 0.92rem;
-      color: #fff;
-    }
-    .server-toast.success { background: #16a34a; }
-    .server-toast.error   { background: #dc2626; }
-    .server-toast .close-btn {
-      cursor: pointer;
-      background: rgba(255,255,255,0.12);
-      padding: 0.2rem 0.45rem;
-      border-radius: 6px;
-      color: #fff;
-      font-weight: 700;
-    }
-    </style>
-  </div>
-</div>
 {% endblock %}
